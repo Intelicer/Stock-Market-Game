@@ -1,13 +1,21 @@
 package edu.ntnu.iir.bidata.ui;
 
-import javafx.animation.*;
-import javafx.geometry.*;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import javafx.scene.text.*;
-import javafx.util.Duration;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
 
 /**
  * Renders the different views (dashboard, market, portfolio, transactions).
@@ -19,8 +27,8 @@ public class ViewRenderer {
     private final VBox leftCard;
     private final VBox rightCard;
     private final Runnable onRender;
-    private final java.util.function.BiConsumer<String, MockData.StockData> onOpenTradeDialog;
-    private final java.util.function.Consumer<String> onSetView;
+    private final BiConsumer<String, MockData.StockData> onOpenTradeDialog;
+    private final Consumer<String> onSetView;
     
     public ViewRenderer(GameState state, VBox leftCard, VBox rightCard, 
                         Runnable onRender,
@@ -65,7 +73,7 @@ public class ViewRenderer {
     
     private void renderDashboardLeft() {
         VBox header = UIComponents.createCardHeader("Market movers", 
-            "Top weekly performers (demo). Prices update when you advance the week.",
+            "Top weekly performers. Prices update when you advance the week.",
             UIComponents.createPill("Week " + state.getWeek(), false, false));
         
         VBox tableBox = new VBox(8);
@@ -89,7 +97,7 @@ public class ViewRenderer {
             HBox row = UIComponents.createTableRow();
             
             VBox stockInfo = new VBox(2);
-            Label symbolLabel = new Label(stock.symbol + " — " + stock.company);
+            Label symbolLabel = new Label(stock.symbol + " - " + stock.company);
             symbolLabel.setFont(Font.font("Monospace", 13));
             symbolLabel.setTextFill(AppTheme.TEXT);
             Label exchangeLabel = new Label("Listed on " + state.getExchangeName());
@@ -167,8 +175,8 @@ public class ViewRenderer {
         
         metrics2.getChildren().addAll(
             pnlBox,
-            UIComponents.createMetricBox("Top winner", winner != null ? winner.symbol + " (" + GameState.formatPercent(winner.delta) + ")" : "—"),
-            UIComponents.createMetricBox("Top loser", loser != null ? loser.symbol + " (" + GameState.formatPercent(loser.delta) + ")" : "—")
+            UIComponents.createMetricBox("Top winner", winner != null ? winner.symbol + " (" + GameState.formatPercent(winner.delta) + ")" : "-"),
+            UIComponents.createMetricBox("Top loser", loser != null ? loser.symbol + " (" + GameState.formatPercent(loser.delta) + ")" : "-")
         );
         
         Label hint = new Label("Tip: this mock uses simplified calculator rules (buy: 0.5% commission; sell: 1% commission + 30% tax on profit). " +
@@ -302,7 +310,7 @@ public class ViewRenderer {
                 item.setStyle(AppTheme.getMoversItemStyle());
                 
                 VBox info = new VBox(2);
-                Label symbolLabel = new Label(stock.symbol + " — " + stock.company);
+                Label symbolLabel = new Label(stock.symbol + " - " + stock.company);
                 symbolLabel.setFont(Font.font("Monospace", 13));
                 symbolLabel.setTextFill(AppTheme.TEXT);
                 Label priceLabel = new Label(GameState.formatCurrency(stock.price) + " now");
@@ -362,7 +370,7 @@ public class ViewRenderer {
             HBox row = UIComponents.createTableRow();
             
             VBox shareInfo = new VBox(2);
-            Label symbolLabel = new Label(share.symbol + " — " + stock.company);
+            Label symbolLabel = new Label(share.symbol + " - " + stock.company);
             symbolLabel.setFont(Font.font("Monospace", 13));
             symbolLabel.setTextFill(AppTheme.TEXT);
             Label valueLabel = new Label("Value: " + GameState.formatCurrency(value));
