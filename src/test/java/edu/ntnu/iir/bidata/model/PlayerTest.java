@@ -4,6 +4,8 @@ package edu.ntnu.iir.bidata.model;
 import edu.ntnu.iir.bidata.model.customexceptions.InvalidPlayerInfoException;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -34,9 +36,9 @@ class PlayerTest {
    */
   @Test
   void creationOfValidPlayerTest() {
-    Player player = new Player("Bob", 1500);
+    Player player = new Player("Bob", BigDecimal.valueOf(1500));
     assertEquals("Bob", player.getName());
-    assertEquals(1500, player.getMoney());
+    assertEquals(BigDecimal.valueOf(1500), player.getTotalMoneySoFar());
   }
 
   /**
@@ -46,13 +48,13 @@ class PlayerTest {
   @Test
   void shouldThrowExceptionWhenNameIsInvalidTest() {
     assertThrows(InvalidPlayerInfoException.class, () -> {
-      new Player(null, 200);
+      new Player(null, BigDecimal.valueOf(200));
     });
     assertThrows(InvalidPlayerInfoException.class, () -> {
-      new Player("", 3500);
+      new Player("", BigDecimal.valueOf(1500));
     });
     assertThrows(InvalidPlayerInfoException.class, () -> {
-      new Player("Dutch", -200);
+      new Player("Dutch", BigDecimal.valueOf(-1500));
     });
   }
 
@@ -61,7 +63,7 @@ class PlayerTest {
    */
   @Test
   void setName_UpdatesPlayerNameTest() {
-    Player player = new Player("Alice", 1000);
+    Player player = new Player("Alice", BigDecimal.valueOf(1000));
     player.setName("Lisa");
     assertEquals("Lisa", player.getName());
   }
@@ -70,9 +72,9 @@ class PlayerTest {
    * Tests that the player's money is correctly updated when setMoney() is called. (Positive test)
    */
   @Test
-  void SetMoney_UpdatesPlayerMoneyTest() {
-    Player player = new Player("Alice", 1500);
-    player.setMoney(3000);
-    assertEquals(3000, player.getMoney());
+  void AddMoney_UpdatesPlayerMoneyTest() {
+    Player player = new Player("Alice", BigDecimal.valueOf(1500));
+    player.addMoney(BigDecimal.valueOf(3000));
+    assertEquals(BigDecimal.valueOf(4500), player.getTotalMoneySoFar());
   }
 }

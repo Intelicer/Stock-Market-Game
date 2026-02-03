@@ -10,17 +10,21 @@ import java.math.BigDecimal;
  */
 public class Player {
     private String name;
-    private BigDecimal money;
+    private BigDecimal startingMoney;
+    private BigDecimal totalMoney;
+    private final Portfolio portfolio = new Portfolio();
+
+    //TODO: Missing transaction history (purchases and sales)
 
     /**
      * Constructs a Player with the specified name and initial amount of money.
      *
      * @param name the name of the player
-     * @param money the initial amount of money the player has
+     * @param startingMoney the initial amount of money the player has
      */
-    public Player(String name, BigDecimal money) {
+    public Player(String name, BigDecimal startingMoney) {
         this.setName(name);
-        this.setMoney(money);
+        this.setStartingMoney(startingMoney);
     }
 
     /**
@@ -37,8 +41,17 @@ public class Player {
      *
      * @return the amount of money
      */
-    public BigDecimal getMoney() {
-        return money;
+    public BigDecimal getStartingMoney() {
+        return startingMoney;
+    }
+
+    /**
+     * Returns the amount of money the player has.
+     *
+     * @return the amount of money
+     */
+    public BigDecimal getTotalMoneySoFar() {
+        return totalMoney;
     }
 
     /**
@@ -56,12 +69,54 @@ public class Player {
     /**
      * Sets the amount of money the player has.
      *
-     * @param money the new amount of money
+     * @param startingMoney the new amount of startMoney
      */
-    public void setMoney(BigDecimal money) {
-        if (money.compareTo(BigDecimal.ZERO) < 0) {
+    private void setStartingMoney(BigDecimal startingMoney) {
+        if (startingMoney.compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidPlayerInfoException("Player money cannot be negative");
         }
-        this.money = money;
+        this.totalMoney = startingMoney;
+        this.startingMoney = startingMoney;
     }
+
+    /**
+     * Adds money to the player's total money.
+     *
+     * @param amount the amount of money to add
+     * @throws InvalidPlayerInfoException if the amount is negative
+     */
+    public void addMoney(BigDecimal amount) {
+        if (amount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new InvalidPlayerInfoException("Amount to add cannot be negative");
+        }
+        this.totalMoney = this.totalMoney.add(amount);
+    }
+
+    /**
+     * Withdraws money from the player's total money.
+     *
+     * @param amount the amount of money to withdraw
+     * @throws InvalidPlayerInfoException if the amount is negative or exceeds the total money
+     */
+    public void withdrawMoney(BigDecimal amount) {
+        if (amount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new InvalidPlayerInfoException("Amount to withdraw cannot be negative");
+        }
+        if (this.totalMoney.compareTo(amount) < 0) {
+            throw new InvalidPlayerInfoException("Insufficient funds to withdraw the specified amount");
+        }
+        this.totalMoney = this.totalMoney.subtract(amount);
+    }
+
+    /**
+     * Returns the player's portfolio.
+     *
+     * @return the portfolio
+     */
+    public Portfolio getPortfolio() {
+        return portfolio;
+    }
+
+
+    // TODO: get transaction history
 }
