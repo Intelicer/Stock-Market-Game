@@ -15,6 +15,10 @@ public class Player {
      * @param money the initial amount of money the player has
      */
     public Player(String name, int money) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Author name cannot be null or blank");
+        }
+
         this.name = name;
         this.money = money;
     }

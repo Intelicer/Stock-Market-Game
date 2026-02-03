@@ -15,6 +15,10 @@ public class Stock {
      * @param price the price of the stock
      */
     public Stock(String name, int price) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Stock name cannot be null or blank");
+        }
+
         this.name = name;
         this.price = price;
     }
@@ -26,6 +30,15 @@ public class Stock {
      */
     public String getName() {
         return name;
+    }
+
+    /**
+     * Sets the name of the stock.
+     *
+     * @param name the new name of the stock
+     */
+    public void setName(String name) {
+        this.name = name;
     }
 
     /**
