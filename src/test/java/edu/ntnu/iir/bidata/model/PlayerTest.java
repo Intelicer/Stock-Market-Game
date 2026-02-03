@@ -1,6 +1,7 @@
 package edu.ntnu.iir.bidata.model;
 
 
+import edu.ntnu.iir.bidata.model.customexceptions.InvalidPlayerInfoException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,53 +26,53 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * </ul>
  *
  */
-public class PlayerTest {
+class PlayerTest {
 
-    /**
-     * Tests that Player constructor correctly sets name and email with valid input.
-     * Verifies that the getter methods return the expected values.
-     */
-    @Test
-    public void creationOfValidPlayerTest() {
-        Player player = new Player("Bob", 1500);
-        assertEquals("Bob", player.getName());
-        assertEquals(1500, player.getMoney());
-    }
+  /**
+   * Tests that Player constructor correctly sets name and email with valid input.
+   * Verifies that the getter methods return the expected values. (Positive test)
+   */
+  @Test
+  void creationOfValidPlayerTest() {
+    Player player = new Player("Bob", 1500);
+    assertEquals("Bob", player.getName());
+    assertEquals(1500, player.getMoney());
+  }
 
-    /**
-     * Tests that the constructor throws IllegalArgumentException when player name is invalid.
-     * Verifies that null only strings are rejected.
-     */
-    @Test
-    public void shouldThrowExceptionWhenNameIsInvalidTest() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Player(null, 200);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Player("", 3500);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Player("   ", 1000);
-        });
-    }
+  /**
+   * Tests that the constructor throws IllegalArgumentException when player name is invalid.
+   * Verifies that null only strings are rejected. (Negative test)
+   */
+  @Test
+  void shouldThrowExceptionWhenNameIsInvalidTest() {
+    assertThrows(InvalidPlayerInfoException.class, () -> {
+      new Player(null, 200);
+    });
+    assertThrows(InvalidPlayerInfoException.class, () -> {
+      new Player("", 3500);
+    });
+    assertThrows(InvalidPlayerInfoException.class, () -> {
+      new Player("Dutch", -200);
+    });
+  }
 
-    /**
-     * Tests that the player's name is correctly updated when setName() is called.
-     */
-    @Test
-    public void setName_UpdatesPlayerNameTest() {
-        Player player = new Player("Alice", 1000);
-        player.setName("Lisa");
-        assertEquals("Lisa", player.getName());
-    }
+  /**
+   * Tests that the player's name is correctly updated when setName() is called. (Positive test)
+   */
+  @Test
+  void setName_UpdatesPlayerNameTest() {
+    Player player = new Player("Alice", 1000);
+    player.setName("Lisa");
+    assertEquals("Lisa", player.getName());
+  }
 
-    /**
-     * Tests that the player's money is correctly updated when setMoney() is called.
-     */
-    @Test
-    public void SetMoney_UpdatesPlayerMoneyTest() {
-        Player player = new Player("Alice", 1500);
-        player.setMoney(3000);
-        assertEquals(3000, player.getMoney());
-    }
+  /**
+   * Tests that the player's money is correctly updated when setMoney() is called. (Positive test)
+   */
+  @Test
+  void SetMoney_UpdatesPlayerMoneyTest() {
+    Player player = new Player("Alice", 1500);
+    player.setMoney(3000);
+    assertEquals(3000, player.getMoney());
+  }
 }

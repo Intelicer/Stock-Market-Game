@@ -1,12 +1,16 @@
 package edu.ntnu.iir.bidata.model;
 
+import edu.ntnu.iir.bidata.model.customexceptions.InvalidPlayerInfoException;
+
+import java.math.BigDecimal;
+
 /**
  * Represents a player in the board game.
  * Each player has a name and an amount of money in their portfolio.
  */
 public class Player {
     private String name;
-    private int money;
+    private BigDecimal money;
 
     /**
      * Constructs a Player with the specified name and initial amount of money.
@@ -14,13 +18,9 @@ public class Player {
      * @param name the name of the player
      * @param money the initial amount of money the player has
      */
-    public Player(String name, int money) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Author name cannot be null or blank");
-        }
-
-        this.name = name;
-        this.money = money;
+    public Player(String name, BigDecimal money) {
+        this.setName(name);
+        this.setMoney(money);
     }
 
     /**
@@ -37,7 +37,7 @@ public class Player {
      *
      * @return the amount of money
      */
-    public int getMoney() {
+    public BigDecimal getMoney() {
         return money;
     }
 
@@ -47,6 +47,9 @@ public class Player {
      * @param name the new name of the player
      */
     public void setName(String name) {
+        if( name == null || name.isBlank()) {
+            throw new InvalidPlayerInfoException("Player name cannot be null or blank");
+        }
         this.name = name;
     }
 
@@ -55,7 +58,10 @@ public class Player {
      *
      * @param money the new amount of money
      */
-    public void setMoney(int money) {
+    public void setMoney(BigDecimal money) {
+        if (money.compareTo(BigDecimal.ZERO) < 0) {
+            throw new InvalidPlayerInfoException("Player money cannot be negative");
+        }
         this.money = money;
     }
 }
