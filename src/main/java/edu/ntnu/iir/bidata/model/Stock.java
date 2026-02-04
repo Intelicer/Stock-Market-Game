@@ -2,14 +2,21 @@ package edu.ntnu.iir.bidata.model;
 
 import edu.ntnu.iir.bidata.model.customexceptions.InvalidStockInfoException;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 /**
  * Represents a stock in the trade game.
- * Each stock has a name and a price.
+ * Each stock has a name, a label, and a price history.
+ * <p>
+ * The price is represented as a list of BigDecimal values, allowing the stock to track
+ * its price changes over time.
+ * </p>
  */
 public class Stock {
     private String name;
     private String stockLabel;
-    private int price;
+    private List<BigDecimal> price;
 
     /**
      * Constructs a Stock with the specified name and price.
@@ -17,7 +24,7 @@ public class Stock {
      * @param name the name of the stock
      * @param price the price of the stock
      */
-    public Stock(String name, String stockLabel, int price) {
+    public Stock(String name, String stockLabel, List<BigDecimal> price) {
         this.setName(name);
         this.setStockLabel(stockLabel);
         this.setPrice(price);
@@ -62,7 +69,7 @@ public class Stock {
      *
      * @return the price of the stock
      */
-    public int getPrice() {
+    public List<BigDecimal> getPrice() {
         return price;
     }
 
@@ -83,11 +90,15 @@ public class Stock {
      *
      * @param price the new price of the stock
      */
-    public void setPrice(int price) {
-        if (price <= 0) {
-            throw new InvalidStockInfoException("Stock price cannot be negative");
+    public void setPrice(List<BigDecimal> price) {
+        if (price == null || price.isEmpty()) {
+            throw new InvalidStockInfoException("Stock price list cannot be null or empty");
+        }
+        for (BigDecimal p : price) {
+            if (p == null || p.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new InvalidStockInfoException("Stock price cannot be null or negative");
+            }
         }
         this.price = price;
     }
-
 }
