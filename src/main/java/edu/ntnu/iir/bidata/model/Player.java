@@ -13,14 +13,14 @@ public class Player {
     private BigDecimal startingMoney;
     private BigDecimal totalMoney;
     private final Portfolio portfolio = new Portfolio();
-
-    //TODO: Missing transaction history (purchases and sales)
+    private final TransactionArchive transactionArchive = new TransactionArchive();
 
     /**
      * Constructs a Player with the specified name and initial amount of money.
      *
      * @param name the name of the player
      * @param startingMoney the initial amount of money the player has
+     *
      */
     public Player(String name, BigDecimal startingMoney) {
         this.setName(name);
@@ -117,6 +117,12 @@ public class Player {
         return portfolio;
     }
 
-
-    // TODO: get transaction history
+    /**
+     * Returns the player's transaction archive.
+     *
+     * @return the transaction archive
+     */
+    public TransactionArchive getTransactionArchive() {
+        return transactionArchive;
+    }
 }

@@ -1,4 +1,37 @@
 package edu.ntnu.iir.bidata.model;
 
-public class Sale {
+/**
+ * Represents a sale transaction in the game.
+ * A sale removes a share from the player's portfolio and adds money to the player.
+ */
+public class Sale extends Transaction {
+
+    /**
+     * Constructs a Sale transaction for a given share and week.
+     *
+     * @param share the share being sold
+     * @param week the week of the transaction
+     */
+    public Sale(Share share, int week) {
+        super(share, week, new SaleCalculator(share));
+    }
+
+    /**
+     * Commits the sale transaction for the given player.
+     * Adds money to the player, removes the share from the portfolio, and archives the transaction.
+     *
+     * @param player the player making the sale
+     */
+    public void commit(Player player) {
+        if (isCommitted()) {
+            return;
+        }
+        if (!player.getPortfolio().contains(getShare())) {
+            return;
+        }
+        player.addMoney(getCalculator().calculateTotal());
+        player.getPortfolio().removeShare(getShare());
+        player.getTransactionArchive().addTransaction(this);
+        setCommitted(true);
+    }
 }
