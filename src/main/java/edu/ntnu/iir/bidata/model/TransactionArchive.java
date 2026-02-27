@@ -24,6 +24,9 @@ public class TransactionArchive {
      * @return true if the transaction was added successfully
      */
     public boolean addTransaction(Transaction transaction) {
+        if (transaction == null) {
+            throw new NullPointerException("Transaction cannot be null");
+        }
         return transactions.add(transaction);
     }
 
@@ -46,6 +49,44 @@ public class TransactionArchive {
         return transactions;
     }
 
-    //TODO: Methods like getPurchase and getSale that help to return all purchases and sales
+    /**
+     * Returns all purchase transactions in the archive.
+     * @return a list of Purchase transactions
+     */
+    public List<Purchase> getPurchases() {
+        List<Purchase> purchases = new ArrayList<>();
+        for (Transaction t : transactions) {
+            if (t instanceof Purchase) {
+                purchases.add((Purchase) t);
+            }
+        }
+        return purchases;
+    }
+
+    /**
+     * Returns all sale transactions in the archive.
+     * @return a list of Sale transactions
+     */
+    public List<Sale> getSales() {
+        List<Sale> sales = new ArrayList<>();
+        for (Transaction t : transactions) {
+            if (t instanceof Sale) {
+                sales.add((Sale) t);
+            }
+        }
+        return sales;
+    }
+
+    /**
+     * Counts the number of distinct weeks with at least one transaction.
+     * @return the number of unique weeks with transactions
+     */
+    public int countDistinctWeeks() {
+        java.util.Set<Integer> weeks = new java.util.HashSet<>();
+        for (Transaction t : transactions) {
+            weeks.add(t.getWeek());
+        }
+        return weeks.size();
+    }
 
 }
