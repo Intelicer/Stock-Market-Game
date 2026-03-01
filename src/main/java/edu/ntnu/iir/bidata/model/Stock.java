@@ -84,6 +84,18 @@ public class Stock {
         return stockLabel;
     }
 
+    /**
+     * Returns the current sales price, which is the last price added to the list.
+     *
+     * @return the latest sales price
+     * @throws IllegalStateException if the price list is empty
+     */
+    public BigDecimal getSalesPrice() {
+        if (price == null || price.isEmpty()) {
+            throw new IllegalStateException("No prices available for this stock");
+        }
+        return price.get(price.size() - 1);
+    }
 
     /**
      * Sets the price of the stock.
@@ -101,4 +113,8 @@ public class Stock {
         }
         this.price = price;
     }
+
+    //TODO: Missing addNewsSalesPrices method for adding a new price to the stock’s price history
+
+
 }

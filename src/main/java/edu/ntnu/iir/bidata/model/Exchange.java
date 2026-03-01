@@ -1,5 +1,6 @@
 package edu.ntnu.iir.bidata.model;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +75,27 @@ public class Exchange {
     //TODO: Missing findStock method function
 
 
-    //TODO: Missing Transaction buy that buy stock for a player
+    /**
+     * Buys a stock for a player.
+     * Creates a Share, creates a Purchase transaction, commits it, and returns it.
+     *
+     * @param symbol  the stock symbol
+     * @param quantity the quantity to buy
+     * @param player  the player buying the stock
+     * @return the Purchase transaction
+     * @throws IllegalArgumentException if the stock symbol is not found
+     */
+    public Transaction buy(String symbol, BigDecimal quantity, Player player) {
+        Stock stock = getStock(symbol);
+        if (stock == null) {
+            throw new IllegalArgumentException("Stock not found: " + symbol);
+        }
+        Share share = new Share(stock, quantity, stock.getSalesPrice());
+        Purchase purchase = new Purchase(share, this.week);
+        purchase.commit(player);
+        return purchase;
+    }
+
 
     /**
      * Sells a share for a player.

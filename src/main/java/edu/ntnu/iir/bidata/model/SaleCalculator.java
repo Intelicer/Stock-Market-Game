@@ -27,7 +27,7 @@ public class SaleCalculator implements TransactionCalculator {
      */
     public SaleCalculator(Share share) {
         this.purchasePrice = share.getPurchasePrice();
-        this.salesPrice = share.getStock().getPrice().get(share.getStock().getPrice().size() - 1);
+        this.salesPrice = share.getStock().getSalesPrice();
         this.quantity = share.getQuantity();
     }
 
