@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * Represents a portfolio containing a collection of share holdings.
- * A portfolio manages multiple shares and provides operations to add and manage them.
+ * A portfolio manages multiple shares and provides operations to add, remove, query, and clear them.
  */
 public class Portfolio {
   private final List<Share> shares = new ArrayList<>();
@@ -34,6 +34,30 @@ public class Portfolio {
    */
   public List<Share> getShares() {
     return Collections.unmodifiableList(shares);
+  }
+
+  /**
+   * Retrieves an unmodifiable list of shares in the portfolio that match the specified stock symbol.
+   * <p>
+   * The method filters shares by their associated stock's label. If no shares match the symbol,
+   * an empty list is returned.
+   * </p>
+   *
+   * @param symbol the stock symbol to filter shares by and must not be null
+   * @return an unmodifiable list of shares with the given symbol or an empty list if none found
+   * @throws IllegalArgumentException if the symbol is null
+   */
+  public List<Share> getShares(String symbol) {
+    if (symbol == null) {
+      throw new IllegalArgumentException("Stock symbol cannot be null");
+    }
+    List<Share> filteredShares = new ArrayList<>();
+    for (Share share : shares) {
+      if (share.getStock().getStockLabel().equals(symbol)) {
+        filteredShares.add(share);
+      }
+    }
+    return Collections.unmodifiableList(filteredShares);
   }
 
   /**
