@@ -10,7 +10,7 @@
     -->
     <groupId>edu.ntnu.bidata.groupame</groupId>
     <artifactId>ProtfolioApp</artifactId>
-    <version>0.4</version>
+    <version>0.5-SNAPSHOT</version>
 
     <properties>
         <!-- Set Java version to 25 (LTS pr 2026-01-01)-->

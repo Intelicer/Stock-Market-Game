@@ -13,6 +13,12 @@ public class Sale extends Transaction {
      * @param week the week of the transaction
      */
     public Sale(Share share, int week) {
+        if(share == null){
+            throw new NullPointerException("Share cant be null.");
+        }
+        if(week <= 0){
+            throw new IllegalArgumentException("Week cant be 0 or negative.");
+        }
         super(share, week, new SaleCalculator(share));
     }
 
@@ -23,6 +29,9 @@ public class Sale extends Transaction {
      * @param player the player making the sale
      */
     public void commit(Player player) {
+        if (player == null){
+            throw new NullPointerException("Player cant be null");
+        }
         if (isCommitted()) {
             return;
         }

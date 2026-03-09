@@ -1,5 +1,8 @@
 package edu.ntnu.iir.bidata.model;
 
+import edu.ntnu.iir.bidata.model.customexceptions.InvalidShareInfoException;
+import edu.ntnu.iir.bidata.model.customexceptions.InvalidTransactionCalculatorException;
+
 /**
  * Abstract base class for all transactions (purchase or sale) in the game.
  * Encapsulates common properties and behavior for transactions.
@@ -18,6 +21,15 @@ public abstract class Transaction {
      * @param calculator the calculator for transaction computations
      */
     protected Transaction(Share share, int week, TransactionCalculator calculator) {
+        if (share == null){
+            throw new InvalidShareInfoException("Share cant be null.");    
+        }
+        if (week <= 0){
+            throw new IllegalArgumentException("weeks cant be 0 or negative");    
+        }
+        if (calculator == null){
+            throw new InvalidTransactionCalculatorException("Transaction calculator cant be null");    
+        }
         this.share = share;
         this.week = week;
         this.calculator = calculator;

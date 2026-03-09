@@ -46,6 +46,9 @@ public class TransactionArchive {
      * @return the list of all transactions
      */
     public List<Transaction> getTransactions(int week) {
+        if (week <= 0){
+            throw new IllegalArgumentException("Week cant be 0 or negative.");
+        }
         return transactions;
     }
 

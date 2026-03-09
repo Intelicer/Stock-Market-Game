@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import edu.ntnu.iir.bidata.model.customexceptions.InvalidPlayerInfoException;
+import edu.ntnu.iir.bidata.model.customexceptions.InvalidShareInfoException;
+import edu.ntnu.iir.bidata.model.customexceptions.InvalidStockInfoException;
+
 /**
  * Represents a stock exchange in the game.
  * Manages stocks, tracks the current week, and handles transactions such as buying and selling shares.
@@ -24,6 +28,12 @@ public class Exchange {
      * @param stocks the list of stocks available on the exchange
      */
     public Exchange(String name, List<Stock> stocks) {
+        if(stocks.size() == 0){
+            throw new InvalidStockInfoException("Stock list cant be empty.");
+        }
+        if(name.isBlank()){
+            throw new InvalidStockInfoException("Stock name cant be empty or blank.");
+        }
         this.name = name;
         this.week = 1;
         this.random = new Random();
@@ -59,6 +69,9 @@ public class Exchange {
      * @return true if the stock exists, false otherwise
      */
     public boolean hasStock(String symbol) {
+        if(symbol.isBlank()){
+            throw new InvalidStockInfoException("Stock symbol cant be empty or blank.");
+        }
         return stockMap.containsKey(symbol);
     }
 
@@ -69,6 +82,9 @@ public class Exchange {
      * @return the Stock object, or null if not found
      */
     public Stock getStock(String symbol) {
+        if(symbol.isBlank()){
+            throw new InvalidStockInfoException("Stock symbol cant be empty or blank.");
+        }
         return stockMap.get(symbol);
     }
 
@@ -88,7 +104,13 @@ public class Exchange {
     public Transaction buy(String symbol, BigDecimal quantity, Player player) {
         Stock stock = getStock(symbol);
         if (stock == null) {
-            throw new IllegalArgumentException("Stock not found: " + symbol);
+            throw new InvalidStockInfoException("Stock not found: " + symbol);
+        }
+        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Quantity must be non-negative.");
+        }
+        if (player == null){
+            throw new InvalidPlayerInfoException("Player cant be null.");
         }
         Share share = new Share(stock, quantity, stock.getSalesPrice());
         Purchase purchase = new Purchase(share, this.week);
@@ -106,6 +128,13 @@ public class Exchange {
      * @return the Sale transaction
      */
     public Transaction sell(Share share, Player player) {
+        if (share == null){
+            throw new InvalidShareInfoException("Share cant be null.");
+        }
+        if (player == null){
+            throw new InvalidPlayerInfoException("Player cant be null.");
+        }
+
         Sale sale = new Sale(share, this.week);
         sale.commit(player);
         return sale;

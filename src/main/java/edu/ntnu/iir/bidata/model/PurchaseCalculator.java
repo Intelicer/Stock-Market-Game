@@ -24,6 +24,9 @@ public class PurchaseCalculator implements TransactionCalculator {
      * @param share the Share object containing purchase details
      */
     public PurchaseCalculator(Share share) {
+        if (share == null){
+            throw new NullPointerException("Share cant be null");
+        }
         this.PurchasePrice = share.getPurchasePrice();
         this.quantity = share.getQuantity();
     }
