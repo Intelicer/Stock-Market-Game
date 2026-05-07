@@ -1,6 +1,7 @@
 package edu.ntnu.iir.bidata.model;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
 
 import edu.ntnu.iir.bidata.model.exception.InvalidStockInfoException;
@@ -96,6 +97,51 @@ public class Stock {
         }
         return price.get(price.size() - 1);
     }
+    
+    /**
+     * Returns an unmodifiable view of all historically recorded prices for this stock.
+     *
+     * @return list of all prices ever recorded, oldest first
+     */
+    public List<BigDecimal> getHistoricalPrices() {
+        return Collections.unmodifiableList(price);
+    }
+
+
+    /**
+     * Returns the highest price ever recorded for this stock.
+     *
+     * @return the highest recorded price
+     */
+    public BigDecimal getHighestPrice() {
+        return price.stream()
+            .max(BigDecimal::compareTo)
+            .orElseThrow(() -> new IllegalStateException("No prices available for this stock"));
+    }
+
+    /**
+     * Returns the lowest price ever recorded for this stock.
+     *
+     * @return the lowest recorded price
+     */
+    public BigDecimal getLowestPrice() {
+        return price.stream()
+            .min(BigDecimal::compareTo)
+            .orElseThrow(() -> new IllegalStateException("No prices available for this stock"));
+    }
+
+    /**
+     * Returns the difference between the last and second-to-last recorded price.
+     * Returns zero if fewer than two prices have been recorded.
+     *
+     * @return the latest price change
+     */
+    public BigDecimal getLatestPriceChange() {
+        if (price.size() < 2) {
+            return BigDecimal.ZERO;
+        }
+        return price.get(price.size() - 1).subtract(price.get(price.size() - 2));
+    }
 
     /**
      * Sets the price of the stock.
@@ -119,7 +165,7 @@ public class Stock {
      *
      * @param salesPrice the new sales price to add
      */
-    public void addNewsSalesPrices(BigDecimal salesPrice) {
+    public void addNewSalesPrices(BigDecimal salesPrice) {
         if (salesPrice == null || salesPrice.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidStockInfoException("Stock price cannot be null or negative");
         }

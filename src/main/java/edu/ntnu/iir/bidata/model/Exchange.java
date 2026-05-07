@@ -3,6 +3,7 @@ package edu.ntnu.iir.bidata.model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -175,7 +176,7 @@ public class Exchange {
             BigDecimal newPrice = currentPrice
                 .multiply(BigDecimal.valueOf(changeFactor))
                 .setScale(2, RoundingMode.HALF_UP);
-            stock.addNewsSalesPrices(newPrice);
+            stock.addNewSalesPrices(newPrice);
         }
     }
 
@@ -199,6 +200,40 @@ public class Exchange {
             }
         }
         return result;
+    }
+
+    /**
+     * Returns the top stocks with the highest positive price change since last week.
+     *
+     * @param limit the maximum number of stocks to return
+     * @return list of top gaining stocks, sorted by price change descending
+     */
+    public List<Stock> getGainers(int limit) {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Limit must be greater than zero.");
+        }
+        return stockMap.values().stream()
+            .filter(stock -> stock.getLatestPriceChange().compareTo(BigDecimal.ZERO) > 0)
+            .sorted(Comparator.comparing(Stock::getLatestPriceChange).reversed())
+            .limit(limit)
+            .toList();
+    }
+
+    /**
+     * Returns the top stocks with the largest negative price change since last week.
+     *
+     * @param limit the maximum number of stocks to return
+     * @return list of top losing stocks, sorted by price change ascending
+     */
+    public List<Stock> getLosers(int limit) {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Limit must be greater than zero.");
+        }
+        return stockMap.values().stream()
+            .filter(stock -> stock.getLatestPriceChange().compareTo(BigDecimal.ZERO) < 0)
+            .sorted(Comparator.comparing(Stock::getLatestPriceChange))
+            .limit(limit)
+            .toList();
     }
 
     public void validateStockSymbol(String symbol){
