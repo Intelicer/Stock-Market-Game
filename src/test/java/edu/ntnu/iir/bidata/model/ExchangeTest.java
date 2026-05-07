@@ -3,6 +3,10 @@ package edu.ntnu.iir.bidata.model;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import edu.ntnu.iir.bidata.model.transaction.Purchase;
+import edu.ntnu.iir.bidata.model.transaction.Sale;
+import edu.ntnu.iir.bidata.model.transaction.Transaction;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -32,20 +36,25 @@ public class ExchangeTest {
     private Exchange exchange;
     private Stock stock;
     private Player player;
-
+    
     /**
-     * Sets up a fresh Exchange, Stock, and Player before each test.
+     * SETUP: Initializes a fresh Exchange, Stock, and Player before each test.
      * Ensures each test runs with a clean and consistent state.
-     */
-    @BeforeEach
-    void setUp() {
-        stock = new Stock("AAPL", "Apple", List.of(new BigDecimal("100.00")));
-        exchange = new Exchange("TestExchange", List.of(stock));
-        player = new Player("Mesout", new BigDecimal("2000.00"));
+     * Creates a test Exchange with one AAPL stock and a player with initial balance.
+    */
+   @BeforeEach
+   void setUp() {
+       stock = new Stock("AAPL", "Apple", List.of(new BigDecimal("100.00")));
+       exchange = new Exchange("TestExchange", List.of(stock));
+       player = new Player("Mesout", new BigDecimal("2000.00"));
     }
-
+    
+    
+    // ==================== POSITIVE TESTS ====================
     /**
-     * Tests that Exchange constructor correctly sets name and week.
+     * Verifies that an Exchange object can be created with valid parameters
+     * and that the name and initial week value are returned correctly.
+     * Tests basic constructor functionality and getter methods.
      */
     @Test
     void creationOfValidExchangeTest() {
@@ -54,7 +63,9 @@ public class ExchangeTest {
     }
 
     /**
-     * Tests that hasStock returns true for existing stock and false for non-existing stock.
+     * Verifies that hasStock() correctly identifies whether a stock exists in the exchange.
+     * Returns true for existing stocks and false for non-existing stocks.
+     * Tests both positive and negative lookup scenarios in a single test.
      */
     @Test
     void hasStockReturnsCorrectlyTest() {
@@ -63,7 +74,9 @@ public class ExchangeTest {
     }
 
     /**
-     * Tests that getStock returns the correct stock or null if not found.
+     * Verifies that getStock() returns the correct stock object when it exists.
+     * Tests that null is returned when attempting to retrieve a non-existent stock.
+     * Validates both successful retrieval and null handling.
      */
     @Test
     void getStockReturnsCorrectStockOrNullTest() {
@@ -73,7 +86,11 @@ public class ExchangeTest {
 
 
     /**
-     * Tests that buying a stock adds the share to the player's portfolio and commits the transaction.
+     * Verifies that buying a stock through the exchange successfully:
+     * - Creates a Purchase transaction object
+     * - Adds the purchased share to the player's portfolio
+     * - Commits the transaction
+     * Validates the complete purchase workflow.
      */
     @Test
     void buyStockAddsShareAndCommitsTransactionTest() {
@@ -84,16 +101,11 @@ public class ExchangeTest {
     }
 
     /**
-     * Tests that buying a non-existent stock throws IllegalArgumentException.
-     */
-    @Test
-    void buyStockThrowsExceptionIfStockNotFoundTest() {
-        assertThrows(IllegalArgumentException.class, () ->
-                exchange.buy("GOOG", new BigDecimal("5"), player));
-    }
-
-    /**
-     * Tests that selling a share removes it from the player's portfolio and commits the transaction.
+     * Verifies that selling a stock through the exchange successfully:
+     * - Creates a Sale transaction object
+     * - Commits the transaction
+     * - Removes the share from the player's portfolio
+     * Validates the complete sale workflow after a prior purchase.
      */
     @Test
     void sellStockRemovesShareAndCommitsTransactionTest() {
@@ -105,4 +117,18 @@ public class ExchangeTest {
         assertTrue(sale.isCommitted());
         assertFalse(player.getPortfolio().contains(share));
     }
+
+    
+    // ==================== NEGATIVE TESTS ====================
+
+    /**
+     * Verifies that attempting to buy a stock that does not exist in the exchange
+     * throws an IllegalArgumentException. Validates error handling for invalid stock symbols.
+     */
+    @Test
+    void buyStockThrowsExceptionIfStockNotFoundTest() {
+        assertThrows(IllegalArgumentException.class, () ->
+                exchange.buy("GOOG", new BigDecimal("5"), player));
+    }
+
 }
