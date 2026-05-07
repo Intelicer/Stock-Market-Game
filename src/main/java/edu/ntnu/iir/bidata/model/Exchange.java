@@ -12,9 +12,10 @@ import java.util.Random;
 import edu.ntnu.iir.bidata.model.exception.InvalidPlayerInfoException;
 import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
 import edu.ntnu.iir.bidata.model.exception.InvalidStockInfoException;
-import edu.ntnu.iir.bidata.model.transaction.Purchase;
-import edu.ntnu.iir.bidata.model.transaction.Sale;
+import edu.ntnu.iir.bidata.model.observer.ExchangeEvent;
+import edu.ntnu.iir.bidata.model.observer.GameObserver;
 import edu.ntnu.iir.bidata.model.transaction.Transaction;
+import edu.ntnu.iir.bidata.model.transaction.TransactionFactory;
 
 /**
  * Represents a stock exchange in the game.
@@ -26,6 +27,7 @@ public class Exchange {
     private int week;
     private Map<String, Stock> stockMap;
     private Random random;
+    private final List<GameObserver> observers = new ArrayList<>();
 
     /**
      * Constructs an Exchange with a given name and list of stocks.
@@ -124,8 +126,9 @@ public class Exchange {
         Stock stock = getStock(stockSymbol);
         validateTransaction(stockSymbol ,stock, quantity, player);
         Share share = new Share(stock, quantity, stock.getSalesPrice());
-        Purchase purchase = new Purchase(share, this.week);
+        Transaction purchase = TransactionFactory.createPurchase(share, this.week);
         purchase.commit(player);
+        notifyObservers(new ExchangeEvent(ExchangeEvent.Type.STOCK_BOUGHT, this, purchase));
         return purchase;
     }
 
@@ -159,8 +162,9 @@ public class Exchange {
             throw new InvalidPlayerInfoException("Player cant be null.");
         }
 
-        Sale sale = new Sale(share, this.week);
+        Transaction sale = TransactionFactory.createSale(share, this.week);
         sale.commit(player);
+        notifyObservers(new ExchangeEvent(ExchangeEvent.Type.STOCK_SOLD, this, sale));
         return sale;
     }
 
@@ -178,6 +182,7 @@ public class Exchange {
                 .setScale(2, RoundingMode.HALF_UP);
             stock.addNewSalesPrices(newPrice);
         }
+        notifyObservers(new ExchangeEvent(ExchangeEvent.Type.WEEK_ADVANCED, this, null));
     }
 
 
@@ -235,6 +240,38 @@ public class Exchange {
             .limit(limit)
             .toList();
     }
+
+    // -------------------------------------------------------------------------
+    // Observer support
+    // -------------------------------------------------------------------------
+
+    /**
+     * Registers an observer to be notified of exchange state changes.
+     *
+     * @param observer the observer to add; ignored if null or already registered
+     */
+    public void addObserver(GameObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    /**
+     * Removes a previously registered observer.
+     *
+     * @param observer the observer to remove
+     */
+    public void removeObserver(GameObserver observer) {
+        observers.remove(observer);
+    }
+
+    private void notifyObservers(ExchangeEvent event) {
+        for (GameObserver observer : observers) {
+            observer.update(event);
+        }
+    }
+
+    // -------------------------------------------------------------------------
 
     public void validateStockSymbol(String symbol){
         if(symbol == null || symbol.isBlank()){
