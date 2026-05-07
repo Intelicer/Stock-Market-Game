@@ -1,8 +1,8 @@
 package edu.ntnu.iir.bidata.model;
 
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidShareInfoException;
-
 import java.math.BigDecimal;
+
+import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
 
 /**
  * Represents a share holding of a specific stock.

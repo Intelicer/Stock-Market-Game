@@ -1,4 +1,8 @@
-package edu.ntnu.iir.bidata.model;
+package edu.ntnu.iir.bidata.model.transaction;
+
+import edu.ntnu.iir.bidata.model.Player;
+import edu.ntnu.iir.bidata.model.Share;
+import edu.ntnu.iir.bidata.model.calculator.SaleCalculator;
 
 /**
  * Represents a sale transaction in the game.
@@ -29,14 +33,14 @@ public class Sale extends Transaction {
      * @param player the player making the sale
      */
     public void commit(Player player) {
-        if (player == null){
+        if (player == null) {
             throw new NullPointerException("Player cant be null");
         }
         if (isCommitted()) {
-            return;
+            throw new IllegalStateException("Transaction has already been committed.");
         }
         if (!player.getPortfolio().contains(getShare())) {
-            return;
+            throw new IllegalStateException("Player does not own this share.");
         }
         player.addMoney(getCalculator().calculateTotal());
         player.getPortfolio().removeShare(getShare());

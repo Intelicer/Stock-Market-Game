@@ -1,8 +1,9 @@
 package edu.ntnu.iir.bidata.model;
 
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidPlayerInfoException;
-
 import java.math.BigDecimal;
+
+import edu.ntnu.iir.bidata.model.exception.InvalidPlayerInfoException;
+import edu.ntnu.iir.bidata.model.transaction.TransactionArchive;
 
 /**
  * Represents a player in the board game.
@@ -50,7 +51,7 @@ public class Player {
      *
      * @return the amount of money
      */
-    public BigDecimal getTotalMoneySoFar() {
+    public BigDecimal getMoney() {
         return totalMoney;
     }
 

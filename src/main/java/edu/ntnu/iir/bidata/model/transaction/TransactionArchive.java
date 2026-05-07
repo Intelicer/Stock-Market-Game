@@ -1,4 +1,4 @@
-package edu.ntnu.iir.bidata.model;
+package edu.ntnu.iir.bidata.model.transaction;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,38 +46,50 @@ public class TransactionArchive {
      * @return the list of all transactions
      */
     public List<Transaction> getTransactions(int week) {
-        if (week <= 0){
+        if (week <= 0) {
             throw new IllegalArgumentException("Week cant be 0 or negative.");
         }
-        return transactions;
+        List<Transaction> result = new ArrayList<>();
+        for (Transaction t : transactions) {
+            if (t.getWeek() == week) {
+                result.add(t);
+            }
+        }
+        return result;
     }
 
     /**
      * Returns all purchase transactions in the archive.
      * @return a list of Purchase transactions
      */
-    public List<Purchase> getPurchases() {
-        List<Purchase> purchases = new ArrayList<>();
+    public List<Purchase> getPurchases(int week) {
+        if (week <= 0) {
+            throw new IllegalArgumentException("Week cant be 0 or negative.");
+        }
+        List<Purchase> result = new ArrayList<>();
         for (Transaction t : transactions) {
-            if (t instanceof Purchase) {
-                purchases.add((Purchase) t);
+            if (t instanceof Purchase && t.getWeek() == week) {
+                result.add((Purchase) t);
             }
         }
-        return purchases;
+        return result;
     }
 
     /**
      * Returns all sale transactions in the archive.
      * @return a list of Sale transactions
      */
-    public List<Sale> getSales() {
-        List<Sale> sales = new ArrayList<>();
+    public List<Sale> getSales(int week) {
+        if (week <= 0) {
+            throw new IllegalArgumentException("Week cant be 0 or negative.");
+        }
+        List<Sale> result = new ArrayList<>();
         for (Transaction t : transactions) {
-            if (t instanceof Sale) {
-                sales.add((Sale) t);
+            if (t instanceof Sale && t.getWeek() == week) {
+                result.add((Sale) t);
             }
         }
-        return sales;
+        return result;
     }
 
     /**
@@ -90,6 +102,12 @@ public class TransactionArchive {
             weeks.add(t.getWeek());
         }
         return weeks.size();
+    }
+
+    public void validateWeek(int week){
+        if (week <= 0) {
+            throw new IllegalArgumentException("Week cant be 0 or negative.");
+        }
     }
 
 }

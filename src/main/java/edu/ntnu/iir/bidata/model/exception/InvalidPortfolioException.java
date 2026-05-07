@@ -1,4 +1,4 @@
-package edu.ntnu.iir.bidata.model.customexceptions;
+package edu.ntnu.iir.bidata.model.exception;
 
 /**
  * Exception thrown when portfolio operations fail due to invalid data or state.

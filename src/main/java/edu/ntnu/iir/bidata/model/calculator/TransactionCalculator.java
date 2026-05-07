@@ -1,4 +1,4 @@
-package edu.ntnu.iir.bidata.model;
+package edu.ntnu.iir.bidata.model.calculator;
 
 import java.math.BigDecimal;
 

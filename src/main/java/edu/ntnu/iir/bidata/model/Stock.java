@@ -1,9 +1,9 @@
 package edu.ntnu.iir.bidata.model;
 
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidStockInfoException;
-
 import java.math.BigDecimal;
 import java.util.List;
+
+import edu.ntnu.iir.bidata.model.exception.InvalidStockInfoException;
 
 /**
  * Represents a stock in the trade game.
@@ -44,11 +44,11 @@ public class Stock {
      *
      * @param name the new name of the stock
      */
-    public void setName(String name) {
-        if (name == null || name.isBlank()) {
+    public void setName(String stockName) {
+        if (stockName == null || stockName.isBlank()) {
             throw new InvalidStockInfoException("Stock name cannot be null or blank");
         }
-        this.name = name;
+        this.name = stockName;
     }
 
 
@@ -57,7 +57,7 @@ public class Stock {
      *
      * @param stockLabel the new name of the stock
      */
-    public void setStockLabel(String stockLabel) {
+    private void setStockLabel(String stockLabel) {
         if (stockLabel == null || stockLabel.isBlank()) {
             throw new InvalidStockInfoException("Stock name cannot be null or blank");
         }
@@ -114,7 +114,17 @@ public class Stock {
         this.price = price;
     }
 
-    //TODO: Missing addNewsSalesPrices method for adding a new price to the stock’s price history
+    /**
+     * Adds a new sales price to the stock's price history.
+     *
+     * @param salesPrice the new sales price to add
+     */
+    public void addNewsSalesPrices(BigDecimal salesPrice) {
+        if (salesPrice == null || salesPrice.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidStockInfoException("Stock price cannot be null or negative");
+        }
+        price.add(salesPrice);
+    }
 
 
 }

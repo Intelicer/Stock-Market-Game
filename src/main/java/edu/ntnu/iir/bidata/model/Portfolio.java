@@ -1,7 +1,5 @@
 package edu.ntnu.iir.bidata.model;
 
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidPortfolioException;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

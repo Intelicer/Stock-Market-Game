@@ -1,14 +1,19 @@
 package edu.ntnu.iir.bidata.model;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidPlayerInfoException;
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidShareInfoException;
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidStockInfoException;
+import edu.ntnu.iir.bidata.model.exception.InvalidPlayerInfoException;
+import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
+import edu.ntnu.iir.bidata.model.exception.InvalidStockInfoException;
+import edu.ntnu.iir.bidata.model.transaction.Purchase;
+import edu.ntnu.iir.bidata.model.transaction.Sale;
+import edu.ntnu.iir.bidata.model.transaction.Transaction;
 
 /**
  * Represents a stock exchange in the game.
@@ -27,22 +32,42 @@ public class Exchange {
      * @param name   the name of the exchange
      * @param stocks the list of stocks available on the exchange
      */
-    public Exchange(String name, List<Stock> stocks) {
-        if(stocks.size() == 0){
-            throw new InvalidStockInfoException("Stock list cant be empty.");
-        }
-        if(name.isBlank()){
-            throw new InvalidStockInfoException("Stock name cant be empty or blank.");
-        }
-        this.name = name;
+    public Exchange(String stockName, List<Stock> stocks) {
         this.week = 1;
         this.random = new Random();
         this.stockMap = new HashMap<>();
+        this.setStockName(stockName);
+        this.setStocks(stocks);
+    }
 
+    
+    private void setStockName(String stockName) {
+        if(stockName == null || stockName.isBlank()){
+            throw new InvalidStockInfoException("Stock name cant be empty or blank.");
+        }
+        this.name = stockName;
+    }
+    
+    private void setStocks(List<Stock> stocks){
+
+        validateStocks(stocks);
+        if(stocks.size() == 0){
+            throw new InvalidStockInfoException("Stock list cant be empty.");
+        }
         for (Stock stock : stocks) {
             this.stockMap.put(stock.getStockLabel(), stock);
         }
     }
+
+    private void validateStocks(List<Stock> stocks) {
+        if(stocks == null){
+            throw new InvalidStockInfoException("Stock list cant be null.");
+        } 
+        if(stocks.size() == 0){
+            throw new InvalidStockInfoException("Stock list cant be empty.");
+        }
+    }
+
 
     /**
      * Returns the name of the exchange.
@@ -69,9 +94,7 @@ public class Exchange {
      * @return true if the stock exists, false otherwise
      */
     public boolean hasStock(String symbol) {
-        if(symbol.isBlank()){
-            throw new InvalidStockInfoException("Stock symbol cant be empty or blank.");
-        }
+        validateStockSymbol(symbol);
         return stockMap.containsKey(symbol);
     }
 
@@ -82,14 +105,9 @@ public class Exchange {
      * @return the Stock object, or null if not found
      */
     public Stock getStock(String symbol) {
-        if(symbol.isBlank()){
-            throw new InvalidStockInfoException("Stock symbol cant be empty or blank.");
-        }
+        validateStockSymbol(symbol);
         return stockMap.get(symbol);
     }
-
-    //TODO: Missing findStock method function
-
 
     /**
      * Buys a stock for a player.
@@ -101,10 +119,19 @@ public class Exchange {
      * @return the Purchase transaction
      * @throws IllegalArgumentException if the stock symbol is not found
      */
-    public Transaction buy(String symbol, BigDecimal quantity, Player player) {
-        Stock stock = getStock(symbol);
+    public Transaction buy(String stockSymbol, BigDecimal quantity, Player player) {
+        Stock stock = getStock(stockSymbol);
+        validateTransaction(stockSymbol ,stock, quantity, player);
+        Share share = new Share(stock, quantity, stock.getSalesPrice());
+        Purchase purchase = new Purchase(share, this.week);
+        purchase.commit(player);
+        return purchase;
+    }
+
+
+    private void validateTransaction(String stockSymbol,Stock stock, BigDecimal quantity, Player player) {
         if (stock == null) {
-            throw new InvalidStockInfoException("Stock not found: " + symbol);
+            throw new InvalidStockInfoException("Stock not found: " + stockSymbol);
         }
         if (quantity == null || quantity.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Quantity must be non-negative.");
@@ -112,10 +139,6 @@ public class Exchange {
         if (player == null){
             throw new InvalidPlayerInfoException("Player cant be null.");
         }
-        Share share = new Share(stock, quantity, stock.getSalesPrice());
-        Purchase purchase = new Purchase(share, this.week);
-        purchase.commit(player);
-        return purchase;
     }
 
 
@@ -140,6 +163,47 @@ public class Exchange {
         return sale;
     }
 
-    //TODO: Missing advanse method function that make the game advance to next part and updates the stock
+    /**
+     * Advances the exchange to the next week and updates stock prices.
+     */
+    public void advance() {
+        this.week++;
+        for (Stock stock : stockMap.values()) {
+            BigDecimal currentPrice = stock.getSalesPrice();
+            // Random factor between 0.90 and 1.10 (±10%)
+            double changeFactor = 0.90 + random.nextDouble() * 0.20;
+            BigDecimal newPrice = currentPrice
+                .multiply(BigDecimal.valueOf(changeFactor))
+                .setScale(2, RoundingMode.HALF_UP);
+            stock.addNewsSalesPrices(newPrice);
+        }
+    }
 
+
+    /**
+     * Returns a list of stocks whose symbol or company name contains the search term.
+     *
+     * @param searchTerm the term to search for
+     * @return list of matching stocks
+     */
+    public List<Stock> findStocks(String searchTerm) {
+        if (searchTerm == null || searchTerm.isBlank()) {
+            throw new InvalidStockInfoException("Search term cannot be empty or blank.");
+        }
+        String lowerCaseTerm = searchTerm.toLowerCase();
+        List<Stock> result = new ArrayList<>();
+        for (Stock stock : stockMap.values()) {
+            if (stock.getStockLabel().toLowerCase().contains(lowerCaseTerm)
+                    || stock.getName().toLowerCase().contains(lowerCaseTerm)) {
+                result.add(stock);
+            }
+        }
+        return result;
+    }
+
+    public void validateStockSymbol(String symbol){
+        if(symbol == null || symbol.isBlank()){
+            throw new InvalidStockInfoException("Stock symbol cant be empty or blank.");
+        }
+    }
 }

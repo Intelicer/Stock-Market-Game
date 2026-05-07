@@ -1,4 +1,4 @@
-package edu.ntnu.iir.bidata.model.customexceptions;
+package edu.ntnu.iir.bidata.model.exception;
 
 public class InvalidStockInfoException extends RuntimeException {
 

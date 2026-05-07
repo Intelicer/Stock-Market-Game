@@ -1,6 +1,8 @@
-package edu.ntnu.iir.bidata.model;
+package edu.ntnu.iir.bidata.model.calculator;
 
 import java.math.BigDecimal;
+
+import edu.ntnu.iir.bidata.model.Share;
 
 /**
  * Calculator for purchase transactions.

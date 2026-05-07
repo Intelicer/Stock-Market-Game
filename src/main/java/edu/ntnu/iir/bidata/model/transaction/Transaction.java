@@ -1,7 +1,10 @@
-package edu.ntnu.iir.bidata.model;
+package edu.ntnu.iir.bidata.model.transaction;
 
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidShareInfoException;
-import edu.ntnu.iir.bidata.model.customexceptions.InvalidTransactionCalculatorException;
+import edu.ntnu.iir.bidata.model.Player;
+import edu.ntnu.iir.bidata.model.Share;
+import edu.ntnu.iir.bidata.model.calculator.TransactionCalculator;
+import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
+import edu.ntnu.iir.bidata.model.exception.InvalidTransactionCalculatorException;
 
 /**
  * Abstract base class for all transactions (purchase or sale) in the game.

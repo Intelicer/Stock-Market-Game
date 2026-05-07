@@ -1,4 +1,8 @@
-package edu.ntnu.iir.bidata.model;
+package edu.ntnu.iir.bidata.model.transaction;
+
+import edu.ntnu.iir.bidata.model.Player;
+import edu.ntnu.iir.bidata.model.Share;
+import edu.ntnu.iir.bidata.model.calculator.PurchaseCalculator;
 
 /**
  * Represents a purchase transaction in the game.
@@ -33,11 +37,11 @@ public class Purchase extends Transaction {
         if (player == null){
             throw new NullPointerException("Player cant be null");
         }
-        if (!isCommitted()) {
-            return;
+        if (isCommitted()) {
+            throw new IllegalStateException("Transaction has already been committed.");
         }
-        if (player.getTotalMoneySoFar().compareTo(getCalculator().calculateTotal()) < 0) {
-            return;
+        if (player.getMoney().compareTo(getCalculator().calculateTotal()) < 0) {
+            throw new IllegalStateException("Player has insufficient funds.");
         }
         player.withdrawMoney(getCalculator().calculateTotal());
         player.getPortfolio().addShare(getShare());
