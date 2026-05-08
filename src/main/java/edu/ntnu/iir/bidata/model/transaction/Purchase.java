@@ -17,12 +17,6 @@ public class Purchase extends Transaction {
      * @param week the week of the transaction
      */
     public Purchase(Share share, int week) {
-        if(share == null){
-            throw new NullPointerException("Share cant be null.");
-        }
-        if(week <= 0){
-            throw new IllegalArgumentException("Week cant be 0 or negative.");
-        }
         super(share, week, new PurchaseCalculator(share));
     }
 

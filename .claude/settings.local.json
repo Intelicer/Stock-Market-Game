@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(Get-ChildItem -Recurse -Path \"C:\\\\Users\\\\Intelicer\\\\Desktop\\\\Coding\\\\Prog2\\\\mappe-2026-millions-mappe-01\" -Include \"*.java\")",
-      "Bash(Select-Object FullName)",
-      "Bash(Sort-Object FullName)"
-    ]
-  }
-}
