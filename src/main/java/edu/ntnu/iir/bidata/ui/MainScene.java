@@ -17,17 +17,30 @@ import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
 import edu.ntnu.iir.bidata.controller.AuthController;
+import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.controller.GameController;
 import edu.ntnu.iir.bidata.controller.NavigationController;
-import edu.ntnu.iir.bidata.controller.TradeController;
+import edu.ntnu.iir.bidata.util.ArchiveFileHandler;
 
 /**
  * Main game scene for the Millions application.
- * Handles the main game UI with sidebar, dashboard, market, portfolio, and transactions views.
+ * <p>
+ * This class orchestrates the primary game UI, including:
+ * - Sidebar navigation with player info and action buttons
+ * - Main content area with dynamic view rendering (dashboard, market, portfolio, transactions)
+ * - Top bar with view titles, search functionality, and game action buttons
+ * - Toast notifications, trade dialogs, and fullscreen toggle
+ * </p>
+ * <p>
+ * Works with GameController for game logic, ViewRenderer for content rendering,
+ * and TradeDialog for buy/sell interactions.
+ * </p>
  */
 public class MainScene {
 
@@ -35,7 +48,6 @@ public class MainScene {
   private final GameState state;
   private final AuthController authController;
   private final GameController gameController;
-  private final TradeController tradeController;
   private final NavigationController navigationController;
   private final Stage primaryStage;
   private final Runnable onLogout;
@@ -48,6 +60,7 @@ public class MainScene {
   private VBox leftCard;
   private VBox rightCard;
   private TextField searchField;
+  private HBox searchBox;
   private StackPane toastContainer;
   private Label toastLabel;
   private StackPane dialogOverlay;
@@ -63,18 +76,25 @@ public class MainScene {
   // Navigation buttons
   private Map<String, Button> navButtons = new HashMap<>();
 
+  // Navbar visibility state
+  private boolean sidebarVisible = true;
+  private Button toggleNavbarBtn;
+
   // Helpers
   private ViewRenderer viewRenderer;
   private TradeDialog tradeDialog;
 
   /**
-   * Creates a new MainScene.
-   *
-   * @param state the game state
-   * @param authController the authentication controller
-   * @param navigationController the navigation controller
-   * @param primaryStage the primary stage
-   * @param onLogout callback to execute on logout
+   * Constructs a MainScene with all necessary dependencies.
+   * <p>
+   * Initializes the GameController and stores references to state, controllers, and stage.
+   * Does not create the UI until createScene() is called.
+   * </p>
+   * @param state the GameState containing all game data
+   * @param authController the authentication controller for logout
+   * @param navigationController the navigation controller for view management
+   * @param primaryStage the primary JavaFX stage
+   * @param onLogout callback to invoke when logout is completed
    */
   public MainScene(GameState state, AuthController authController,
                    NavigationController navigationController, Stage primaryStage,
@@ -87,12 +107,22 @@ public class MainScene {
 
     // Initialize game-related controllers
     this.gameController = new GameController(state);
-    this.tradeController = new TradeController(state);
   }
 
   /**
    * Creates and returns the main game scene.
-   *
+   * <p>
+   * Constructs the complete UI layout including:
+   * - Animated background with gradient orbs
+   * - Sidebar with navigation, player info, and controls
+   * - Main area with top bar and dual-panel content grid
+   * - Toast notification container
+   * - Dialog overlay for modals
+   * </p>
+   * <p>
+   * Initializes ViewRenderer, TradeDialog, and loads CSS stylesheet.
+   * Calls render() once to display initial state.
+   * </p>
    * @return the configured main Scene
    */
   public Scene createScene() {
@@ -131,7 +161,7 @@ public class MainScene {
     scene.setFill(Color.TRANSPARENT);
 
     // Add custom styles
-    scene.getStylesheets().add("data:text/css," + AppTheme.getGlobalStyles());
+    scene.getStylesheets().add(UIComponents.class.getResource("/styles/app.css").toExternalForm());
 
     // Initialize helpers
     viewRenderer = new ViewRenderer(state, leftCard, rightCard,
@@ -143,11 +173,22 @@ public class MainScene {
     return scene;
   }
 
+  /**
+   * Creates the sidebar navigation panel.
+   * <p>
+   * Includes:
+   * - Brand header (logo and "Millions" title)
+   * - Navigation buttons (Dashboard, Market, Portfolio, Transactions) with dynamic chips
+   * - Meta panel showing player name, cash, net worth, and status
+   * - Bottom action buttons (fullscreen toggle, logout)
+   * </p>
+   * @return a VBox containing the sidebar content
+   */
   private VBox createSidebar() {
     VBox sidebar = new VBox(16);
     sidebar.setPrefWidth(280);
     sidebar.setPadding(new Insets(18));
-    sidebar.setStyle(AppTheme.getPanelStyle());
+    sidebar.getStyleClass().add("panel");
 
     // Brand
     HBox brand = new HBox(12);
@@ -159,7 +200,7 @@ public class MainScene {
     Label brandTitle = new Label("Millions");
     brandTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
     brandTitle.setTextFill(AppTheme.TEXT);
-    Label brandSub = new Label("Stock game • UI mock");
+    Label brandSub = new Label("Stock trading game");
     brandSub.setFont(Font.font("System", 12));
     brandSub.setTextFill(AppTheme.MUTED2);
     brandText.getChildren().addAll(brandTitle, brandSub);
@@ -173,10 +214,10 @@ public class MainScene {
     holdingsChip = UIComponents.createChip("0");
     txChip = UIComponents.createChip("0");
 
-    Button dashBtn = UIComponents.createNavButton("📈", "Dashboard", weekChip);
-    Button marketBtn = UIComponents.createNavButton("🏛️", "Market", listedChip);
-    Button portfolioBtn = UIComponents.createNavButton("💼", "Portfolio", holdingsChip);
-    Button txBtn = UIComponents.createNavButton("🧾", "Transactions", txChip);
+    Button dashBtn = UIComponents.createNavButton("/images/dashboard.png", "Dashboard", weekChip);
+    Button marketBtn = UIComponents.createNavButton("/images/shopping-cart.png", "Market", listedChip);
+    Button portfolioBtn = UIComponents.createNavButton("/images/briefcase.png", "Portfolio", holdingsChip);
+    Button txBtn = UIComponents.createNavButton("/images/transaction.png", "Transactions", txChip);
 
     navButtons.put("dashboard", dashBtn);
     navButtons.put("market", marketBtn);
@@ -205,26 +246,14 @@ public class MainScene {
 
     Button fullscreenBtn = new Button("⛶");
     fullscreenBtn.setFont(Font.font("System", 16));
-    fullscreenBtn.setTextFill(AppTheme.CYAN);
     fullscreenBtn.setPrefSize(38, 38);
-    fullscreenBtn.setStyle("-fx-background-color: transparent; -fx-background-radius: 10; " +
-        "-fx-border-color: rgba(0,229,255,0.40); -fx-border-radius: 10; -fx-cursor: hand;");
-    fullscreenBtn.setOnMouseEntered(e -> fullscreenBtn.setStyle("-fx-background-color: rgba(0,229,255,0.1); -fx-background-radius: 10; " +
-        "-fx-border-color: #00E5FF; -fx-border-radius: 10; -fx-cursor: hand;"));
-    fullscreenBtn.setOnMouseExited(e -> fullscreenBtn.setStyle("-fx-background-color: transparent; -fx-background-radius: 10; " +
-        "-fx-border-color: rgba(0,229,255,0.40); -fx-border-radius: 10; -fx-cursor: hand;"));
+    fullscreenBtn.getStyleClass().add("fullscreen-btn");
     fullscreenBtn.setOnAction(e -> toggleFullscreen());
 
     Button logoutBtn = new Button("🚪 Logout");
     logoutBtn.setFont(Font.font("System", 12));
-    logoutBtn.setTextFill(AppTheme.ORANGE);
     logoutBtn.setPadding(new Insets(8, 14, 8, 14));
-    logoutBtn.setStyle("-fx-background-color: transparent; -fx-background-radius: 10; " +
-        "-fx-border-color: rgba(255,159,67,0.40); -fx-border-radius: 10; -fx-cursor: hand;");
-    logoutBtn.setOnMouseEntered(e -> logoutBtn.setStyle("-fx-background-color: rgba(255,159,67,0.1); -fx-background-radius: 10; " +
-        "-fx-border-color: #FF9F43; -fx-border-radius: 10; -fx-cursor: hand;"));
-    logoutBtn.setOnMouseExited(e -> logoutBtn.setStyle("-fx-background-color: transparent; -fx-background-radius: 10; " +
-        "-fx-border-color: rgba(255,159,67,0.40); -fx-border-radius: 10; -fx-cursor: hand;"));
+    logoutBtn.getStyleClass().add("logout-btn");
     logoutBtn.setOnAction(e -> logout());
 
     bottomActions.getChildren().addAll(fullscreenBtn, logoutBtn);
@@ -234,10 +263,21 @@ public class MainScene {
     return sidebar;
   }
 
+  /**
+   * Creates the meta information panel for the sidebar.
+   * <p>
+   * Displays player information including:
+   * - Player name
+   * - Current cash balance
+   * - Net worth (total portfolio value)
+   * - Player status
+   * </p>
+   * @return a VBox containing the formatted meta panel
+   */
   private VBox createMetaPanel() {
     VBox meta = new VBox(8);
     meta.setPadding(new Insets(16));
-    meta.setStyle(AppTheme.getMetaPanelStyle());
+    meta.getStyleClass().add("meta-panel");
 
     cashLabel = new Label("-");
     netLabel = new Label("-");
@@ -246,13 +286,22 @@ public class MainScene {
         UIComponents.createMetaRow("Player", state.getPlayerName()),
         UIComponents.createMetaRow("Cash", cashLabel),
         UIComponents.createMetaRow("Net worth", netLabel),
-        UIComponents.createMetaRow("Exchange", state.getExchangeName()),
-        UIComponents.createMetaRow("Mode", "demo")
+        UIComponents.createMetaRow("status", state.getPlayer().getStatus().toString())
     );
 
     return meta;
   }
 
+  /**
+   * Creates the main content area with top bar and dual-panel grid.
+   * <p>
+   * Layout structure:
+   * - Top bar: view title, subtitle, search box, and action buttons
+   * - Content grid: left card (primary content), right card (secondary/summary content)
+   * Both cards grow to fill available space vertically.
+   * </p>
+   * @return a VBox containing the main area layout
+   */
   private VBox createMainArea() {
     VBox main = new VBox(14);
     main.setFillWidth(true);
@@ -263,12 +312,12 @@ public class MainScene {
     // Content grid
     HBox grid = new HBox(14);
     leftCard = new VBox();
-    leftCard.setStyle(AppTheme.getPanelStyle());
+    leftCard.getStyleClass().add("panel");
     leftCard.setPadding(new Insets(18));
     HBox.setHgrow(leftCard, Priority.ALWAYS);
 
     rightCard = new VBox();
-    rightCard.setStyle(AppTheme.getPanelStyle());
+    rightCard.getStyleClass().add("panel");
     rightCard.setPadding(new Insets(18));
     rightCard.setPrefWidth(700);
     rightCard.setMinWidth(650);
@@ -281,11 +330,23 @@ public class MainScene {
     return main;
   }
 
+  /**
+   * Creates the top bar with view title, search, and action buttons.
+   * <p>
+   * Top bar includes:
+   * - View title and subtitle (changes based on current view)
+   * - Search box (only visible in Market, Portfolio, Transactions views)
+   * - Toggle sidebar button (☰)
+   * - Game action buttons: Advance week, Liquidate, Save
+   * Search field updates GameState and re-renders applicable views.
+   * </p>
+   * @return an HBox containing the top bar layout
+   */
   private HBox createTopbar() {
     HBox topbar = new HBox(12);
     topbar.setAlignment(Pos.CENTER_LEFT);
     topbar.setPadding(new Insets(14, 16, 14, 16));
-    topbar.setStyle(AppTheme.getPanelStyle());
+    topbar.getStyleClass().add("panel");
 
     VBox title = new VBox(2);
     viewTitle = new Label("Dashboard");
@@ -300,21 +361,23 @@ public class MainScene {
     HBox.setHgrow(spacer, Priority.ALWAYS);
 
     // Search
-    HBox searchBox = new HBox(10);
+    this.searchBox = new HBox(10);
     searchBox.setAlignment(Pos.CENTER_LEFT);
     searchBox.setPadding(new Insets(10, 12, 10, 12));
-    searchBox.setStyle(AppTheme.getSearchBoxStyle());
+    searchBox.getStyleClass().add("search-box");
     searchBox.setPrefWidth(360);
+    // Hide search in dashboard, show in other views
+    searchBox.setVisible(!state.getCurrentView().equals("dashboard"));
+    searchBox.setManaged(searchBox.isVisible());
 
     Label searchIcon = new Label("🔎");
     searchField = new TextField();
     searchField.setPromptText("Search symbol or company… (e.g. GO, AAPL, Fargo)");
-    searchField.setStyle("-fx-background-color: transparent; -fx-text-fill: #EAF0FF; " +
-        "-fx-prompt-text-fill: rgba(234,240,255,0.45);");
+    searchField.getStyleClass().add("search-field");
     searchField.setPrefWidth(300);
     searchField.textProperty().addListener((obs, oldVal, newVal) -> {
       state.setSearchQuery(newVal);
-      if (state.getCurrentView().equals("market") || state.getCurrentView().equals("dashboard")) {
+      if (state.getCurrentView().equals("market") || state.getCurrentView().equals("portfolio") || state.getCurrentView().equals("transactions")) {
         render();
       }
     });
@@ -322,17 +385,34 @@ public class MainScene {
     searchBox.getChildren().addAll(searchIcon, searchField);
 
     // Buttons
-    Button advanceBtn = UIComponents.createButton("⏩ Advance week", true, false);
+    toggleNavbarBtn = new Button("☰");
+    toggleNavbarBtn.setFont(Font.font("System", 16));
+    toggleNavbarBtn.setPrefSize(38, 38);
+    toggleNavbarBtn.getStyleClass().add("toggle-navbar-btn");
+    toggleNavbarBtn.setOnAction(e -> toggleSidebar());
+
+    Button advanceBtn = UIComponents.createButtonWithIcon("/images/forward.png", "Advance week", true, false);
     advanceBtn.setOnAction(e -> advanceWeek());
 
-    Button liquidateBtn = UIComponents.createButton("🧨 Liquidate", false, true);
+    Button liquidateBtn = UIComponents.createButtonWithIcon("/images/cash-flow.png", "Liquidate", false, true);
     liquidateBtn.setOnAction(e -> liquidateAll());
 
-    topbar.getChildren().addAll(title, spacer, searchBox, advanceBtn, liquidateBtn);
+    Button saveBtn = UIComponents.createButtonWithIcon("/images/save-file.png", "Save", false, false);
+    saveBtn.setOnAction(e -> saveArchive());
+
+    topbar.getChildren().addAll(title, spacer, searchBox, toggleNavbarBtn, advanceBtn, liquidateBtn, saveBtn);
 
     return topbar;
   }
 
+  /**
+   * Displays a temporary toast notification message.
+   * <p>
+   * The toast animates in over 180ms, stays visible for 2.2 seconds, then fades out.
+   * Animation: slide up + fade in, then fade out.
+   * </p>
+   * @param message the notification message to display
+   */
   private void showToast(String message) {
     toastLabel.setText(message);
     toastLabel.setVisible(true);
@@ -355,6 +435,15 @@ public class MainScene {
     timeline.play();
   }
 
+  /**
+   * Switches the current view and updates UI accordingly.
+   * <p>
+   * Uses NavigationController to manage view state.
+   * Updates navigation button styles (adds/removes 'active' class).
+   * Calls render() to update content based on new view.
+   * </p>
+   * @param view the view to switch to ("dashboard", "market", "portfolio", "transactions")
+   */
   private void setView(String view) {
     // Use NavigationController for view management
     navigationController.navigateTo(view);
@@ -362,10 +451,8 @@ public class MainScene {
     // Update nav button styles
     navButtons.forEach((key, btn) -> {
       if (navigationController.isViewActive(key)) {
-        btn.setStyle(AppTheme.getNavButtonActiveStyle());
         btn.getStyleClass().add("active");
       } else {
-        btn.setStyle(AppTheme.getNavButtonStyle());
         btn.getStyleClass().remove("active");
       }
     });
@@ -373,6 +460,17 @@ public class MainScene {
     render();
   }
 
+  /**
+   * Refreshes the entire UI to reflect current game state.
+   * <p>
+   * Updates:
+   * - Sidebar chips (week, listed stocks, holdings, transactions)
+   * - Player info (cash, net worth)
+   * - Top bar title and subtitle based on current view
+   * - Search box visibility
+   * - Main content via ViewRenderer
+   * </p>
+   */
   private void render() {
     // Update sidebar chips
     weekChip.setText("W" + state.getWeek());
@@ -388,18 +486,26 @@ public class MainScene {
       case "dashboard":
         viewTitle.setText("Dashboard");
         viewSubtitle.setText("Quick overview of your money, holdings, and market movers.");
+        searchBox.setVisible(false);
+        searchBox.setManaged(false);
         break;
       case "market":
         viewTitle.setText("Market");
         viewSubtitle.setText("Browse stocks, search, and open a trade ticket.");
+        searchBox.setVisible(true);
+        searchBox.setManaged(true);
         break;
       case "portfolio":
         viewTitle.setText("Portfolio");
         viewSubtitle.setText("Your shares, purchase price, and current value.");
+        searchBox.setVisible(true);
+        searchBox.setManaged(true);
         break;
       case "transactions":
         viewTitle.setText("Transactions");
         viewSubtitle.setText("Every buy/sell recorded with fees and totals.");
+        searchBox.setVisible(true);
+        searchBox.setManaged(true);
         break;
     }
 
@@ -407,10 +513,26 @@ public class MainScene {
     viewRenderer.render();
   }
 
-  private void openTradeDialog(String type, MockData.StockData stock) {
+  /**
+   * Opens the trade dialog for buying or selling a stock.
+   * <p>
+   * Delegates to TradeDialog.open() with trade type and stock details.
+   * </p>
+   * @param type "buy" to open buy dialog, "sell" to open sell dialog
+   * @param stock the Stock to trade
+   */
+  private void openTradeDialog(String type, Stock stock) {
     tradeDialog.open(type, stock);
   }
 
+  /**
+   * Advances the game to the next week.
+   * <p>
+   * Uses GameController.advanceWeek() to update game state.
+   * Shows toast notification with new week number.
+   * Calls render() to refresh UI with updated prices and data.
+   * </p>
+   */
   private void advanceWeek() {
     // Use GameController for advancing weeks
     int newWeek = gameController.advanceWeek();
@@ -418,6 +540,14 @@ public class MainScene {
     render();
   }
 
+  /**
+   * Liquidates all current holdings (sells all shares at market price).
+   * <p>
+   * Uses GameController.liquidateAll() to execute the liquidation.
+   * Shows appropriate toast message (success or "nothing to liquidate").
+   * Calls render() to refresh UI with updated portfolio and cash.
+   * </p>
+   */
   private void liquidateAll() {
     // Use GameController for liquidation
     if (gameController.liquidateAll()) {
@@ -428,10 +558,79 @@ public class MainScene {
     render();
   }
 
+  /**
+   * Saves the current game state to a JSON archive file.
+   * <p>
+   * Uses ArchiveFileHandler.saveToDefaultFolder() to persist player data.
+   * Saves to the "savedplayers/" directory.
+   * Shows success or error message via toast notification.
+   * </p>
+   */
+  private void saveArchive() {
+    try {
+      File file = ArchiveFileHandler.saveToDefaultFolder(state);
+      showToast("Saved to savedplayers/" + file.getName());
+    } catch (IOException ex) {
+      showToast("Save failed: " + ex.getMessage());
+    }
+  }
+
+  /**
+   * Toggles the stage between normal and fullscreen mode.
+   * <p>
+   * Uses Stage.setFullScreen() to switch states.
+   * </p>
+   */
   private void toggleFullscreen() {
     primaryStage.setFullScreen(!primaryStage.isFullScreen());
   }
 
+  /**
+   * Toggles the sidebar visibility with smooth animation.
+   * <p>
+   * Animation duration: 300ms for both show and hide.
+   * When hiding, sidebar is set to unmanaged to prevent layout gaps.
+   * When showing, sidebar is set to managed again.
+   * </p>
+   */
+  private void toggleSidebar() {
+    sidebarVisible = !sidebarVisible;
+    
+    if (sidebarVisible) {
+      // Show sidebar with animation
+      Timeline showTimeline = new Timeline(
+          new KeyFrame(Duration.ZERO,
+              new KeyValue(sidebar.prefWidthProperty(), 0),
+              new KeyValue(sidebar.opacityProperty(), 0)),
+          new KeyFrame(Duration.millis(300),
+              new KeyValue(sidebar.prefWidthProperty(), 280),
+              new KeyValue(sidebar.opacityProperty(), 1))
+      );
+      showTimeline.play();
+      sidebar.setManaged(true);
+    } else {
+      // Hide sidebar with animation
+      Timeline hideTimeline = new Timeline(
+          new KeyFrame(Duration.ZERO,
+              new KeyValue(sidebar.prefWidthProperty(), 280),
+              new KeyValue(sidebar.opacityProperty(), 1)),
+          new KeyFrame(Duration.millis(300),
+              new KeyValue(sidebar.prefWidthProperty(), 0),
+              new KeyValue(sidebar.opacityProperty(), 0))
+      );
+      hideTimeline.setOnFinished(e -> sidebar.setManaged(false));
+      hideTimeline.play();
+    }
+  }
+
+  /**
+   * Logs out the current player.
+   * <p>
+   * Uses AuthController to handle logout.
+   * Shows toast confirmation.
+   * Invokes onLogout callback to return to login scene.
+   * </p>
+   */
   private void logout() {
     // Use AuthController for logout
     authController.logout();

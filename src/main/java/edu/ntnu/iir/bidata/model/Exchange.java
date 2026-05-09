@@ -23,7 +23,7 @@ import edu.ntnu.iir.bidata.model.transaction.TransactionFactory;
  */
 public class Exchange {
 
-    private String name;
+    private String exhangeName;
     private int week;
     private Map<String, Stock> stockMap;
     private Random random;
@@ -35,20 +35,20 @@ public class Exchange {
      * @param name   the name of the exchange
      * @param stocks the list of stocks available on the exchange
      */
-    public Exchange(String stockName, List<Stock> stocks) {
+    public Exchange(String exhangeName, List<Stock> stocks) {
         this.week = 1;
         this.random = new Random();
         this.stockMap = new HashMap<>();
-        this.setStockName(stockName);
+        this.setStockName(exhangeName);
         this.setStocks(stocks);
     }
 
     
-    private void setStockName(String stockName) {
-        if(stockName == null || stockName.isBlank()){
+    private void setStockName(String exhangeName) {
+        if(exhangeName == null || exhangeName.isBlank()){
             throw new InvalidStockInfoException("Stock name cant be empty or blank.");
         }
-        this.name = stockName;
+        this.exhangeName = exhangeName;
     }
     
     private void setStocks(List<Stock> stocks){
@@ -78,7 +78,7 @@ public class Exchange {
      * @return the name of the exchange
      */
     public String getName() {
-        return name;
+        return exhangeName;
     }
 
     /**
@@ -88,6 +88,17 @@ public class Exchange {
      */
     public int getWeek() {
         return week;
+    }
+
+    /**
+     * Sets the current week directly without advancing prices.
+     * Used when restoring a saved game.
+     *
+     * @param week the week number to restore
+     */
+    public void setWeek(int week) {
+        if (week <= 0) throw new IllegalArgumentException("Week must be positive.");
+        this.week = week;
     }
 
     /**
@@ -272,6 +283,15 @@ public class Exchange {
     }
 
     // -------------------------------------------------------------------------
+
+    /**
+     * Returns all stocks listed on this exchange.
+     *
+     * @return list of all stocks
+     */
+    public List<Stock> getAllStocks() {
+        return new ArrayList<>(stockMap.values());
+    }
 
     public void validateStockSymbol(String symbol){
         if(symbol == null || symbol.isBlank()){
