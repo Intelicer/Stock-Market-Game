@@ -1,8 +1,8 @@
 package edu.ntnu.iir.bidata.model;
 
-import java.math.BigDecimal;
-
 import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
+
+import java.math.BigDecimal;
 
 /**
  * Represents a share holding of a specific stock.
@@ -64,7 +64,7 @@ public class Share {
    * @throws InvalidShareInfoException if quantity is null or negative
    */
   private void setQuantity(BigDecimal quantity) {
-    if( quantity == null ||quantity.compareTo(BigDecimal.ZERO) < 0) {
+    if (quantity == null || quantity.compareTo(BigDecimal.ZERO) < 0) {
       throw new InvalidShareInfoException("Share quantity cannot be negative or null");
     }
     this.quantity = quantity;
@@ -78,7 +78,7 @@ public class Share {
    * @throws InvalidShareInfoException if purchase price is null or negative
    */
   private void setPurchasePrice(BigDecimal purchasePrice) {
-    if( purchasePrice == null || purchasePrice.compareTo(BigDecimal.ZERO) < 0) {
+    if (purchasePrice == null || purchasePrice.compareTo(BigDecimal.ZERO) < 0) {
       throw new InvalidShareInfoException("Share purchase price cannot be negative or null");
     }
     this.purchasePrice = purchasePrice;
@@ -92,7 +92,7 @@ public class Share {
    * @throws InvalidShareInfoException if stock is null
    */
   private void setStock(Stock stock) {
-    if(stock == null) {
+    if (stock == null) {
       throw new InvalidShareInfoException("Stock cannot be null");
     }
     this.stock = stock;

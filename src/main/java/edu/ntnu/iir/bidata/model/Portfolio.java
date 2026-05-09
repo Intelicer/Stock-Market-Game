@@ -1,16 +1,14 @@
 package edu.ntnu.iir.bidata.model;
 
+import edu.ntnu.iir.bidata.model.calculator.SaleCalculator;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import edu.ntnu.iir.bidata.model.calculator.SaleCalculator;
-
-
 /**
  * Represents a portfolio containing a collection of share holdings.
- * A portfolio manages multiple shares and provides operations to add, remove, query, and clear them.
+ * A portfolio manages multiple shares and provides operations to add,remove, query, and clear them.
  */
 public class Portfolio {
   private final List<Share> shares = new ArrayList<>();
@@ -22,7 +20,7 @@ public class Portfolio {
    * @return true if the share was successfully added, false if the share is null
    */
   public boolean addShare(Share share) {
-    if(share == null) {
+    if (share == null) {
       return false;
     }
     return this.shares.add(share);
@@ -39,8 +37,8 @@ public class Portfolio {
 
   /**
    * Retrieves an unmodifiable list of shares in the portfolio that match the specified stock symbol.
-   * <p>
-   * The method filters shares by their associated stock's label. If no shares match the symbol,
+   *
+   * <p>The method filters shares by their associated stock's label. If no shares match the symbol,
    * an empty list is returned.
    * </p>
    *
@@ -77,7 +75,7 @@ public class Portfolio {
    * @return true if the share was successfully removed, false if the share is null or not found
    */
   public boolean removeShare(Share share) {
-    if(share == null) {
+    if (share == null) {
       return false;
     }
     return this.shares.remove(share);
@@ -110,7 +108,7 @@ public class Portfolio {
    * @return true if the portfolio contains the share, false if the share is null or not found
    */
   public boolean contains(Share share) {
-    if(share == null) {
+    if (share == null) {
       return false;
     }
     return this.shares.contains(share);
