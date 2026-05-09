@@ -107,7 +107,7 @@ class StockTest {
   @Test
   void addNewsSalesPrices_ValidPriceTest() {
     Stock stock = new Stock("Dynamic Stock", "DYN", new java.util.ArrayList<>(List.of(new BigDecimal("100"))));
-    stock.addNewsSalesPrices(new BigDecimal("105"));
+    stock.addNewSalesPrices(new BigDecimal("105"));
     
     assertEquals(0, new BigDecimal("105").compareTo(stock.getSalesPrice()),
         "Latest sales price should be 105 after addition");
@@ -394,7 +394,7 @@ class StockTest {
   void addNewsSalesPrices_WithNullPriceThrowsExceptionTest() {
     Stock stock = new Stock("Test Stock", "TEST", List.of(new BigDecimal("100")));
     assertThrows(InvalidStockInfoException.class, () -> {
-      stock.addNewsSalesPrices(null);
+      stock.addNewSalesPrices(null);
     });
   }
 
@@ -405,7 +405,7 @@ class StockTest {
   void addNewsSalesPrices_WithZeroPriceThrowsExceptionTest() {
     Stock stock = new Stock("Test Stock", "TEST", List.of(new BigDecimal("100")));
     assertThrows(InvalidStockInfoException.class, () -> {
-      stock.addNewsSalesPrices(new BigDecimal("0"));
+      stock.addNewSalesPrices(new BigDecimal("0"));
     });
   }
 
@@ -416,7 +416,7 @@ class StockTest {
   void addNewsSalesPrices_WithNegativePriceThrowsExceptionTest() {
     Stock stock = new Stock("Test Stock", "TEST", List.of(new BigDecimal("100")));
     assertThrows(InvalidStockInfoException.class, () -> {
-      stock.addNewsSalesPrices(new BigDecimal("-25"));
+      stock.addNewSalesPrices(new BigDecimal("-25"));
     });
   }
 

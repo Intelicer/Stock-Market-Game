@@ -110,6 +110,40 @@ public class Player {
     }
 
     /**
+     * Returns the player's current status based on weeks traded and net worth growth.
+     * <ul>
+     *   <li>SPECULATOR: at least 20 weeks traded and net worth doubled</li>
+     *   <li>INVESTOR: at least 10 weeks traded and net worth grown by at least 20%</li>
+     *   <li>NOVICE: all other cases</li>
+     * </ul>
+     *
+     * @return the player's status
+     */
+    public PlayerStatus getStatus() {
+        int weeksTraded = transactionArchive.countDistinctWeeks();
+        BigDecimal netWorth = getNetWorth();
+        BigDecimal twentyPercentGain = startingMoney.multiply(new java.math.BigDecimal("1.20"));
+        BigDecimal doubled = startingMoney.multiply(new java.math.BigDecimal("2.00"));
+
+        if (weeksTraded >= 20 && netWorth.compareTo(doubled) >= 0) {
+            return PlayerStatus.SPECULATOR;
+        }
+        if (weeksTraded >= 10 && netWorth.compareTo(twentyPercentGain) >= 0) {
+            return PlayerStatus.INVESTOR;
+        }
+        return PlayerStatus.NOVICE;
+    }
+
+    /**
+     * Returns the player's total net worth: current cash plus the sale value of all portfolio shares.
+     *
+     * @return the net worth
+     */
+    public BigDecimal getNetWorth() {
+        return totalMoney.add(portfolio.getNetWorth());
+    }
+
+    /**
      * Returns the player's portfolio.
      *
      * @return the portfolio

@@ -1,8 +1,11 @@
 package edu.ntnu.iir.bidata.model;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import edu.ntnu.iir.bidata.model.calculator.SaleCalculator;
 
 
 /**
@@ -85,6 +88,19 @@ public class Portfolio {
    */
   public void clearShares() {
     this.shares.clear();
+  }
+
+  /**
+   * Returns the total sale value of all shares in the portfolio.
+   *
+   * @return the net worth of the portfolio
+   */
+  public BigDecimal getNetWorth() {
+    BigDecimal total = BigDecimal.ZERO;
+    for (Share share : shares) {
+      total = total.add(new SaleCalculator(share).calculateTotal());
+    }
+    return total;
   }
 
   /**

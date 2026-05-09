@@ -1,6 +1,7 @@
 package edu.ntnu.iir.bidata.model.transaction;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -102,6 +103,15 @@ public class TransactionArchive {
             weeks.add(t.getWeek());
         }
         return weeks.size();
+    }
+
+    /**
+     * Returns an unmodifiable view of all transactions in the archive.
+     *
+     * @return all transactions
+     */
+    public List<Transaction> getAllTransactions() {
+        return Collections.unmodifiableList(transactions);
     }
 
     public void validateWeek(int week){

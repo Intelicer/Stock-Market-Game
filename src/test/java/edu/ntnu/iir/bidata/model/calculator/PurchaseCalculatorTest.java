@@ -4,11 +4,14 @@ import org.junit.jupiter.api.Test;
 
 import edu.ntnu.iir.bidata.model.Share;
 import edu.ntnu.iir.bidata.model.Stock;
+import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
+import edu.ntnu.iir.bidata.model.exception.InvalidStockInfoException;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Tests the class PurchaseCalculator.
@@ -80,7 +83,7 @@ public class PurchaseCalculatorTest {
 
         PurchaseCalculator calculator = new PurchaseCalculator(share);
 
-        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateTax()), 
+        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateTax()),
                 "Tax should always be zero for purchases");
     }
 
@@ -99,7 +102,7 @@ public class PurchaseCalculatorTest {
         PurchaseCalculator calculator = new PurchaseCalculator(share);
 
         BigDecimal gross = calculator.calculateGross();
-        assertEquals(0, new BigDecimal("0.01").compareTo(gross), 
+        assertEquals(0, new BigDecimal("0.01").compareTo(gross),
                 "Gross calculation wrong for small values");
     }
 
@@ -119,10 +122,10 @@ public class PurchaseCalculatorTest {
 
         BigDecimal gross = calculator.calculateGross();
         BigDecimal commission = calculator.calculateCommission();
-        
-        assertEquals(0, new BigDecimal("1000000.00").compareTo(gross), 
+
+        assertEquals(0, new BigDecimal("1000000.00").compareTo(gross),
                 "Gross wrong for large values");
-        assertEquals(0, new BigDecimal("5000.00").compareTo(commission), 
+        assertEquals(0, new BigDecimal("5000.00").compareTo(commission),
                 "Commission wrong for large values (0.5% of 1,000,000)");
     }
 
@@ -141,7 +144,7 @@ public class PurchaseCalculatorTest {
         PurchaseCalculator calculator = new PurchaseCalculator(share);
 
         BigDecimal gross = calculator.calculateGross();
-        assertEquals(0, new BigDecimal("68.75").compareTo(gross), 
+        assertEquals(0, new BigDecimal("68.75").compareTo(gross),
                 "Gross wrong for decimal values");
     }
 
@@ -187,7 +190,7 @@ public class PurchaseCalculatorTest {
         BigDecimal commission = calculator.calculateCommission();
         BigDecimal expectedCommission = gross.multiply(new BigDecimal("0.005"));
 
-        assertEquals(0, expectedCommission.compareTo(commission), 
+        assertEquals(0, expectedCommission.compareTo(commission),
                 "Commission should be exactly 0.5% of gross");
     }
 
@@ -205,9 +208,9 @@ public class PurchaseCalculatorTest {
 
         PurchaseCalculator calculator = new PurchaseCalculator(share);
 
-        assertEquals(0, new BigDecimal("150.0").compareTo(calculator.calculateGross()), 
+        assertEquals(0, new BigDecimal("150.0").compareTo(calculator.calculateGross()),
                 "Gross for single share wrong");
-        assertEquals(0, new BigDecimal("0.75").compareTo(calculator.calculateCommission()), 
+        assertEquals(0, new BigDecimal("0.75").compareTo(calculator.calculateCommission()),
                 "Commission for single share wrong (0.5% of 150)");
     }
 
@@ -218,12 +221,7 @@ public class PurchaseCalculatorTest {
      */
     @Test
     public void testNullShareThrowsException() {
-        try {
-            PurchaseCalculator calculator = new PurchaseCalculator(null);
-            assertEquals(true, false, "Should have thrown NullPointerException for null share");
-        } catch (NullPointerException e) {
-            assertEquals(true, true, "Correctly threw NullPointerException");
-        }
+        assertThrows(NullPointerException.class, () -> new PurchaseCalculator(null));
     }
 
     /**
@@ -241,35 +239,26 @@ public class PurchaseCalculatorTest {
 
         PurchaseCalculator calculator = new PurchaseCalculator(share);
 
-        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateGross()), 
+        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateGross()),
                 "Gross should be 0 with zero quantity");
-        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateCommission()), 
+        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateCommission()),
                 "Commission should be 0 with zero quantity");
-        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateTax()), 
+        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateTax()),
                 "Tax should be 0 with zero quantity");
-        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateTotal()), 
+        assertEquals(0, BigDecimal.ZERO.compareTo(calculator.calculateTotal()),
                 "Total should be 0 with zero quantity");
     }
 
     /**
-     * Tests purchase with zero price.
-     * Should throw InvalidShareInfoException during Share construction
-     * or result in zero costs if validation allows it.
+     * Tests purchase with zero stock price.
+     * Should throw InvalidStockInfoException during Stock construction.
      */
     @Test
     public void purchaseWithZeroPriceTest() {
-        try {
-            BigDecimal price = new BigDecimal("0.0");
-            BigDecimal quantity = new BigDecimal("10");
+        BigDecimal price = new BigDecimal("0.0");
+        List<BigDecimal> prices = List.of(price);
 
-            List<BigDecimal> prices = List.of(price);
-            Stock stock = new Stock("Zero Price Stock", "ZERO", prices);
-
-            assertEquals(true, false, 
-                    "Should have thrown exception for zero purchase price");
-        } catch (Exception e) {
-            assertEquals(true, true, "Correctly threw exception for zero purchase price");
-        }
+        assertThrows(InvalidStockInfoException.class, () -> new Stock("Zero Price Stock", "ZERO", prices));
     }
 
     /**
@@ -278,19 +267,13 @@ public class PurchaseCalculatorTest {
      */
     @Test
     public void purchaseWithNegativeQuantityTest() {
-        try {
-            BigDecimal price = new BigDecimal("100.0");
-            BigDecimal quantity = new BigDecimal("-10");
+        BigDecimal price = new BigDecimal("100.0");
+        BigDecimal quantity = new BigDecimal("-10");
 
-            List<BigDecimal> prices = List.of(price);
-            Stock stock = new Stock("Test Co", "TEST", prices);
-            Share share = new Share(stock, quantity, price);
+        List<BigDecimal> prices = List.of(price);
+        Stock stock = new Stock("Test Co", "TEST", prices);
 
-            assertEquals(true, false, 
-                    "Should have thrown exception for negative quantity");
-        } catch (Exception e) {
-            assertEquals(true, true, "Correctly threw exception for negative quantity");
-        }
+        assertThrows(InvalidShareInfoException.class, () -> new Share(stock, quantity, price));
     }
 
     /**
@@ -299,19 +282,14 @@ public class PurchaseCalculatorTest {
      */
     @Test
     public void purchaseWithNegativePriceTest() {
-        try {
-            BigDecimal price = new BigDecimal("-100.0");
-            BigDecimal quantity = new BigDecimal("10");
+        BigDecimal stockPrice = new BigDecimal("100.0");
+        BigDecimal purchasePrice = new BigDecimal("-100.0");
+        BigDecimal quantity = new BigDecimal("10");
 
-            List<BigDecimal> prices = List.of(price);
-            Stock stock = new Stock("Test Co", "TEST", prices);
-            Share share = new Share(stock, quantity, price);
+        List<BigDecimal> prices = List.of(stockPrice);
+        Stock stock = new Stock("Test Co", "TEST", prices);
 
-            assertEquals(true, false, 
-                    "Should have thrown exception for negative purchase price");
-        } catch (Exception e) {
-            assertEquals(true, true, "Correctly threw exception for negative purchase price");
-        }
+        assertThrows(InvalidShareInfoException.class, () -> new Share(stock, quantity, purchasePrice));
     }
 
     /**
@@ -330,8 +308,8 @@ public class PurchaseCalculatorTest {
 
         BigDecimal gross = calculator.calculateGross();
         BigDecimal expectedGross = new BigDecimal("99999999.00");
-        
-        assertEquals(0, expectedGross.compareTo(gross), 
+
+        assertEquals(0, expectedGross.compareTo(gross),
                 "Gross calculation wrong for very high prices");
     }
 
@@ -350,7 +328,7 @@ public class PurchaseCalculatorTest {
         PurchaseCalculator calculator = new PurchaseCalculator(share);
 
         BigDecimal gross = calculator.calculateGross();
-        assertEquals(0, new BigDecimal("0.0001").compareTo(gross), 
+        assertEquals(0, new BigDecimal("0.0001").compareTo(gross),
                 "Gross wrong for very small fractional values");
     }
 }
