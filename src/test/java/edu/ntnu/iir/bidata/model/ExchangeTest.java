@@ -10,10 +10,15 @@ import edu.ntnu.iir.bidata.model.transaction.Purchase;
 import edu.ntnu.iir.bidata.model.transaction.Sale;
 import edu.ntnu.iir.bidata.model.transaction.Transaction;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.math.BigDecimal;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 
 
 /**

@@ -9,7 +9,12 @@ import edu.ntnu.iir.bidata.model.transaction.Sale;
 import edu.ntnu.iir.bidata.model.transaction.Transaction;
 import edu.ntnu.iir.bidata.ui.GameState;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;

@@ -8,10 +8,15 @@ import edu.ntnu.iir.bidata.model.Share;
 import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.model.calculator.PurchaseCalculator;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.math.BigDecimal;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
