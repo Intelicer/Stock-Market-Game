@@ -113,8 +113,11 @@ public class ViewRenderer {
 
         HBox headerRow = new HBox();
         headerRow.setPadding(new Insets(0, 10, 6, 10));
+        Label stockHeader = UIComponents.createTableHeader("Stock", 250);
+        HBox.setHgrow(stockHeader, Priority.ALWAYS);
+        stockHeader.setMaxWidth(Double.MAX_VALUE);
         headerRow.getChildren().addAll(
-            UIComponents.createTableHeader("Stock", 250),
+            stockHeader,
             UIComponents.createTableHeader("Price", 100, true),
             UIComponents.createTableHeader("Δ week", 100, true),
             UIComponents.createTableHeader("Action", 80, true)
@@ -138,6 +141,8 @@ public class ViewRenderer {
             exchangeLabel.setTextFill(AppTheme.MUTED2);
             stockInfo.getChildren().addAll(symbolLabel, exchangeLabel);
             stockInfo.setPrefWidth(250);
+            stockInfo.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(stockInfo, Priority.ALWAYS);
 
             Label priceLabel = new Label(GameState.formatCurrency(price));
             priceLabel.setFont(Font.font("Monospace", 13));
@@ -261,9 +266,12 @@ public class ViewRenderer {
 
         HBox headerRow = new HBox();
         headerRow.setPadding(new Insets(0, 10, 6, 10));
+        Label companyHeader = UIComponents.createTableHeader("Company", 150);
+        HBox.setHgrow(companyHeader, Priority.ALWAYS);
+        companyHeader.setMaxWidth(Double.MAX_VALUE);
         headerRow.getChildren().addAll(
             UIComponents.createTableHeader("Symbol", 80),
-            UIComponents.createTableHeader("Company", 150),
+            companyHeader,
             UIComponents.createTableHeader("Price", 100, true),
             UIComponents.createTableHeader("Δ week", 100, true),
             UIComponents.createTableHeader("Trade", 120, true)
@@ -285,6 +293,8 @@ public class ViewRenderer {
             companyLabel.setFont(Font.font("System", 13));
             companyLabel.setTextFill(AppTheme.TEXT);
             companyLabel.setPrefWidth(150);
+            companyLabel.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(companyLabel, Priority.ALWAYS);
 
             Label priceLabel = new Label(GameState.formatCurrency(price));
             priceLabel.setFont(Font.font("Monospace", 13));
@@ -341,7 +351,7 @@ public class ViewRenderer {
         VBox losersSection = createMoversSection("Top losers", "Weekly percentage change.",
             movers.get("losers").subList(0, Math.min(3, movers.get("losers").size())), false);
 
-        Label hint = new Label("This panel draws from Exchange.getGainers() and Exchange.getLosers().");
+        Label hint = new Label("This panel draws gainers and losers.");
         hint.setWrapText(true);
         hint.setFont(Font.font("System", 12));
         hint.setTextFill(AppTheme.MUTED2);
@@ -445,12 +455,15 @@ public class ViewRenderer {
 
         HBox headerRow = new HBox();
         headerRow.setPadding(new Insets(0, 10, 6, 10));
+        Label shareHeader = UIComponents.createTableHeader("Share", 180);
+        HBox.setHgrow(shareHeader, Priority.ALWAYS);
+        shareHeader.setMaxWidth(Double.MAX_VALUE);
         headerRow.getChildren().addAll(
-            UIComponents.createTableHeader("Share", 180),
+            shareHeader,
             UIComponents.createTableHeader("Qty", 60, true),
             UIComponents.createTableHeader("Avg buy", 90, true),
             UIComponents.createTableHeader("Now", 90, true),
-            UIComponents.createTableHeader("P/L", 120, true),
+            UIComponents.createTableHeader("P/L", 160, true),
             UIComponents.createTableHeader("Action", 70, true)
         );
         tableBox.getChildren().add(headerRow);
@@ -489,6 +502,8 @@ public class ViewRenderer {
             valueLabel.setTextFill(AppTheme.MUTED2);
             shareInfo.getChildren().addAll(symbolLabel, valueLabel);
             shareInfo.setPrefWidth(180);
+            shareInfo.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(shareInfo, Priority.ALWAYS);
 
             Label qtyLabel = new Label(String.valueOf(share.getQuantity().intValue()));
             qtyLabel.setFont(Font.font("Monospace", 13));
@@ -508,12 +523,15 @@ public class ViewRenderer {
             nowLabel.setPrefWidth(90);
             nowLabel.setAlignment(Pos.CENTER_RIGHT);
 
-            Label plLabel = UIComponents.createPill(
-                (gain >= 0 ? "▲ " : "▼ ") + GameState.formatCurrency(Math.abs(gain)) + " (" + GameState.formatPercent(gainPct) + ")",
-                gain >= 0, gain < 0);
-            HBox plBox = new HBox(plLabel);
+            Label plAmountLabel = new Label((gain >= 0 ? "▲ " : "▼ ") + GameState.formatCurrency(Math.abs(gain)));
+            plAmountLabel.setFont(Font.font("Monospace", 13));
+            plAmountLabel.setTextFill(gain >= 0 ? AppTheme.GOOD : AppTheme.BAD);
+            Label plPctLabel = new Label(GameState.formatPercent(Math.abs(gainPct)));
+            plPctLabel.setFont(Font.font("Monospace", 11));
+            plPctLabel.setTextFill(gain >= 0 ? AppTheme.GOOD : AppTheme.BAD);
+            VBox plBox = new VBox(1, plAmountLabel, plPctLabel);
             plBox.setAlignment(Pos.CENTER_RIGHT);
-            plBox.setPrefWidth(120);
+            plBox.setPrefWidth(160);
 
             Button sellBtn = UIComponents.createTinyButton("Sell", false);
             final Stock finalStock = stock;
@@ -595,7 +613,7 @@ public class ViewRenderer {
         quickActions.getChildren().add(buttons);
         VBox.setMargin(quickActions, new Insets(10, 0, 0, 0));
 
-        Label hint = new Label("\"Advance week\" calls Exchange.advance(), which updates each Stock's sales price history.");
+        Label hint = new Label("\"Advance week\" updates each Stock's sales price history.");
         hint.setWrapText(true);
         hint.setFont(Font.font("System", 12));
         hint.setTextFill(AppTheme.MUTED2);
@@ -635,9 +653,12 @@ public class ViewRenderer {
 
         HBox headerRow = new HBox();
         headerRow.setPadding(new Insets(0, 10, 6, 10));
+        Label txStockHeader = UIComponents.createTableHeader("Stock", 100);
+        HBox.setHgrow(txStockHeader, Priority.ALWAYS);
+        txStockHeader.setMaxWidth(Double.MAX_VALUE);
         headerRow.getChildren().addAll(
             UIComponents.createTableHeader("Type", 80),
-            UIComponents.createTableHeader("Stock", 100),
+            txStockHeader,
             UIComponents.createTableHeader("Qty", 80, true),
             UIComponents.createTableHeader("Total", 120, true),
             UIComponents.createTableHeader("Week", 60, true)
@@ -659,6 +680,8 @@ public class ViewRenderer {
             symbolLabel.setFont(Font.font("Monospace", 13));
             symbolLabel.setTextFill(AppTheme.TEXT);
             symbolLabel.setPrefWidth(100);
+            symbolLabel.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(symbolLabel, Priority.ALWAYS);
 
             Label qtyLabel = new Label(String.valueOf(tx.getShare().getQuantity().intValue()));
             qtyLabel.setFont(Font.font("Monospace", 13));

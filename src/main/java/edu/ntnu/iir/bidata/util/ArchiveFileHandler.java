@@ -569,7 +569,7 @@ public class ArchiveFileHandler {
     private static BigDecimal numVal(String line) {
         int colonIndex = line.indexOf(':');
         if (colonIndex < 0) return BigDecimal.ZERO;
-        String valueString = line.substring(colonIndex + 1).trim().replaceAll("[,}\\]].* ", "").trim();
+        String valueString = line.substring(colonIndex + 1).trim().replaceAll("[,}\\]].*", "").trim();
         return new BigDecimal(valueString);
     }
 
