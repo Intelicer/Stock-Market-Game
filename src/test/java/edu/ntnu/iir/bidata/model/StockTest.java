@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import edu.ntnu.iir.bidata.model.exception.InvalidStockInfoException;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -106,7 +107,7 @@ class StockTest {
    */
   @Test
   void addNewsSalesPrices_ValidPriceTest() {
-    Stock stock = new Stock("Dynamic Stock", "DYN", new java.util.ArrayList<>(List.of(new BigDecimal("100"))));
+    Stock stock = new Stock("Dynamic Stock", "DYN", new ArrayList<>(List.of(new BigDecimal("100"))));
     stock.addNewSalesPrices(new BigDecimal("105"));
     
     assertEquals(0, new BigDecimal("105").compareTo(stock.getSalesPrice()),

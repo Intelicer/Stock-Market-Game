@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +29,8 @@ public class GameState {
 
   private String currentView = "dashboard";
   private String searchQuery = "";
+  private String dashboardTab = "overview";
+  private final List<double[]> netWorthHistory = new ArrayList<>();
 
   private final Player player;
   private final Exchange exchange;
@@ -43,6 +46,7 @@ public class GameState {
   public GameState(Player player, Exchange exchange) {
     this.player = player;
     this.exchange = exchange;
+    netWorthHistory.add(new double[]{exchange.getWeek(), player.getStartingMoney().doubleValue()});
   }
 
   
@@ -174,6 +178,29 @@ public class GameState {
   public void setSearchQuery(String query) { this.searchQuery = query; }
 
   /**
+   * Gets the active dashboard sub-tab ("overview" or "stats").
+   * @return the active dashboard tab name
+   */
+  public String getDashboardTab() { return dashboardTab; }
+
+  /**
+   * Sets the active dashboard sub-tab.
+   * @param tab "overview" or "stats"
+   */
+  public void setDashboardTab(String tab) { this.dashboardTab = tab; }
+
+  /**
+   * Returns the recorded net-worth history as an unmodifiable list.
+   * <p>
+   * Each entry is a two-element array: {@code [week, netWorth]}.
+   * The first entry is recorded at game start; subsequent entries are
+   * appended each time {@link #advanceWeek()} is called.
+   * </p>
+   * @return net-worth history snapshots
+   */
+  public List<double[]> getNetWorthHistory() { return netWorthHistory; }
+
+  /**
    * Sets the player's name.
    * @param name the new player name
    */
@@ -190,6 +217,7 @@ public class GameState {
    */
   public void advanceWeek() {
     exchange.advance();
+    netWorthHistory.add(new double[]{exchange.getWeek(), player.getNetWorth().doubleValue()});
   }
 
 
@@ -257,13 +285,13 @@ public class GameState {
     if (totalOwned.compareTo(qty) < 0) return false;
 
     BigDecimal remaining = qty;
-    for (Share s : new ArrayList<>(holdings)) {
-      if (remaining.compareTo(BigDecimal.ZERO) <= 0) break;
+    Iterator<Share> it = holdings.iterator();
+    while (it.hasNext() && remaining.compareTo(BigDecimal.ZERO) > 0) {
+      Share s = it.next();
       BigDecimal toSell = remaining.min(s.getQuantity());
       if (toSell.compareTo(s.getQuantity()) == 0) {
         exchange.sell(s, player);
       } else {
-        // Partial sell: split the holding into kept and sold portions
         player.getPortfolio().removeShare(s);
         Share keepShare = new Share(s.getStock(), s.getQuantity().subtract(toSell), s.getPurchasePrice());
         player.getPortfolio().addShare(keepShare);

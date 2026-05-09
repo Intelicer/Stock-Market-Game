@@ -113,7 +113,7 @@
     -fx-border-radius: 14;
 }
 .trade-backdrop {
-    -fx-background-color: rgba(0,0,0,0.95);
+    -fx-background-color: rgba(0,0,0,0.99);
 }
 .trade-spinner {
     -fx-background-color: rgba(0,0,0,0.18);
@@ -343,4 +343,59 @@
     -fx-background-color: rgba(0,229,255,0.10);
     -fx-border-color: rgba(0,229,255,0.50);
     -fx-text-fill: #00E5FF;
+}
+
+/* ============ NET-WORTH GRAPH (Stats tab) ============ */
+.net-worth-chart {
+    -fx-background-color: transparent;
+    -fx-padding: 4 0 0 0;
+}
+.net-worth-chart > .chart-content,
+.net-worth-chart > .chart-content > * {
+    -fx-background-color: transparent;
+}
+.net-worth-chart .chart-plot-background {
+    -fx-background-color: rgba(10,14,40,0.65);
+    -fx-background-radius: 12;
+}
+.net-worth-chart .chart-vertical-grid-lines {
+    -fx-stroke: rgba(255,255,255,0.05);
+}
+.net-worth-chart .chart-horizontal-grid-lines {
+    -fx-stroke: rgba(255,255,255,0.08);
+}
+.net-worth-chart .axis {
+    -fx-tick-label-fill: #A8B8DC;
+    -fx-minor-tick-visible: false;
+}
+.net-worth-chart .axis-label {
+    -fx-text-fill: #A8B8DC;
+    -fx-font-size: 11px;
+}
+.net-worth-chart .chart-legend {
+    -fx-background-color: transparent;
+}
+.net-worth-chart .chart-legend-item {
+    -fx-text-fill: #A8B8DC;
+}
+/* Series 0: Net Worth — solid cyan */
+.net-worth-chart .default-color0.chart-series-line {
+    -fx-stroke: #00E5FF;
+    -fx-stroke-width: 2.5;
+}
+.net-worth-chart .default-color0.chart-line-symbol {
+    -fx-background-color: #00E5FF, rgba(10,14,40,0.9);
+    -fx-background-radius: 5;
+    -fx-background-insets: 0, 2;
+    -fx-padding: 4;
+}
+/* Series 1: Starting value — gold dashed reference line */
+.net-worth-chart .default-color1.chart-series-line {
+    -fx-stroke: rgba(255,215,0,0.70);
+    -fx-stroke-width: 1.5;
+    -fx-stroke-dash-array: 8 5;
+}
+.net-worth-chart .default-color1.chart-line-symbol {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
 }

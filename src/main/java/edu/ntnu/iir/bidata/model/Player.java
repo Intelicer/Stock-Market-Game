@@ -121,8 +121,8 @@ public class Player {
   public PlayerStatus getStatus() {
     int weeksTraded = transactionArchive.countDistinctWeeks();
     BigDecimal netWorth = getNetWorth();
-    BigDecimal twentyPercentGain = startingMoney.multiply(new java.math.BigDecimal("1.20"));
-    BigDecimal doubled = startingMoney.multiply(new java.math.BigDecimal("2.00"));
+    BigDecimal twentyPercentGain = startingMoney.multiply(new BigDecimal("1.20"));
+    BigDecimal doubled = startingMoney.multiply(new BigDecimal("2.00"));
 
     if (weeksTraded >= 20 && netWorth.compareTo(doubled) >= 0) {
       return PlayerStatus.SPECULATOR;

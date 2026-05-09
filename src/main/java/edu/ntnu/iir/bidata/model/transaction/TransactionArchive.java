@@ -2,7 +2,9 @@ package edu.ntnu.iir.bidata.model.transaction;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Represents an archive of transactions for a player.
@@ -98,7 +100,7 @@ public class TransactionArchive {
      * @return the number of unique weeks with transactions
      */
     public int countDistinctWeeks() {
-        java.util.Set<Integer> weeks = new java.util.HashSet<>();
+        Set<Integer> weeks = new HashSet<>();
         for (Transaction t : transactions) {
             weeks.add(t.getWeek());
         }
