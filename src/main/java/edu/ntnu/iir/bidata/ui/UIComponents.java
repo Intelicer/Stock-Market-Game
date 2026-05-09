@@ -1,6 +1,9 @@
 package edu.ntnu.iir.bidata.ui;
 
 import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -19,7 +22,11 @@ import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.RadialGradient;
 import javafx.scene.paint.Stop;
+import javafx.scene.Node;
+import javafx.scene.layout.Pane;
+import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
@@ -313,6 +320,19 @@ public class UIComponents {
     iconView.setFitWidth(24);
     iconView.setFitHeight(24);
     iconView.setPreserveRatio(true);
+
+    btn.setOnMouseEntered(e -> new Timeline(
+        new KeyFrame(Duration.millis(160),
+            new KeyValue(iconView.scaleXProperty(), 1.22),
+            new KeyValue(iconView.scaleYProperty(), 1.22),
+            new KeyValue(iconView.translateYProperty(), -2.5))
+    ).play());
+    btn.setOnMouseExited(e -> new Timeline(
+        new KeyFrame(Duration.millis(160),
+            new KeyValue(iconView.scaleXProperty(), 1.0),
+            new KeyValue(iconView.scaleYProperty(), 1.0),
+            new KeyValue(iconView.translateYProperty(), 0.0))
+    ).play());
 
     Label textLabel = new Label(text);
     textLabel.setFont(Font.font("System", 13));

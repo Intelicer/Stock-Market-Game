@@ -119,7 +119,7 @@ public class ViewRenderer {
         headerRow.getChildren().addAll(
             stockHeader,
             UIComponents.createTableHeader("Price", 100, true),
-            UIComponents.createTableHeader("Δ week", 100, true),
+            UIComponents.createTableHeader("1W Change", 100, true),
             UIComponents.createTableHeader("Action", 80, true)
         );
         tableBox.getChildren().add(headerRow);
@@ -273,7 +273,7 @@ public class ViewRenderer {
             UIComponents.createTableHeader("Symbol", 80),
             companyHeader,
             UIComponents.createTableHeader("Price", 100, true),
-            UIComponents.createTableHeader("Δ week", 100, true),
+            UIComponents.createTableHeader("1W Change", 100, true),
             UIComponents.createTableHeader("Trade", 120, true)
         );
         tableBox.getChildren().add(headerRow);
@@ -633,19 +633,46 @@ public class ViewRenderer {
      * - Quantity traded
      * - Total transaction amount (including commissions/taxes)
      * - Week number when transaction occurred
+     * Filters by the current search query (matches stock symbol, company name, or "buy"/"sell").
      * Shows empty state message if no transactions exist.
      * </p>
      */
     private void renderTransactionsLeft() {
+        String searchQuery = state.getSearchQuery().toLowerCase().trim();
+
+        List<Transaction> reversed = new ArrayList<>(state.getTransactions());
+        Collections.reverse(reversed);
+
+        List<Transaction> filtered = new ArrayList<>();
+        for (Transaction tx : reversed) {
+            String txType = tx instanceof Purchase ? "buy" : "sell";
+            String symbol = tx.getShare().getStock().getStockLabel().toLowerCase();
+            String name = tx.getShare().getStock().getName().toLowerCase();
+            if (searchQuery.isEmpty()
+                    || symbol.contains(searchQuery)
+                    || name.contains(searchQuery)
+                    || txType.contains(searchQuery)) {
+                filtered.add(tx);
+            }
+        }
+
         VBox header = UIComponents.createCardHeader("Transaction archive",
-            "Purchase & Sale entries, each tied to a week.",
-            UIComponents.createPill("Records " + state.getTransactions().size(), false, false));
+            "Search by symbol, company name, or type (buy/sell).",
+            UIComponents.createPill("Matches " + filtered.size(), false, false));
 
         if (state.getTransactions().isEmpty()) {
             Label emptyLabel = new Label("No transactions yet. Buy or sell from the Market tab.");
             emptyLabel.setFont(Font.font("System", 12));
             emptyLabel.setTextFill(AppTheme.MUTED2);
             leftCard.getChildren().addAll(header, emptyLabel);
+            return;
+        }
+
+        if (filtered.isEmpty()) {
+            Label noResultsLabel = new Label("No transactions match \"" + state.getSearchQuery() + "\"");
+            noResultsLabel.setFont(Font.font("System", 12));
+            noResultsLabel.setTextFill(AppTheme.MUTED2);
+            leftCard.getChildren().addAll(header, noResultsLabel);
             return;
         }
 
@@ -665,10 +692,7 @@ public class ViewRenderer {
         );
         tableBox.getChildren().add(headerRow);
 
-        List<Transaction> reversed = new ArrayList<>(state.getTransactions());
-        Collections.reverse(reversed);
-
-        for (Transaction tx : reversed) {
+        for (Transaction tx : filtered) {
             String txType = tx instanceof Purchase ? "BUY" : "SELL";
             HBox row = UIComponents.createTableRow();
 
@@ -705,7 +729,12 @@ public class ViewRenderer {
             tableBox.getChildren().add(row);
         }
 
-        leftCard.getChildren().addAll(header, tableBox);
+        ScrollPane scrollPane = new ScrollPane(tableBox);
+        scrollPane.setFitToWidth(true);
+        scrollPane.getStyleClass().add("modern-scroll");
+        VBox.setVgrow(scrollPane, Priority.ALWAYS);
+
+        leftCard.getChildren().addAll(header, scrollPane);
     }
 
     /**

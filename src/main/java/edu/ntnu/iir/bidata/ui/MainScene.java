@@ -385,10 +385,10 @@ public class MainScene {
     searchBox.getChildren().addAll(searchIcon, searchField);
 
     // Buttons
-    toggleNavbarBtn = new Button("☰");
-    toggleNavbarBtn.setFont(Font.font("System", 16));
-    toggleNavbarBtn.setPrefSize(38, 38);
-    toggleNavbarBtn.getStyleClass().add("toggle-navbar-btn");
+    toggleNavbarBtn = new Button("✕");
+    toggleNavbarBtn.setFont(Font.font("System", 12));
+    toggleNavbarBtn.setPrefSize(50, 38);
+    toggleNavbarBtn.getStyleClass().addAll("toggle-navbar-btn", "open");
     toggleNavbarBtn.setOnAction(e -> toggleSidebar());
 
     Button advanceBtn = UIComponents.createButtonWithIcon("/images/forward.png", "Advance week", true, false);
@@ -595,9 +595,10 @@ public class MainScene {
    */
   private void toggleSidebar() {
     sidebarVisible = !sidebarVisible;
-    
+
     if (sidebarVisible) {
-      // Show sidebar with animation
+      toggleNavbarBtn.setText("✕");
+      toggleNavbarBtn.getStyleClass().add("open");
       Timeline showTimeline = new Timeline(
           new KeyFrame(Duration.ZERO,
               new KeyValue(sidebar.prefWidthProperty(), 0),
@@ -609,7 +610,8 @@ public class MainScene {
       showTimeline.play();
       sidebar.setManaged(true);
     } else {
-      // Hide sidebar with animation
+      toggleNavbarBtn.setText("☰");
+      toggleNavbarBtn.getStyleClass().remove("open");
       Timeline hideTimeline = new Timeline(
           new KeyFrame(Duration.ZERO,
               new KeyValue(sidebar.prefWidthProperty(), 280),
