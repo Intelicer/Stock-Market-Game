@@ -3,6 +3,9 @@ package edu.ntnu.iir.bidata.model;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import edu.ntnu.iir.bidata.model.exception.InvalidPlayerInfoException;
+import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
+import edu.ntnu.iir.bidata.model.exception.InvalidStockInfoException;
 import edu.ntnu.iir.bidata.model.transaction.Purchase;
 import edu.ntnu.iir.bidata.model.transaction.Sale;
 import edu.ntnu.iir.bidata.model.transaction.Transaction;
@@ -120,15 +123,89 @@ public class ExchangeTest {
 
     
     // ==================== NEGATIVE TESTS ====================
-
+    
     /**
      * Verifies that attempting to buy a stock that does not exist in the exchange
-     * throws an IllegalArgumentException. Validates error handling for invalid stock symbols.
+     * throws an InvalidStockInfoException. Validates error handling for invalid stock symbols.
      */
     @Test
     void buyStockThrowsExceptionIfStockNotFoundTest() {
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(InvalidStockInfoException.class, () ->
                 exchange.buy("GOOG", new BigDecimal("5"), player));
+    }
+
+    /**
+     * Verifies that attempting to buy with a null player throws InvalidPlayerInfoException.
+     * Validates error handling for null player parameter.
+     */
+    @Test
+    void buyStockThrowsExceptionIfPlayerIsNullTest() {
+        assertThrows(InvalidPlayerInfoException.class, () ->
+                exchange.buy("Apple", new BigDecimal("5"), null));
+    }
+
+    /**
+     * Verifies that attempting to buy with negative quantity throws IllegalArgumentException.
+     * Validates error handling for invalid quantity values.
+     */
+    @Test
+    void buyStockThrowsExceptionIfQuantityIsNegativeTest() {
+        assertThrows(IllegalArgumentException.class, () ->
+                exchange.buy("Apple", new BigDecimal("-5"), player));
+    }
+
+    /**
+     * Verifies that attempting to buy with null quantity throws IllegalArgumentException.
+     * Validates error handling for null quantity parameter.
+     */
+    @Test
+    void buyStockThrowsExceptionIfQuantityIsNullTest() {
+        assertThrows(IllegalArgumentException.class, () ->
+                exchange.buy("Apple", null, player));
+    }
+
+    /**
+     * Verifies that attempting to sell a null share throws InvalidShareInfoException.
+     * Validates error handling for null share parameter.
+     */
+    @Test
+    void sellStockThrowsExceptionIfShareIsNullTest() {
+        assertThrows(InvalidShareInfoException.class, () ->
+                exchange.sell(null, player));
+    }
+
+    /**
+     * Verifies that attempting to sell with a null player throws InvalidPlayerInfoException.
+     * Validates error handling for null player parameter during sale.
+     */
+    @Test
+    void sellStockThrowsExceptionIfPlayerIsNullTest() {
+        assertThrows(InvalidPlayerInfoException.class, () ->
+                exchange.sell(new Share(stock, new BigDecimal("1"), stock.getSalesPrice()), null));
+    }
+
+    /**
+     * Verifies that getGainers() throws IllegalArgumentException when limit is zero or negative.
+     * Validates error handling for invalid limit parameter.
+     */
+    @Test
+    void getGainersThrowsExceptionIfLimitIsInvalidTest() {
+        assertThrows(IllegalArgumentException.class, () ->
+                exchange.getGainers(0));
+        assertThrows(IllegalArgumentException.class, () ->
+                exchange.getGainers(-1));
+    }
+
+    /**
+     * Verifies that getLosers() throws IllegalArgumentException when limit is zero or negative.
+     * Validates error handling for invalid limit parameter.
+     */
+    @Test
+    void getLosersThrowsExceptionIfLimitIsInvalidTest() {
+        assertThrows(IllegalArgumentException.class, () ->
+                exchange.getLosers(0));
+        assertThrows(IllegalArgumentException.class, () ->
+                exchange.getLosers(-1));
     }
 
 }
