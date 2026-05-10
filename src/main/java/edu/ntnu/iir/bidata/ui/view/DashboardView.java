@@ -1,12 +1,14 @@
 package edu.ntnu.iir.bidata.ui.view;
 
+import edu.ntnu.iir.bidata.controller.GameState;
+import edu.ntnu.iir.bidata.controller.NavigationController;
 import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.BadgeFactory;
 import edu.ntnu.iir.bidata.ui.ButtonFactory;
 import edu.ntnu.iir.bidata.ui.CardFactory;
-import edu.ntnu.iir.bidata.ui.GameState;
 import edu.ntnu.iir.bidata.ui.TableFactory;
+import edu.ntnu.iir.bidata.util.FormatUtils;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -38,21 +40,25 @@ public class DashboardView {
   private static final String KEY_LOSERS = "losers";
 
   private final GameState state;
+  private final NavigationController navigationController;
   private final VBox leftCard;
   private final VBox rightCard;
   private final Runnable onRender;
   private final BiConsumer<String, Stock> onOpenTradeDialog;
 
   /**
-   * @param state             the current game state
-   * @param leftCard          container for left panel content
-   * @param rightCard         container for right panel content
-   * @param onRender          callback to re-render the scene
-   * @param onOpenTradeDialog callback to open the trade dialog
+   * @param state                the current game state
+   * @param navigationController source of UI state (active dashboard tab)
+   * @param leftCard             container for left panel content
+   * @param rightCard            container for right panel content
+   * @param onRender             callback to re-render the scene
+   * @param onOpenTradeDialog    callback to open the trade dialog
    */
-  public DashboardView(GameState state, VBox leftCard, VBox rightCard,
+  public DashboardView(GameState state, NavigationController navigationController,
+      VBox leftCard, VBox rightCard,
       Runnable onRender, BiConsumer<String, Stock> onOpenTradeDialog) {
     this.state = state;
+    this.navigationController = navigationController;
     this.leftCard = leftCard;
     this.rightCard = rightCard;
     this.onRender = onRender;
@@ -89,7 +95,7 @@ public class DashboardView {
     for (int i = 0; i < Math.min(4, winners.size()); i++) {
       Stock stock = winners.get(i);
       double price = stock.getSalesPrice().doubleValue();
-      double delta = GameState.getPriceDeltaPercent(stock);
+      double delta = FormatUtils.getPriceDeltaPercent(stock);
 
       HBox row = TableFactory.createTableRow();
 
@@ -105,14 +111,14 @@ public class DashboardView {
       stockInfo.setMaxWidth(Double.MAX_VALUE);
       HBox.setHgrow(stockInfo, Priority.ALWAYS);
 
-      Label priceLabel = new Label(GameState.formatCurrency(price));
+      Label priceLabel = new Label(FormatUtils.formatCurrency(price));
       priceLabel.setFont(Font.font(FONT_MONO, 13));
       priceLabel.setTextFill(AppTheme.TEXT);
       priceLabel.setPrefWidth(100);
       priceLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label deltaLabel = BadgeFactory.createPill(
-          (delta >= 0 ? "▲ " : "▼ ") + GameState.formatPercent(delta), delta >= 0, delta < 0);
+          (delta >= 0 ? "▲ " : "▼ ") + FormatUtils.formatPercent(delta), delta >= 0, delta < 0);
       HBox deltaBox = new HBox(deltaLabel);
       deltaBox.setAlignment(Pos.CENTER_RIGHT);
       deltaBox.setPrefWidth(100);
@@ -136,11 +142,11 @@ public class DashboardView {
     tabs.setPadding(new Insets(6));
     tabs.getStyleClass().add("tabs-container");
 
-    boolean isStats = "stats".equals(state.getDashboardTab());
+    boolean isStats = "stats".equals(navigationController.getDashboardTab());
     Button overviewTab = ButtonFactory.createTabButton("Overview", !isStats);
     Button graphTab = ButtonFactory.createTabButton("Graph", isStats);
-    overviewTab.setOnAction(e -> { state.setDashboardTab("overview"); onRender.run(); });
-    graphTab.setOnAction(e -> { state.setDashboardTab("stats"); onRender.run(); });
+    overviewTab.setOnAction(e -> { navigationController.setDashboardTab("overview"); onRender.run(); });
+    graphTab.setOnAction(e -> { navigationController.setDashboardTab("stats"); onRender.run(); });
     tabs.getChildren().addAll(overviewTab, graphTab);
 
     VBox header = CardFactory.createCardHeader("Player snapshot",
@@ -163,9 +169,9 @@ public class DashboardView {
 
     HBox metrics1 = new HBox(10);
     metrics1.getChildren().addAll(
-        CardFactory.createMetricBox("Cash", GameState.formatCurrency(cash)),
-        CardFactory.createMetricBox("Holdings value", GameState.formatCurrency(holdingsValue)),
-        CardFactory.createMetricBox("Net worth", GameState.formatCurrency(netWorth))
+        CardFactory.createMetricBox("Cash", FormatUtils.formatCurrency(cash)),
+        CardFactory.createMetricBox("Holdings value", FormatUtils.formatCurrency(holdingsValue)),
+        CardFactory.createMetricBox("Net worth", FormatUtils.formatCurrency(netWorth))
     );
 
     Map<String, List<Stock>> movers = state.getMovers();
@@ -178,21 +184,21 @@ public class DashboardView {
     VBox pnlBox = CardFactory.createMetricBox("P/L", "");
     HBox pnlContent = new HBox(8);
     pnlContent.setAlignment(Pos.CENTER_LEFT);
-    Label pnlValue = new Label(GameState.formatCurrency(pnl));
+    Label pnlValue = new Label(FormatUtils.formatCurrency(pnl));
     pnlValue.setFont(Font.font(FONT_MONO, 13));
     pnlValue.setTextFill(AppTheme.TEXT);
     Label pnlPill = BadgeFactory.createPill(
-        (pnl >= 0 ? "▲ " : "▼ ") + GameState.formatPercent(pnlPct), pnl >= 0, pnl < 0);
+        (pnl >= 0 ? "▲ " : "▼ ") + FormatUtils.formatPercent(pnlPct), pnl >= 0, pnl < 0);
     pnlContent.getChildren().addAll(pnlValue, pnlPill);
     pnlBox.getChildren().set(1, pnlContent);
 
     metrics2.getChildren().addAll(
         pnlBox,
         CardFactory.createMetricBox("Top winner", winner != null
-            ? winner.getStockLabel() + " (" + GameState.formatPercent(GameState.getPriceDeltaPercent(winner)) + ")"
+            ? winner.getStockLabel() + " (" + FormatUtils.formatPercent(FormatUtils.getPriceDeltaPercent(winner)) + ")"
             : "-"),
         CardFactory.createMetricBox("Top loser", loser != null
-            ? loser.getStockLabel() + " (" + GameState.formatPercent(GameState.getPriceDeltaPercent(loser)) + ")"
+            ? loser.getStockLabel() + " (" + FormatUtils.formatPercent(FormatUtils.getPriceDeltaPercent(loser)) + ")"
             : "-")
     );
 
@@ -217,9 +223,9 @@ public class DashboardView {
     VBox.setMargin(summary, new Insets(10, 0, 0, 0));
     summary.getChildren().addAll(
         CardFactory.createMetricBox("P/L",
-            (pnl >= 0 ? "▲ " : "▼ ") + GameState.formatCurrency(Math.abs(pnl))
-                + "  " + GameState.formatPercent(pnlPct)),
-        CardFactory.createMetricBox("Net worth", GameState.formatCurrency(currentNetWorth))
+            (pnl >= 0 ? "▲ " : "▼ ") + FormatUtils.formatCurrency(Math.abs(pnl))
+                + "  " + FormatUtils.formatPercent(pnlPct)),
+        CardFactory.createMetricBox("Net worth", FormatUtils.formatCurrency(currentNetWorth))
     );
 
     if (history.size() < 2) {
@@ -257,7 +263,7 @@ public class DashboardView {
     double firstWeek = history.get(0)[0];
     double lastWeek = history.get(history.size() - 1)[0];
     XYChart.Series<Number, Number> refSeries = new XYChart.Series<>();
-    refSeries.setName("Starting (" + GameState.formatCurrency(startMoney) + ")");
+    refSeries.setName("Starting (" + FormatUtils.formatCurrency(startMoney) + ")");
     refSeries.getData().add(new XYChart.Data<>((int) firstWeek, startMoney));
     refSeries.getData().add(new XYChart.Data<>((int) lastWeek, startMoney));
 

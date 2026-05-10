@@ -1,7 +1,9 @@
 package edu.ntnu.iir.bidata.ui;
 
+import edu.ntnu.iir.bidata.controller.TradeController;
 import edu.ntnu.iir.bidata.model.Share;
 import edu.ntnu.iir.bidata.model.Stock;
+import edu.ntnu.iir.bidata.util.FormatUtils;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
@@ -29,48 +31,32 @@ import java.util.function.Consumer;
 /**
  * Handles the trade dialog for buying and selling stocks.
  * <p>
- * This dialog is displayed as an in-app modal overlay when the player initiates a buy or sell action.
- * It provides a quantity spinner and live calculation of fees (commission, tax) based on the
- * selected quantity. Integrates with Exchange via GameState for actual trade execution.
- * </p>
- * <p>
- * Buy rule: Commission = 0.5% of gross price. Total = gross + commission.<br>
- * Sell rule: Commission = 1% of gross price, Tax = 30% of profit (if any). Total = gross - commission - tax.
+ * Displayed as an in-app modal overlay. Delegates all trade execution and
+ * validation to {@link TradeController}; uses {@link FormatUtils} for display.
+ * After a successful trade the Exchange observer registered in MainScene
+ * triggers the UI refresh automatically — no explicit render callback needed.
  * </p>
  */
 public class TradeDialog {
 
-  private final GameState state;
+  private final TradeController tradeController;
   private final Consumer<String> showToast;
-  private final Runnable onRender;
   private final StackPane overlayContainer;
 
   private StackPane currentOverlay;
 
   /**
-   * Constructs a TradeDialog with all necessary dependencies.
-   * <p>
-   * Does not display the dialog immediately; call open() to show it.
-   * </p>
-   * @param state the GameState containing player data and exchange interactions
-   * @param showToast callback to display toast notifications (feedback messages)
-   * @param onRender callback to refresh the main view after trade completion
-   * @param overlayContainer the StackPane container where the dialog overlay will be added
+   * @param tradeController  controller for buy/sell execution and validation
+   * @param showToast        callback to display toast notifications
+   * @param overlayContainer the StackPane where the dialog overlay is added
    */
-  public TradeDialog(GameState state, Consumer<String> showToast, Runnable onRender, StackPane overlayContainer) {
-    this.state = state;
+  public TradeDialog(TradeController tradeController, Consumer<String> showToast,
+      StackPane overlayContainer) {
+    this.tradeController = tradeController;
     this.showToast = showToast;
-    this.onRender = onRender;
     this.overlayContainer = overlayContainer;
   }
 
-  /**
-   * Closes the current trade dialog with a fade-out animation.
-   * <p>
-   * Removes the dialog overlay from the container after 150ms fade transition.
-   * Safe to call when no dialog is open (does nothing if currentOverlay is null).
-   * </p>
-   */
   private void closeDialog() {
     if (currentOverlay != null) {
       FadeTransition fadeOut = new FadeTransition(Duration.millis(150), currentOverlay);
@@ -86,29 +72,8 @@ public class TradeDialog {
 
   /**
    * Opens the trade dialog for buying or selling a stock.
-   * <p>
-   * Displays a modal dialog with the following elements:
-   * <ul>
-   *   <li>Header: Trade type and stock information, close button</li>
-   *   <li>Quantity spinner: Integer input (1-1,000,000)</li>
-   *   <li>Live metrics: Shows current price, commission, and total cost/proceeds</li>
-   *   <li>Rule hint: Explains buy/sell calculation rules</li>
-   *   <li>Footer: Cancel and Confirm buttons</li>
-   * </ul>
-   * </p>
-   * <p>
-   * Calculations update dynamically as the user changes quantity.
-   * On confirmation:
-   * <ul>
-   *   <li>Buy: Checks cash sufficiency, calls GameState.buyStock(), shows toast</li>
-   *   <li>Sell: Validates holding quantity, calls GameState.sellStock(), shows toast</li>
-   * </ul>
-   * </p>
-   * <p>
-   * Dialog animates in with fade-in (180ms) and scale (0.95 to 1.0) transitions.
-   * Clicking the backdrop or close button closes the dialog.
-   * </p>
-   * @param type "buy" to open a buy dialog, "sell" to open a sell dialog
+   *
+   * @param type  "buy" or "sell"
    * @param stock the Stock to trade
    */
   public void open(String type, Stock stock) {
@@ -142,15 +107,17 @@ public class TradeDialog {
     header.setAlignment(Pos.TOP_LEFT);
 
     VBox headerLeft = new VBox(2);
-    Label titleLabel = new Label(type.equals("buy") ? "Buy " + stock.getStockLabel() : "Sell " + stock.getStockLabel());
+    Label titleLabel = new Label(type.equals("buy")
+        ? "Buy " + stock.getStockLabel()
+        : "Sell " + stock.getStockLabel());
     titleLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
     titleLabel.setTextFill(AppTheme.TEXT);
 
-    Share holding = state.findHolding(stock.getStockLabel());
+    Share holding = tradeController.findHolding(stock.getStockLabel());
     Label descLabel = new Label(type.equals("buy")
         ? stock.getName() + " - current sales price."
         : (holding != null
-            ? "Selling from holdings bought at " + GameState.formatCurrency(holding.getPurchasePrice()) + "."
+            ? "Selling from holdings bought at " + FormatUtils.formatCurrency(holding.getPurchasePrice()) + "."
             : "No holdings found for this stock."));
     descLabel.setFont(Font.font("System", 12));
     descLabel.setTextFill(AppTheme.MUTED2);
@@ -174,7 +141,7 @@ public class TradeDialog {
     qtyField.getChildren().addAll(qtyLabel, qtySpinner);
 
     // Metrics
-    Label priceValue = new Label(GameState.formatCurrency(stock.getSalesPrice()));
+    Label priceValue = new Label(FormatUtils.formatCurrency(stock.getSalesPrice()));
     Label commissionValue = new Label("-");
     Label totalValue = new Label("-");
 
@@ -193,24 +160,17 @@ public class TradeDialog {
     ruleLabel.setTextFill(AppTheme.MUTED2);
     ruleLabel.setWrapText(true);
 
-    // Live calculation
-    double currentPrice = stock.getSalesPrice().doubleValue();
-    double holdingPurchasePrice = holding != null ? holding.getPurchasePrice().doubleValue() : currentPrice;
-
+    // Live calculation using TradeController calculators
     Runnable updateCalc = () -> {
       int qty = qtySpinner.getValue();
       if (type.equals("buy")) {
-        double gross = currentPrice * qty;
-        double commission = gross * 0.005;
-        commissionValue.setText(GameState.formatCurrency(commission));
-        totalValue.setText(GameState.formatCurrency(gross + commission));
+        TradeController.TradeCalculation calc = tradeController.calculateBuyCost(stock, qty);
+        commissionValue.setText(FormatUtils.formatCurrency(calc.getCommission()));
+        totalValue.setText(FormatUtils.formatCurrency(calc.getTotalAmount()));
       } else {
-        double gross = currentPrice * qty;
-        double commission = gross * 0.01;
-        double profit = gross - commission - holdingPurchasePrice * qty;
-        double tax = Math.max(0, profit) * 0.30;
-        commissionValue.setText(GameState.formatCurrency(commission));
-        totalValue.setText(GameState.formatCurrency(gross - commission - tax));
+        TradeController.TradeCalculation calc = tradeController.calculateSellRevenue(stock, qty);
+        commissionValue.setText(FormatUtils.formatCurrency(calc.getCommission()));
+        totalValue.setText(FormatUtils.formatCurrency(calc.getTotalAmount()));
       }
     };
 
@@ -228,30 +188,24 @@ public class TradeDialog {
         type.equals("buy") ? "Confirm purchase" : "Confirm sale", true, false);
     confirmBtn.setOnAction(e -> {
       int qty = qtySpinner.getValue();
-
       if (type.equals("buy")) {
-        if (state.buyStock(stock, qty)) {
+        TradeController.TradeResult result = tradeController.executeBuy(stock, qty);
+        if (result.isSuccess()) {
           showToast.accept("Bought " + qty + "× " + stock.getStockLabel());
         } else {
-          showToast.accept("Not enough cash for this purchase.");
+          showToast.accept(result.getMessage());
           return;
         }
       } else {
-        int totalOwned = state.getHoldingQuantity(stock.getStockLabel());
-        if (totalOwned == 0) {
-          showToast.accept("You do not own this stock.");
+        TradeController.TradeResult result = tradeController.executeSell(stock, qty);
+        if (result.isSuccess()) {
+          showToast.accept("Sold " + qty + "× " + stock.getStockLabel());
+        } else {
+          showToast.accept(result.getMessage());
           return;
         }
-        if (qty > totalOwned) {
-          showToast.accept("Quantity exceeds your holding of " + totalOwned + " shares.");
-          return;
-        }
-        state.sellStock(stock, qty);
-        showToast.accept("Sold " + qty + "× " + stock.getStockLabel());
       }
-
       closeDialog();
-      onRender.run();
     });
 
     footer.getChildren().addAll(cancelBtn, confirmBtn);

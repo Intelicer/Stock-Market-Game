@@ -1,12 +1,14 @@
 package edu.ntnu.iir.bidata.ui.view;
 
+import edu.ntnu.iir.bidata.controller.GameState;
+import edu.ntnu.iir.bidata.controller.NavigationController;
 import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.BadgeFactory;
 import edu.ntnu.iir.bidata.ui.ButtonFactory;
 import edu.ntnu.iir.bidata.ui.CardFactory;
-import edu.ntnu.iir.bidata.ui.GameState;
 import edu.ntnu.iir.bidata.ui.TableFactory;
+import edu.ntnu.iir.bidata.util.FormatUtils;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -38,19 +40,23 @@ public class MarketView {
   private static final String KEY_LOSERS = "losers";
 
   private final GameState state;
+  private final NavigationController navigationController;
   private final VBox leftCard;
   private final VBox rightCard;
   private final BiConsumer<String, Stock> onOpenTradeDialog;
 
   /**
-   * @param state             the current game state
-   * @param leftCard          container for left panel content
-   * @param rightCard         container for right panel content
-   * @param onOpenTradeDialog callback to open the trade dialog
+   * @param state                the current game state
+   * @param navigationController source of UI state (search query)
+   * @param leftCard             container for left panel content
+   * @param rightCard            container for right panel content
+   * @param onOpenTradeDialog    callback to open the trade dialog
    */
-  public MarketView(GameState state, VBox leftCard, VBox rightCard,
+  public MarketView(GameState state, NavigationController navigationController,
+      VBox leftCard, VBox rightCard,
       BiConsumer<String, Stock> onOpenTradeDialog) {
     this.state = state;
+    this.navigationController = navigationController;
     this.leftCard = leftCard;
     this.rightCard = rightCard;
     this.onOpenTradeDialog = onOpenTradeDialog;
@@ -63,7 +69,7 @@ public class MarketView {
   }
 
   private void renderLeft() {
-    List<Stock> filtered = state.getFilteredStocks();
+    List<Stock> filtered = state.getFilteredStocks(navigationController.getSearchQuery());
 
     VBox header = CardFactory.createCardHeader("Listed stocks",
         "Search checks both symbol and company name.",
@@ -87,7 +93,7 @@ public class MarketView {
 
     for (Stock stock : filtered) {
       double price = stock.getSalesPrice().doubleValue();
-      double delta = GameState.getPriceDeltaPercent(stock);
+      double delta = FormatUtils.getPriceDeltaPercent(stock);
 
       HBox row = TableFactory.createTableRow();
 
@@ -103,14 +109,14 @@ public class MarketView {
       companyLabel.setMaxWidth(Double.MAX_VALUE);
       HBox.setHgrow(companyLabel, Priority.ALWAYS);
 
-      Label priceLabel = new Label(GameState.formatCurrency(price));
+      Label priceLabel = new Label(FormatUtils.formatCurrency(price));
       priceLabel.setFont(Font.font(FONT_MONO, 13));
       priceLabel.setTextFill(AppTheme.TEXT);
       priceLabel.setPrefWidth(100);
       priceLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label deltaLabel = BadgeFactory.createPill(
-          (delta >= 0 ? "▲ " : "▼ ") + GameState.formatPercent(delta), delta >= 0, delta < 0);
+          (delta >= 0 ? "▲ " : "▼ ") + FormatUtils.formatPercent(delta), delta >= 0, delta < 0);
       HBox deltaBox = new HBox(deltaLabel);
       deltaBox.setAlignment(Pos.CENTER_RIGHT);
       deltaBox.setPrefWidth(100);
@@ -190,15 +196,15 @@ public class MarketView {
         Label symbolLabel = new Label(stock.getStockLabel() + " - " + stock.getName());
         symbolLabel.setFont(Font.font(FONT_MONO, 13));
         symbolLabel.setTextFill(AppTheme.TEXT);
-        Label priceLabel = new Label(GameState.formatCurrency(stock.getSalesPrice().doubleValue()) + " now");
+        Label priceLabel = new Label(FormatUtils.formatCurrency(stock.getSalesPrice().doubleValue()) + " now");
         priceLabel.setFont(Font.font(FONT_SYS, 11));
         priceLabel.setTextFill(AppTheme.MUTED2);
         info.getChildren().addAll(symbolLabel, priceLabel);
         HBox.setHgrow(info, Priority.ALWAYS);
 
-        double delta = GameState.getPriceDeltaPercent(stock);
+        double delta = FormatUtils.getPriceDeltaPercent(stock);
         Label pill = BadgeFactory.createPill(
-            (delta >= 0 ? "▲ " : "▼ ") + GameState.formatPercent(delta), isWinner, !isWinner);
+            (delta >= 0 ? "▲ " : "▼ ") + FormatUtils.formatPercent(delta), isWinner, !isWinner);
 
         item.getChildren().addAll(info, pill);
         section.getChildren().add(item);

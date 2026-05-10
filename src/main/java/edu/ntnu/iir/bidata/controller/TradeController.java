@@ -4,7 +4,7 @@ import edu.ntnu.iir.bidata.model.Share;
 import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.model.calculator.PurchaseCalculator;
 import edu.ntnu.iir.bidata.model.calculator.SaleCalculator;
-import edu.ntnu.iir.bidata.ui.GameState;
+import edu.ntnu.iir.bidata.util.FormatUtils;
 
 import java.math.BigDecimal;
 
@@ -112,8 +112,8 @@ public class TradeController {
         if (quantity <= 0) return "Quantity must be positive";
         TradeCalculation calc = calculateBuyCost(stock, quantity);
         if (gameState.getCash().doubleValue() < calc.getTotalAmount()) {
-            return "Insufficient funds. You need " + GameState.formatCurrency(calc.getTotalAmount())
-                   + " but only have " + GameState.formatCurrency(gameState.getCash());
+            return "Insufficient funds. You need " + FormatUtils.formatCurrency(calc.getTotalAmount())
+                   + " but only have " + FormatUtils.formatCurrency(gameState.getCash());
         }
         return null;
     }
@@ -171,5 +171,9 @@ public class TradeController {
 
     public Stock findStock(String symbol) {
         return gameState != null ? gameState.findStock(symbol) : null;
+    }
+
+    public int getHoldingQuantity(String symbol) {
+        return gameState != null ? gameState.getHoldingQuantity(symbol) : 0;
     }
 }

@@ -2,11 +2,13 @@ package edu.ntnu.iir.bidata.ui.view;
 
 import edu.ntnu.iir.bidata.model.transaction.Purchase;
 import edu.ntnu.iir.bidata.model.transaction.Transaction;
+import edu.ntnu.iir.bidata.controller.GameState;
+import edu.ntnu.iir.bidata.controller.NavigationController;
 import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.BadgeFactory;
 import edu.ntnu.iir.bidata.ui.CardFactory;
-import edu.ntnu.iir.bidata.ui.GameState;
 import edu.ntnu.iir.bidata.ui.TableFactory;
+import edu.ntnu.iir.bidata.util.FormatUtils;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -18,7 +20,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -36,16 +37,20 @@ public class TransactionsView {
   private static final String FONT_SYS = "System";
 
   private final GameState state;
+  private final NavigationController navigationController;
   private final VBox leftCard;
   private final VBox rightCard;
 
   /**
-   * @param state     the current game state
-   * @param leftCard  container for left panel content
-   * @param rightCard container for right panel content
+   * @param state                the current game state
+   * @param navigationController source of UI state (search query)
+   * @param leftCard             container for left panel content
+   * @param rightCard            container for right panel content
    */
-  public TransactionsView(GameState state, VBox leftCard, VBox rightCard) {
+  public TransactionsView(GameState state, NavigationController navigationController,
+      VBox leftCard, VBox rightCard) {
     this.state = state;
+    this.navigationController = navigationController;
     this.leftCard = leftCard;
     this.rightCard = rightCard;
   }
@@ -57,7 +62,7 @@ public class TransactionsView {
   }
 
   private void renderLeft() {
-    String searchQuery = state.getSearchQuery().toLowerCase().trim();
+    String searchQuery = navigationController.getSearchQuery().toLowerCase().trim();
 
     List<Transaction> reversed = new ArrayList<>(state.getTransactions());
     reversed.reversed();
@@ -88,7 +93,7 @@ public class TransactionsView {
     }
 
     if (filtered.isEmpty()) {
-      Label noResultsLabel = new Label("No transactions match \"" + state.getSearchQuery() + "\"");
+      Label noResultsLabel = new Label("No transactions match \"" + navigationController.getSearchQuery() + "\"");
       noResultsLabel.setFont(Font.font(FONT_SYS, 12));
       noResultsLabel.setTextFill(AppTheme.MUTED2);
       leftCard.getChildren().addAll(header, noResultsLabel);
@@ -133,7 +138,7 @@ public class TransactionsView {
       qtyLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label totalLabel = new Label(
-          GameState.formatCurrency(tx.getCalculator().calculateTotal().doubleValue()));
+          FormatUtils.formatCurrency(tx.getCalculator().calculateTotal().doubleValue()));
       totalLabel.setFont(Font.font(FONT_MONO, 13));
       totalLabel.setTextFill(AppTheme.TEXT);
       totalLabel.setPrefWidth(120);
@@ -189,9 +194,9 @@ public class TransactionsView {
     HBox metrics2 = new HBox(10);
     VBox.setMargin(metrics2, new Insets(10, 0, 0, 0));
     metrics2.getChildren().addAll(
-        CardFactory.createMetricBox("Commission paid", GameState.formatCurrency(totalCommission)),
-        CardFactory.createMetricBox("Tax paid", GameState.formatCurrency(totalTax)),
-        CardFactory.createMetricBox("Net worth", GameState.formatCurrency(state.calculateNetWorth()))
+        CardFactory.createMetricBox("Commission paid", FormatUtils.formatCurrency(totalCommission)),
+        CardFactory.createMetricBox("Tax paid", FormatUtils.formatCurrency(totalTax)),
+        CardFactory.createMetricBox("Net worth", FormatUtils.formatCurrency(state.calculateNetWorth()))
     );
 
     Label hint = new Label(

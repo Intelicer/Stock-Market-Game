@@ -151,6 +151,44 @@ public class Exchange {
   }
 
   /**
+   * Sells a partial quantity of a stock, splitting share lots as needed.
+   * Handles the case where the requested quantity spans multiple purchase lots.
+   *
+   * @param stockSymbol the symbol of the stock to sell
+   * @param quantity    the number of shares to sell
+   * @param player      the player selling
+   * @return true if the sale succeeded; false if the player holds insufficient shares
+   */
+  public boolean sellPartial(String stockSymbol, BigDecimal quantity, Player player) {
+    List<Share> holdings = player.getPortfolio().getShares(stockSymbol);
+    if (holdings.isEmpty()) return false;
+
+    BigDecimal totalOwned = BigDecimal.ZERO;
+    for (Share s : holdings) {
+      totalOwned = totalOwned.add(s.getQuantity());
+    }
+    if (totalOwned.compareTo(quantity) < 0) return false;
+
+    BigDecimal remaining = quantity;
+    for (Share s : holdings) {
+      if (remaining.compareTo(BigDecimal.ZERO) <= 0) break;
+      BigDecimal toSell = remaining.min(s.getQuantity());
+      if (toSell.compareTo(s.getQuantity()) == 0) {
+        sell(s, player);
+      } else {
+        player.getPortfolio().removeShare(s);
+        Share keepShare = new Share(s.getStock(), s.getQuantity().subtract(toSell), s.getPurchasePrice());
+        player.getPortfolio().addShare(keepShare);
+        Share sellShare = new Share(s.getStock(), toSell, s.getPurchasePrice());
+        player.getPortfolio().addShare(sellShare);
+        sell(sellShare, player);
+      }
+      remaining = remaining.subtract(toSell);
+    }
+    return true;
+  }
+
+  /**
    * Sells a share for a player.
    * Creates a Sale transaction, commits it, and returns it.
    *

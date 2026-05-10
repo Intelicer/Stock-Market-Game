@@ -4,6 +4,7 @@ package edu.ntnu.iir.bidata.ui;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -28,10 +29,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 import edu.ntnu.iir.bidata.controller.AuthController;
-import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.controller.GameController;
+import edu.ntnu.iir.bidata.controller.GameState;
 import edu.ntnu.iir.bidata.controller.NavigationController;
+import edu.ntnu.iir.bidata.controller.TradeController;
+import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.util.ArchiveFileHandler;
+import edu.ntnu.iir.bidata.util.FormatUtils;
 
 /**
  * Main game scene for the Millions application.
@@ -53,6 +57,7 @@ public class MainScene {
   private final GameState state;
   private final AuthController authController;
   private final GameController gameController;
+  private final TradeController tradeController;
   private final NavigationController navigationController;
   private final Stage primaryStage;
   private final Runnable onLogout;
@@ -112,6 +117,7 @@ public class MainScene {
 
     // Initialize game-related controllers
     this.gameController = new GameController(state);
+    this.tradeController = new TradeController(state);
   }
 
   /**
@@ -169,9 +175,12 @@ public class MainScene {
     scene.getStylesheets().add(MainScene.class.getResource("/styles/app.css").toExternalForm());
 
     // Initialize helpers
-    viewRenderer = new ViewRenderer(state, leftCard, rightCard,
+    viewRenderer = new ViewRenderer(state, navigationController, leftCard, rightCard,
         this::render, this::openTradeDialog, this::setView);
-    tradeDialog = new TradeDialog(state, this::showToast, this::render, dialogOverlay);
+    tradeDialog = new TradeDialog(tradeController, this::showToast, dialogOverlay);
+
+    // Reactive rendering: re-render whenever the Exchange changes (buy, sell, advance week)
+    state.getExchange().addObserver(event -> Platform.runLater(this::render));
 
     render();
 
@@ -372,7 +381,7 @@ public class MainScene {
     searchBox.getStyleClass().add("search-box");
     searchBox.setPrefWidth(360);
     // Hide search in dashboard, show in other views
-    searchBox.setVisible(!state.getCurrentView().equals("dashboard"));
+    searchBox.setVisible(!navigationController.getCurrentViewId().equals("dashboard"));
     searchBox.setManaged(searchBox.isVisible());
 
     Label searchIcon = new Label("🔎");
@@ -381,8 +390,9 @@ public class MainScene {
     searchField.getStyleClass().add("search-field");
     searchField.setPrefWidth(300);
     searchField.textProperty().addListener((obs, oldVal, newVal) -> {
-      state.setSearchQuery(newVal);
-      if (state.getCurrentView().equals("market") || state.getCurrentView().equals("portfolio") || state.getCurrentView().equals("transactions")) {
+      navigationController.setSearchQuery(newVal);
+      String viewId = navigationController.getCurrentViewId();
+      if (viewId.equals("market") || viewId.equals("portfolio") || viewId.equals("transactions")) {
         render();
       }
     });
@@ -483,11 +493,11 @@ public class MainScene {
     holdingsChip.setText(String.valueOf(state.getPortfolio().size()));
     txChip.setText(String.valueOf(state.getTransactions().size()));
 
-    cashLabel.setText(GameState.formatCurrency(state.getCash()));
-    netLabel.setText(GameState.formatCurrency(state.calculateNetWorth()));
+    cashLabel.setText(FormatUtils.formatCurrency(state.getCash()));
+    netLabel.setText(FormatUtils.formatCurrency(state.calculateNetWorth()));
 
     // Update titles
-    switch (state.getCurrentView()) {
+    switch (navigationController.getCurrentViewId()) {
       case "dashboard":
         viewTitle.setText("Dashboard");
         viewSubtitle.setText("Quick overview of your money, holdings, and market movers.");
@@ -511,6 +521,8 @@ public class MainScene {
         viewSubtitle.setText("Every buy/sell recorded with fees and totals.");
         searchBox.setVisible(true);
         searchBox.setManaged(true);
+        break;
+      default:
         break;
     }
 
@@ -539,10 +551,9 @@ public class MainScene {
    * </p>
    */
   private void advanceWeek() {
-    // Use GameController for advancing weeks
     int newWeek = gameController.advanceWeek();
     showToast("Advanced to week " + newWeek);
-    render();
+    // render() is triggered automatically by the Exchange observer
   }
 
   /**
@@ -554,13 +565,12 @@ public class MainScene {
    * </p>
    */
   private void liquidateAll() {
-    // Use GameController for liquidation
     if (gameController.liquidateAll()) {
       showToast("Liquidated all holdings.");
     } else {
       showToast("Nothing to liquidate.");
     }
-    render();
+    // render() is triggered automatically by the Exchange observer
   }
 
   /**

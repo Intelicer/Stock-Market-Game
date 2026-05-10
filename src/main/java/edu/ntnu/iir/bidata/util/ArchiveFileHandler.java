@@ -7,7 +7,7 @@ import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.model.transaction.Purchase;
 import edu.ntnu.iir.bidata.model.transaction.Sale;
 import edu.ntnu.iir.bidata.model.transaction.Transaction;
-import edu.ntnu.iir.bidata.ui.GameState;
+import edu.ntnu.iir.bidata.controller.GameState;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;

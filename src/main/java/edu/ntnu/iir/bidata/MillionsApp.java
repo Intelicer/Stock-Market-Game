@@ -10,7 +10,7 @@ import edu.ntnu.iir.bidata.controller.NavigationController;
 import edu.ntnu.iir.bidata.model.Exchange;
 import edu.ntnu.iir.bidata.model.Player;
 import edu.ntnu.iir.bidata.model.Stock;
-import edu.ntnu.iir.bidata.ui.GameState;
+import edu.ntnu.iir.bidata.controller.GameState;
 import edu.ntnu.iir.bidata.ui.LoginScene;
 import edu.ntnu.iir.bidata.ui.MainScene;
 import edu.ntnu.iir.bidata.util.ArchiveFileHandler;
@@ -148,8 +148,6 @@ public class MillionsApp extends Application {
     }
 
     state = new GameState(player, exchange);
-
-    navigationController.setGameState(state);
 
     MainScene mainScene = new MainScene(state, authController, navigationController,
         primaryStage, this::showLoginScene);

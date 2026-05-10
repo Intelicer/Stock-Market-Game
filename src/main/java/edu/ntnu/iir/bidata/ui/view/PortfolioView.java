@@ -1,13 +1,15 @@
 package edu.ntnu.iir.bidata.ui.view;
 
+import edu.ntnu.iir.bidata.controller.GameState;
+import edu.ntnu.iir.bidata.controller.NavigationController;
 import edu.ntnu.iir.bidata.model.Share;
 import edu.ntnu.iir.bidata.model.Stock;
 import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.BadgeFactory;
 import edu.ntnu.iir.bidata.ui.ButtonFactory;
 import edu.ntnu.iir.bidata.ui.CardFactory;
-import edu.ntnu.iir.bidata.ui.GameState;
 import edu.ntnu.iir.bidata.ui.TableFactory;
+import edu.ntnu.iir.bidata.util.FormatUtils;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -34,21 +36,25 @@ public class PortfolioView {
   private static final String FONT_SYS = "System";
 
   private final GameState state;
+  private final NavigationController navigationController;
   private final VBox leftCard;
   private final VBox rightCard;
   private final BiConsumer<String, Stock> onOpenTradeDialog;
   private final Consumer<String> onSetView;
 
   /**
-   * @param state             the current game state
-   * @param leftCard          container for left panel content
-   * @param rightCard         container for right panel content
-   * @param onOpenTradeDialog callback to open the trade dialog
-   * @param onSetView         callback to switch the active view
+   * @param state                the current game state
+   * @param navigationController source of UI state (search query)
+   * @param leftCard             container for left panel content
+   * @param rightCard            container for right panel content
+   * @param onOpenTradeDialog    callback to open the trade dialog
+   * @param onSetView            callback to switch the active view
    */
-  public PortfolioView(GameState state, VBox leftCard, VBox rightCard,
+  public PortfolioView(GameState state, NavigationController navigationController,
+      VBox leftCard, VBox rightCard,
       BiConsumer<String, Stock> onOpenTradeDialog, Consumer<String> onSetView) {
     this.state = state;
+    this.navigationController = navigationController;
     this.leftCard = leftCard;
     this.rightCard = rightCard;
     this.onOpenTradeDialog = onOpenTradeDialog;
@@ -91,7 +97,7 @@ public class PortfolioView {
     );
     tableBox.getChildren().add(headerRow);
 
-    String searchQuery = state.getSearchQuery().toLowerCase().trim();
+    String searchQuery = navigationController.getSearchQuery().toLowerCase().trim();
     int matchCount = 0;
 
     for (Share share : state.getPortfolio()) {
@@ -119,7 +125,7 @@ public class PortfolioView {
       Label symbolLabel = new Label(stock.getStockLabel() + " - " + stock.getName());
       symbolLabel.setFont(Font.font(FONT_MONO, 13));
       symbolLabel.setTextFill(AppTheme.TEXT);
-      Label valueLabel = new Label("Value: " + GameState.formatCurrency(value));
+      Label valueLabel = new Label("Value: " + FormatUtils.formatCurrency(value));
       valueLabel.setFont(Font.font(FONT_SYS, 11));
       valueLabel.setTextFill(AppTheme.MUTED2);
       shareInfo.getChildren().addAll(symbolLabel, valueLabel);
@@ -133,22 +139,22 @@ public class PortfolioView {
       qtyLabel.setPrefWidth(60);
       qtyLabel.setAlignment(Pos.CENTER_RIGHT);
 
-      Label avgLabel = new Label(GameState.formatCurrency(purchasePrice));
+      Label avgLabel = new Label(FormatUtils.formatCurrency(purchasePrice));
       avgLabel.setFont(Font.font(FONT_MONO, 13));
       avgLabel.setTextFill(AppTheme.TEXT);
       avgLabel.setPrefWidth(90);
       avgLabel.setAlignment(Pos.CENTER_RIGHT);
 
-      Label nowLabel = new Label(GameState.formatCurrency(currentPrice));
+      Label nowLabel = new Label(FormatUtils.formatCurrency(currentPrice));
       nowLabel.setFont(Font.font(FONT_MONO, 13));
       nowLabel.setTextFill(AppTheme.TEXT);
       nowLabel.setPrefWidth(90);
       nowLabel.setAlignment(Pos.CENTER_RIGHT);
 
-      Label plAmountLabel = new Label((gain >= 0 ? "▲ " : "▼ ") + GameState.formatCurrency(Math.abs(gain)));
+      Label plAmountLabel = new Label((gain >= 0 ? "▲ " : "▼ ") + FormatUtils.formatCurrency(Math.abs(gain)));
       plAmountLabel.setFont(Font.font(FONT_MONO, 13));
       plAmountLabel.setTextFill(gain >= 0 ? AppTheme.GOOD : AppTheme.BAD);
-      Label plPctLabel = new Label(GameState.formatPercent(Math.abs(gainPct)));
+      Label plPctLabel = new Label(FormatUtils.formatPercent(Math.abs(gainPct)));
       plPctLabel.setFont(Font.font(FONT_MONO, 11));
       plPctLabel.setTextFill(gain >= 0 ? AppTheme.GOOD : AppTheme.BAD);
       VBox plBox = new VBox(1, plAmountLabel, plPctLabel);
@@ -167,7 +173,7 @@ public class PortfolioView {
     }
 
     if (matchCount == 0 && !searchQuery.isEmpty()) {
-      Label noResultsLabel = new Label("No holdings match \"" + state.getSearchQuery() + "\"");
+      Label noResultsLabel = new Label("No holdings match \"" + navigationController.getSearchQuery() + "\"");
       noResultsLabel.setFont(Font.font(FONT_SYS, 12));
       noResultsLabel.setTextFill(AppTheme.MUTED2);
       leftCard.getChildren().addAll(header, noResultsLabel);
@@ -182,7 +188,7 @@ public class PortfolioView {
         "A status card you can review after each week.",
         BadgeFactory.createPill("Week " + state.getWeek(), false, false));
 
-    String searchQuery = state.getSearchQuery().toLowerCase().trim();
+    String searchQuery = navigationController.getSearchQuery().toLowerCase().trim();
     double invested = 0;
     double holdingsValue = 0;
 
@@ -203,10 +209,10 @@ public class PortfolioView {
 
     HBox metrics = new HBox(10);
     metrics.getChildren().addAll(
-        CardFactory.createMetricBox("Invested cost", GameState.formatCurrency(invested)),
-        CardFactory.createMetricBox("Holdings value", GameState.formatCurrency(holdingsValue)),
+        CardFactory.createMetricBox("Invested cost", FormatUtils.formatCurrency(invested)),
+        CardFactory.createMetricBox("Holdings value", FormatUtils.formatCurrency(holdingsValue)),
         CardFactory.createMetricBox("Unrealized P/L",
-            GameState.formatCurrency(unrealized) + (unrealized >= 0 ? " ▲" : " ▼"))
+            FormatUtils.formatCurrency(unrealized) + (unrealized >= 0 ? " ▲" : " ▼"))
     );
 
     VBox quickActions = CardFactory.createMetricBox("Quick actions", "");
