@@ -1,0 +1,231 @@
+package edu.ntnu.iir.bidata.ui.view;
+
+import edu.ntnu.iir.bidata.model.Share;
+import edu.ntnu.iir.bidata.model.Stock;
+import edu.ntnu.iir.bidata.ui.AppTheme;
+import edu.ntnu.iir.bidata.ui.BadgeFactory;
+import edu.ntnu.iir.bidata.ui.ButtonFactory;
+import edu.ntnu.iir.bidata.ui.CardFactory;
+import edu.ntnu.iir.bidata.ui.GameState;
+import edu.ntnu.iir.bidata.ui.TableFactory;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+/**
+ * Renders the portfolio view.
+ * <p>
+ * Left panel: holdings table with unrealized P/L per share.
+ * Right panel: portfolio summary and quick-navigation actions.
+ * </p>
+ */
+public class PortfolioView {
+
+  private static final String FONT_MONO = "Monospace";
+  private static final String FONT_SYS = "System";
+
+  private final GameState state;
+  private final VBox leftCard;
+  private final VBox rightCard;
+  private final BiConsumer<String, Stock> onOpenTradeDialog;
+  private final Consumer<String> onSetView;
+
+  /**
+   * @param state             the current game state
+   * @param leftCard          container for left panel content
+   * @param rightCard         container for right panel content
+   * @param onOpenTradeDialog callback to open the trade dialog
+   * @param onSetView         callback to switch the active view
+   */
+  public PortfolioView(GameState state, VBox leftCard, VBox rightCard,
+      BiConsumer<String, Stock> onOpenTradeDialog, Consumer<String> onSetView) {
+    this.state = state;
+    this.leftCard = leftCard;
+    this.rightCard = rightCard;
+    this.onOpenTradeDialog = onOpenTradeDialog;
+    this.onSetView = onSetView;
+  }
+
+  /** Renders both panels of the portfolio view. */
+  public void render() {
+    renderLeft();
+    renderRight();
+  }
+
+  private void renderLeft() {
+    VBox header = CardFactory.createCardHeader("Your holdings",
+        "Each holding is a Share (symbol + quantity + purchase price).",
+        BadgeFactory.createPill("Items " + state.getPortfolio().size(), false, false));
+
+    if (state.getPortfolio().isEmpty()) {
+      Label emptyLabel = new Label("No holdings yet. Go to Market and buy a share to get started.");
+      emptyLabel.setFont(Font.font(FONT_SYS, 12));
+      emptyLabel.setTextFill(AppTheme.MUTED2);
+      leftCard.getChildren().addAll(header, emptyLabel);
+      return;
+    }
+
+    VBox tableBox = new VBox(8);
+
+    HBox headerRow = new HBox();
+    headerRow.setPadding(new Insets(0, 10, 6, 10));
+    Label shareHeader = TableFactory.createTableHeader("Share", 180);
+    HBox.setHgrow(shareHeader, Priority.ALWAYS);
+    shareHeader.setMaxWidth(Double.MAX_VALUE);
+    headerRow.getChildren().addAll(
+        shareHeader,
+        TableFactory.createTableHeader("Qty", 60, true),
+        TableFactory.createTableHeader("Avg buy", 90, true),
+        TableFactory.createTableHeader("Now", 90, true),
+        TableFactory.createTableHeader("P/L", 160, true),
+        TableFactory.createTableHeader("Action", 70, true)
+    );
+    tableBox.getChildren().add(headerRow);
+
+    String searchQuery = state.getSearchQuery().toLowerCase().trim();
+    int matchCount = 0;
+
+    for (Share share : state.getPortfolio()) {
+      Stock stock = share.getStock();
+      String symbol = stock.getStockLabel().toLowerCase();
+      String name = stock.getName().toLowerCase();
+
+      if (!searchQuery.isEmpty() && !symbol.contains(searchQuery) && !name.contains(searchQuery)) {
+        continue;
+      }
+
+      matchCount++;
+
+      double currentPrice = stock.getSalesPrice().doubleValue();
+      double quantity = share.getQuantity().doubleValue();
+      double purchasePrice = share.getPurchasePrice().doubleValue();
+      double value = currentPrice * quantity;
+      double cost = purchasePrice * quantity;
+      double gain = value - cost;
+      double gainPct = cost > 0 ? gain / cost : 0;
+
+      HBox row = TableFactory.createTableRow();
+
+      VBox shareInfo = new VBox(2);
+      Label symbolLabel = new Label(stock.getStockLabel() + " - " + stock.getName());
+      symbolLabel.setFont(Font.font(FONT_MONO, 13));
+      symbolLabel.setTextFill(AppTheme.TEXT);
+      Label valueLabel = new Label("Value: " + GameState.formatCurrency(value));
+      valueLabel.setFont(Font.font(FONT_SYS, 11));
+      valueLabel.setTextFill(AppTheme.MUTED2);
+      shareInfo.getChildren().addAll(symbolLabel, valueLabel);
+      shareInfo.setPrefWidth(180);
+      shareInfo.setMaxWidth(Double.MAX_VALUE);
+      HBox.setHgrow(shareInfo, Priority.ALWAYS);
+
+      Label qtyLabel = new Label(String.valueOf(share.getQuantity().intValue()));
+      qtyLabel.setFont(Font.font(FONT_MONO, 13));
+      qtyLabel.setTextFill(AppTheme.TEXT);
+      qtyLabel.setPrefWidth(60);
+      qtyLabel.setAlignment(Pos.CENTER_RIGHT);
+
+      Label avgLabel = new Label(GameState.formatCurrency(purchasePrice));
+      avgLabel.setFont(Font.font(FONT_MONO, 13));
+      avgLabel.setTextFill(AppTheme.TEXT);
+      avgLabel.setPrefWidth(90);
+      avgLabel.setAlignment(Pos.CENTER_RIGHT);
+
+      Label nowLabel = new Label(GameState.formatCurrency(currentPrice));
+      nowLabel.setFont(Font.font(FONT_MONO, 13));
+      nowLabel.setTextFill(AppTheme.TEXT);
+      nowLabel.setPrefWidth(90);
+      nowLabel.setAlignment(Pos.CENTER_RIGHT);
+
+      Label plAmountLabel = new Label((gain >= 0 ? "▲ " : "▼ ") + GameState.formatCurrency(Math.abs(gain)));
+      plAmountLabel.setFont(Font.font(FONT_MONO, 13));
+      plAmountLabel.setTextFill(gain >= 0 ? AppTheme.GOOD : AppTheme.BAD);
+      Label plPctLabel = new Label(GameState.formatPercent(Math.abs(gainPct)));
+      plPctLabel.setFont(Font.font(FONT_MONO, 11));
+      plPctLabel.setTextFill(gain >= 0 ? AppTheme.GOOD : AppTheme.BAD);
+      VBox plBox = new VBox(1, plAmountLabel, plPctLabel);
+      plBox.setAlignment(Pos.CENTER_RIGHT);
+      plBox.setPrefWidth(160);
+
+      Button sellBtn = ButtonFactory.createTinyButton("Sell", false);
+      final Stock finalStock = stock;
+      sellBtn.setOnAction(e -> onOpenTradeDialog.accept("sell", finalStock));
+      HBox actionsBox = new HBox(sellBtn);
+      actionsBox.setAlignment(Pos.CENTER_RIGHT);
+      actionsBox.setPrefWidth(70);
+
+      row.getChildren().addAll(shareInfo, qtyLabel, avgLabel, nowLabel, plBox, actionsBox);
+      tableBox.getChildren().add(row);
+    }
+
+    if (matchCount == 0 && !searchQuery.isEmpty()) {
+      Label noResultsLabel = new Label("No holdings match \"" + state.getSearchQuery() + "\"");
+      noResultsLabel.setFont(Font.font(FONT_SYS, 12));
+      noResultsLabel.setTextFill(AppTheme.MUTED2);
+      leftCard.getChildren().addAll(header, noResultsLabel);
+      return;
+    }
+
+    leftCard.getChildren().addAll(header, tableBox);
+  }
+
+  private void renderRight() {
+    VBox header = CardFactory.createCardHeader("Portfolio summary",
+        "A status card you can review after each week.",
+        BadgeFactory.createPill("Week " + state.getWeek(), false, false));
+
+    String searchQuery = state.getSearchQuery().toLowerCase().trim();
+    double invested = 0;
+    double holdingsValue = 0;
+
+    for (Share s : state.getPortfolio()) {
+      Stock stock = s.getStock();
+      String symbol = stock.getStockLabel().toLowerCase();
+      String name = stock.getName().toLowerCase();
+
+      if (!searchQuery.isEmpty() && !symbol.contains(searchQuery) && !name.contains(searchQuery)) {
+        continue;
+      }
+
+      invested += s.getPurchasePrice().multiply(s.getQuantity()).doubleValue();
+      holdingsValue += stock.getSalesPrice().doubleValue() * s.getQuantity().doubleValue();
+    }
+
+    double unrealized = holdingsValue - invested;
+
+    HBox metrics = new HBox(10);
+    metrics.getChildren().addAll(
+        CardFactory.createMetricBox("Invested cost", GameState.formatCurrency(invested)),
+        CardFactory.createMetricBox("Holdings value", GameState.formatCurrency(holdingsValue)),
+        CardFactory.createMetricBox("Unrealized P/L",
+            GameState.formatCurrency(unrealized) + (unrealized >= 0 ? " ▲" : " ▼"))
+    );
+
+    VBox quickActions = CardFactory.createMetricBox("Quick actions", "");
+    HBox buttons = new HBox(10);
+    buttons.setPadding(new Insets(10, 0, 0, 0));
+    Button marketBtn = ButtonFactory.createTinyButton("Go to Market", true);
+    marketBtn.setOnAction(e -> onSetView.accept("market"));
+    Button txBtn = ButtonFactory.createTinyButton("View Transactions", false);
+    txBtn.setOnAction(e -> onSetView.accept("transactions"));
+    buttons.getChildren().addAll(marketBtn, txBtn);
+    quickActions.getChildren().add(buttons);
+    VBox.setMargin(quickActions, new Insets(10, 0, 0, 0));
+
+    Label hint = new Label("\"Advance week\" updates each Stock's sales price history.");
+    hint.setWrapText(true);
+    hint.setFont(Font.font(FONT_SYS, 12));
+    hint.setTextFill(AppTheme.MUTED2);
+    VBox.setMargin(hint, new Insets(10, 0, 0, 0));
+
+    rightCard.getChildren().addAll(header, metrics, quickActions, hint);
+  }
+}

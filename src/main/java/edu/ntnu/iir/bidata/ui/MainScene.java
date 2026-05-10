@@ -135,7 +135,7 @@ public class MainScene {
     root.setStyle("-fx-background-color: transparent;");
 
     // Create background with gradient orbs
-    StackPane backgroundPane = UIComponents.createBackground();
+    StackPane backgroundPane = BackgroundFactory.createBackground();
 
     // Main app layout
     HBox appLayout = new HBox(14);
@@ -152,7 +152,7 @@ public class MainScene {
     toastContainer.setPickOnBounds(false);
     toastContainer.setAlignment(Pos.BOTTOM_CENTER);
     toastContainer.setPadding(new Insets(0, 0, 18, 0));
-    toastLabel = UIComponents.createToastLabel();
+    toastLabel = BadgeFactory.createToastLabel();
     toastLabel.setVisible(false);
     toastContainer.getChildren().add(toastLabel);
 
@@ -166,7 +166,7 @@ public class MainScene {
     scene.setFill(Color.TRANSPARENT);
 
     // Add custom styles
-    scene.getStylesheets().add(UIComponents.class.getResource("/styles/app.css").toExternalForm());
+    scene.getStylesheets().add(MainScene.class.getResource("/styles/app.css").toExternalForm());
 
     // Initialize helpers
     viewRenderer = new ViewRenderer(state, leftCard, rightCard,
@@ -200,7 +200,7 @@ public class MainScene {
     brand.setAlignment(Pos.CENTER_LEFT);
     brand.setPadding(new Insets(10, 10, 14, 10));
 
-    StackPane logo = UIComponents.createLogo();
+    StackPane logo = BackgroundFactory.createLogo();
     VBox brandText = new VBox(2);
     Label brandTitle = new Label("Millions");
     brandTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
@@ -214,15 +214,15 @@ public class MainScene {
     // Navigation
     VBox nav = new VBox(8);
 
-    weekChip = UIComponents.createChip("W1");
-    listedChip = UIComponents.createChip("-");
-    holdingsChip = UIComponents.createChip("0");
-    txChip = UIComponents.createChip("0");
+    weekChip = BadgeFactory.createChip("W1");
+    listedChip = BadgeFactory.createChip("-");
+    holdingsChip = BadgeFactory.createChip("0");
+    txChip = BadgeFactory.createChip("0");
 
-    Button dashBtn = UIComponents.createNavButton("/images/dashboard.png", "Dashboard", weekChip);
-    Button marketBtn = UIComponents.createNavButton("/images/shopping-cart.png", "Market", listedChip);
-    Button portfolioBtn = UIComponents.createNavButton("/images/briefcase.png", "Portfolio", holdingsChip);
-    Button txBtn = UIComponents.createNavButton("/images/transaction.png", "Transactions", txChip);
+    Button dashBtn = ButtonFactory.createNavButton("/images/dashboard.png", "Dashboard", weekChip);
+    Button marketBtn = ButtonFactory.createNavButton("/images/shopping-cart.png", "Market", listedChip);
+    Button portfolioBtn = ButtonFactory.createNavButton("/images/briefcase.png", "Portfolio", holdingsChip);
+    Button txBtn = ButtonFactory.createNavButton("/images/transaction.png", "Transactions", txChip);
 
     navButtons.put("dashboard", dashBtn);
     navButtons.put("market", marketBtn);
@@ -288,10 +288,10 @@ public class MainScene {
     netLabel = new Label("-");
 
     meta.getChildren().addAll(
-        UIComponents.createMetaRow("Player", state.getPlayerName()),
-        UIComponents.createMetaRow("Cash", cashLabel),
-        UIComponents.createMetaRow("Net worth", netLabel),
-        UIComponents.createMetaRow("status", state.getPlayer().getStatus().toString())
+        CardFactory.createMetaRow("Player", state.getPlayerName()),
+        CardFactory.createMetaRow("Cash", cashLabel),
+        CardFactory.createMetaRow("Net worth", netLabel),
+        CardFactory.createMetaRow("status", state.getPlayer().getStatus().toString())
     );
 
     return meta;
@@ -396,13 +396,13 @@ public class MainScene {
     toggleNavbarBtn.getStyleClass().addAll("toggle-navbar-btn", "open");
     toggleNavbarBtn.setOnAction(e -> toggleSidebar());
 
-    Button advanceBtn = UIComponents.createButtonWithIcon("/images/forward.png", "Advance week", true, false);
+    Button advanceBtn = ButtonFactory.createButtonWithIcon("/images/forward.png", "Advance week", true, false);
     advanceBtn.setOnAction(e -> advanceWeek());
 
-    Button liquidateBtn = UIComponents.createButtonWithIcon("/images/cash-flow.png", "Liquidate", false, true);
+    Button liquidateBtn = ButtonFactory.createButtonWithIcon("/images/cash-flow.png", "Liquidate", false, true);
     liquidateBtn.setOnAction(e -> liquidateAll());
 
-    Button saveBtn = UIComponents.createButtonWithIcon("/images/save-file.png", "Save", false, false);
+    Button saveBtn = ButtonFactory.createButtonWithIcon("/images/save-file.png", "Save", false, false);
     saveBtn.setOnAction(e -> saveArchive());
 
     topbar.getChildren().addAll(title, spacer, searchBox, toggleNavbarBtn, advanceBtn, liquidateBtn, saveBtn);

@@ -53,9 +53,6 @@ public class Exchange {
 
   private void setStocks(List<Stock> stocks) {
     validateStocks(stocks);
-    if (stocks.size() == 0) {
-      throw new InvalidStockInfoException("Stock list cant be empty.");
-    }
     for (Stock stock : stocks) {
       this.stockMap.put(stock.getStockLabel(), stock);
     }
@@ -65,7 +62,7 @@ public class Exchange {
     if (stocks == null) {
       throw new InvalidStockInfoException("Stock list cant be null.");
     }
-    if (stocks.size() == 0) {
+    if (stocks.isEmpty()) {
       throw new InvalidStockInfoException("Stock list cant be empty.");
     }
   }

@@ -63,7 +63,7 @@ public class LoginScene {
      * @return the configured login Scene
      */
     public Scene createScene() {
-        StackPane bg = UIComponents.createBackground();
+        StackPane bg = BackgroundFactory.createBackground();
 
         VBox center = new VBox(28);
         center.setAlignment(Pos.CENTER);
@@ -77,7 +77,7 @@ public class LoginScene {
 
         Scene scene = new Scene(root, 1400, 900);
         scene.setFill(Color.TRANSPARENT);
-        scene.getStylesheets().add(UIComponents.class.getResource("/styles/app.css").toExternalForm());
+        scene.getStylesheets().add(LoginScene.class.getResource("/styles/app.css").toExternalForm());
         return scene;
     }
 
@@ -96,7 +96,7 @@ public class LoginScene {
         HBox brand = new HBox(14);
         brand.setAlignment(Pos.CENTER);
 
-        StackPane logo = UIComponents.createLogo();
+        StackPane logo = BackgroundFactory.createLogo();
 
         VBox text = new VBox(3);
         text.setAlignment(Pos.CENTER_LEFT);
@@ -218,7 +218,7 @@ public class LoginScene {
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
         // Start button
-        Button startBtn = UIComponents.createButton("▶  Start Game", true, false);
+        Button startBtn = ButtonFactory.createButton("▶  Start Game", true, false);
         startBtn.setMaxWidth(Double.MAX_VALUE);
         startBtn.setOnAction(e -> {
             String name = nameField.getText().trim();
@@ -326,7 +326,7 @@ public class LoginScene {
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
         // Load button
-        loadBtn[0] = UIComponents.createButton("▶  Load Game", true, false);
+        loadBtn[0] = ButtonFactory.createButton("▶  Load Game", true, false);
         loadBtn[0].setMaxWidth(Double.MAX_VALUE);
         loadBtn[0].setDisable(saves.isEmpty() || selected[0] == null);
         loadBtn[0].setOnAction(e -> {

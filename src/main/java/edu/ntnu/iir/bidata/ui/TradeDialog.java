@@ -157,7 +157,7 @@ public class TradeDialog {
     headerLeft.getChildren().addAll(titleLabel, descLabel);
     HBox.setHgrow(headerLeft, Priority.ALWAYS);
 
-    Button closeBtn = UIComponents.createTinyButton("✕", false);
+    Button closeBtn = ButtonFactory.createTinyButton("✕", false);
     closeBtn.setOnAction(e -> closeDialog());
 
     header.getChildren().addAll(headerLeft, closeBtn);
@@ -180,9 +180,9 @@ public class TradeDialog {
 
     HBox metrics = new HBox(10);
     metrics.getChildren().addAll(
-        UIComponents.createDialogMetric("Price", priceValue),
-        UIComponents.createDialogMetric("Commission", commissionValue),
-        UIComponents.createDialogMetric("Total", totalValue)
+        CardFactory.createDialogMetric("Price", priceValue),
+        CardFactory.createDialogMetric("Commission", commissionValue),
+        CardFactory.createDialogMetric("Total", totalValue)
     );
 
     // Rule hint
@@ -221,10 +221,10 @@ public class TradeDialog {
     HBox footer = new HBox(10);
     footer.setAlignment(Pos.CENTER_RIGHT);
 
-    Button cancelBtn = UIComponents.createButton("Cancel", false, false);
+    Button cancelBtn = ButtonFactory.createButton("Cancel", false, false);
     cancelBtn.setOnAction(e -> closeDialog());
 
-    Button confirmBtn = UIComponents.createButton(
+    Button confirmBtn = ButtonFactory.createButton(
         type.equals("buy") ? "Confirm purchase" : "Confirm sale", true, false);
     confirmBtn.setOnAction(e -> {
       int qty = qtySpinner.getValue();
