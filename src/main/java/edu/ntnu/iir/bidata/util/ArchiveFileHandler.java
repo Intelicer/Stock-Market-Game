@@ -34,6 +34,7 @@ import java.util.stream.IntStream;
  *   <li>{@code <Name>_player.json} — name, cash, week, portfolio</li>
  *   <li>{@code <Name>_transactions.json} — full transaction history</li>
  *   <li>{@code <Name>_stocks.json} — historical stock prices for price change indicators</li>
+ *   <li>{@code <Name>_history.json} — net worth snapshots for the portfolio graph</li>
  * </ul>
  * <p>Thread Safety: Not thread-safe. Multiple threads accessing the same player files simultaneously may cause data corruption.</p>
  */
@@ -64,6 +65,7 @@ public class ArchiveFileHandler {
         savePlayerJson(state, playerFile);
         saveTransactionsJson(state, new File(folder, base + "_transactions.json"));
         saveStocksJson(state, new File(folder, base + "_stocks.json"));
+        saveNetWorthHistoryJson(state, new File(folder, base + "_history.json"));
         return playerFile;
     }
 
@@ -279,6 +281,42 @@ public class ArchiveFileHandler {
 
         jsonBuilder.append("  ]\n").append("}");
         write(file, jsonBuilder.toString());
+    }
+
+    private static void saveNetWorthHistoryJson(GameState state, File file) throws IOException {
+        StringBuilder jsonBuilder = new StringBuilder();
+        jsonBuilder.append("{\n");
+        jsonBuilder.append("  \"player\": \"").append(escape(state.getPlayerName())).append("\",\n");
+        jsonBuilder.append("  \"history\": [\n");
+        List<double[]> history = state.getNetWorthHistory();
+        for (int i = 0; i < history.size(); i++) {
+            double[] point = history.get(i);
+            jsonBuilder.append("    [").append((long) point[0]).append(",").append(point[1]).append("]");
+            if (i < history.size() - 1) jsonBuilder.append(",");
+            jsonBuilder.append("\n");
+        }
+        jsonBuilder.append("  ]\n").append("}");
+        write(file, jsonBuilder.toString());
+    }
+
+    public static List<double[]> loadNetWorthHistory(String playerName) {
+        File file = new File(SAVE_FOLDER, safeName(playerName) + "_history.json");
+        if (!file.exists()) return new ArrayList<>();
+        List<double[]> history = new ArrayList<>();
+        try {
+            for (String rawLine : readLines(file)) {
+                String line = rawLine.trim();
+                if (!line.startsWith("[")) continue;
+                String inner = line.replaceAll("[\\[\\],]", " ").trim();
+                String[] parts = inner.trim().split("\\s+");
+                if (parts.length >= 2) {
+                    try {
+                        history.add(new double[]{Double.parseDouble(parts[0]), Double.parseDouble(parts[1])});
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+        } catch (IOException ignored) {}
+        return history;
     }
 
     /**

@@ -37,9 +37,22 @@ public class GameState {
    * @param exchange the Exchange model
    */
   public GameState(Player player, Exchange exchange) {
+    this(player, exchange, null);
+  }
+
+  /**
+   * @param player         the Player model
+   * @param exchange       the Exchange model
+   * @param initialHistory pre-seeded net worth history (e.g. restored from a save file)
+   */
+  public GameState(Player player, Exchange exchange, List<double[]> initialHistory) {
     this.player = player;
     this.exchange = exchange;
-    netWorthHistory.add(new double[]{exchange.getWeek(), player.getStartingMoney().doubleValue()});
+    if (initialHistory != null && !initialHistory.isEmpty()) {
+      netWorthHistory.addAll(initialHistory);
+    } else {
+      netWorthHistory.add(new double[]{exchange.getWeek(), player.getStartingMoney().doubleValue()});
+    }
   }
 
   // ── Read-only data accessors ────────────────────────────────────────────────

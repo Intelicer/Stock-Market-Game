@@ -136,9 +136,11 @@ public class MillionsApp extends Application {
     Exchange exchange = new Exchange("Millions", createInitialStocks());
 
     Player player;
+    List<double[]> savedHistory = List.of();
     if (ArchiveFileHandler.hasSave(displayName)) {
       try {
         player = ArchiveFileHandler.loadSave(displayName, exchange);
+        savedHistory = ArchiveFileHandler.loadNetWorthHistory(displayName);
       } catch (IOException e) {
         System.err.println("Failed to load save for " + displayName + ": " + e.getMessage());
         player = new Player(displayName, startingMoney);
@@ -147,7 +149,7 @@ public class MillionsApp extends Application {
       player = new Player(displayName, startingMoney);
     }
 
-    state = new GameState(player, exchange);
+    state = new GameState(player, exchange, savedHistory.isEmpty() ? null : savedHistory);
 
     MainScene mainScene = new MainScene(state, authController, navigationController,
         primaryStage, this::showLoginScene);
