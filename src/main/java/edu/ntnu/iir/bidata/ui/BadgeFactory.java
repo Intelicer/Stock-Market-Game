@@ -11,6 +11,8 @@ import javafx.scene.text.Font;
  */
 public class BadgeFactory {
 
+  private static final String FONT = "Consolas";
+
   private BadgeFactory() {}
 
   /**
@@ -24,7 +26,7 @@ public class BadgeFactory {
    */
   public static Label createChip(String text) {
     Label chip = new Label(text);
-    chip.setFont(Font.font("Monospace", 11));
+    chip.setFont(Font.font(FONT, 11));
     chip.setPadding(new Insets(3, 10, 3, 10));
     chip.getStyleClass().add("chip");
     return chip;
@@ -43,7 +45,7 @@ public class BadgeFactory {
    */
   public static Label createPill(String text, boolean isGood, boolean isBad) {
     Label pill = new Label(text);
-    pill.setFont(Font.font("Monospace", 11));
+    pill.setFont(Font.font(FONT, 11));
     pill.setPadding(new Insets(4, 10, 4, 10));
 
     if (isGood) {
@@ -69,11 +71,11 @@ public class BadgeFactory {
   public static Label createToastLabel() {
     Label toast = new Label();
     toast.setPadding(new Insets(12, 18, 12, 18));
-    toast.setFont(Font.font("System", 13));
+    toast.setFont(Font.font(FONT, 13));
     toast.getStyleClass().add("toast");
 
     DropShadow shadow = new DropShadow();
-    shadow.setColor(Color.web("#00E5FF", 0.25));
+    shadow.setColor(Color.web("#58A6FF", 0.18));
     shadow.setRadius(35);
     shadow.setOffsetY(8);
     toast.setEffect(shadow);

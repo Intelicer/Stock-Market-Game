@@ -1,0 +1,54 @@
+/* ============ NET-WORTH GRAPH (Stats tab) ============ */
+.net-worth-chart {
+    -fx-background-color: transparent;
+    -fx-padding: 4 0 0 0;
+}
+.net-worth-chart > .chart-content,
+.net-worth-chart > .chart-content > * {
+    -fx-background-color: transparent;
+}
+.net-worth-chart .chart-plot-background {
+    -fx-background-color: rgba(13,17,23,0.60);
+    -fx-background-radius: 12;
+}
+.net-worth-chart .chart-vertical-grid-lines {
+    -fx-stroke: rgba(255,255,255,0.04);
+}
+.net-worth-chart .chart-horizontal-grid-lines {
+    -fx-stroke: rgba(255,255,255,0.06);
+}
+.net-worth-chart .axis {
+    -fx-tick-label-fill: #8B949E;
+    -fx-minor-tick-visible: false;
+}
+.net-worth-chart .axis-label {
+    -fx-text-fill: #8B949E;
+    -fx-font-size: 11px;
+}
+.net-worth-chart .chart-legend {
+    -fx-background-color: transparent;
+}
+.net-worth-chart .chart-legend-item {
+    -fx-text-fill: #8B949E;
+}
+/* Series 0: Net Worth — muted blue */
+.net-worth-chart .default-color0.chart-series-line {
+    -fx-stroke: #58A6FF;
+    -fx-stroke-width: 2;
+}
+.net-worth-chart .default-color0.chart-line-symbol {
+    -fx-background-color: #58A6FF, rgba(13,17,23,0.9);
+    -fx-background-radius: 5;
+    -fx-background-insets: 0, 2;
+    -fx-padding: 4;
+}
+/* Series 1: Starting value — muted amber dashed reference line */
+.net-worth-chart .default-color1.chart-series-line {
+    -fx-stroke: rgba(210,153,34,0.60);
+    -fx-stroke-width: 1.5;
+    -fx-stroke-dash-array: 8 5;
+}
+.net-worth-chart .default-color1.chart-line-symbol {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}

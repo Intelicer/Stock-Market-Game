@@ -33,8 +33,8 @@ import java.util.Set;
  */
 public class TransactionsView {
 
-  private static final String FONT_MONO = "Monospace";
-  private static final String FONT_SYS = "System";
+  private static final String FONT_MONO = "Consolas";
+  private static final String FONT_SYS = "Consolas";
 
   private final GameState state;
   private final NavigationController navigationController;

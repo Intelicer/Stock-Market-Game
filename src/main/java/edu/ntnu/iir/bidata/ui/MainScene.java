@@ -53,6 +53,8 @@ import edu.ntnu.iir.bidata.util.FormatUtils;
  */
 public class MainScene {
 
+  private static final String FONT = "Consolas";
+
   // Game state and controllers
   private final GameState state;
   private final AuthController authController;
@@ -212,10 +214,10 @@ public class MainScene {
     StackPane logo = BackgroundFactory.createLogo();
     VBox brandText = new VBox(2);
     Label brandTitle = new Label("Millions");
-    brandTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
+    brandTitle.setFont(Font.font(FONT, FontWeight.BOLD, 18));
     brandTitle.setTextFill(AppTheme.TEXT);
     Label brandSub = new Label("Stock trading game");
-    brandSub.setFont(Font.font("System", 12));
+    brandSub.setFont(Font.font(FONT,12));
     brandSub.setTextFill(AppTheme.MUTED2);
     brandText.getChildren().addAll(brandTitle, brandSub);
     brand.getChildren().addAll(logo, brandText);
@@ -259,13 +261,13 @@ public class MainScene {
     bottomActions.setPadding(new Insets(10, 0, 0, 0));
 
     Button fullscreenBtn = new Button("⛶");
-    fullscreenBtn.setFont(Font.font("System", 16));
+    fullscreenBtn.setFont(Font.font(FONT,16));
     fullscreenBtn.setPrefSize(38, 38);
     fullscreenBtn.getStyleClass().add("fullscreen-btn");
     fullscreenBtn.setOnAction(e -> toggleFullscreen());
 
     Button logoutBtn = new Button("🚪 Logout");
-    logoutBtn.setFont(Font.font("System", 12));
+    logoutBtn.setFont(Font.font(FONT,12));
     logoutBtn.setPadding(new Insets(8, 14, 8, 14));
     logoutBtn.getStyleClass().add("logout-btn");
     logoutBtn.setOnAction(e -> logout());
@@ -364,10 +366,10 @@ public class MainScene {
 
     VBox title = new VBox(2);
     viewTitle = new Label("Dashboard");
-    viewTitle.setFont(Font.font("System", FontWeight.BOLD, 16));
+    viewTitle.setFont(Font.font(FONT,FontWeight.BOLD, 16));
     viewTitle.setTextFill(AppTheme.TEXT);
     viewSubtitle = new Label("Quick overview of your money, holdings, and market movers.");
-    viewSubtitle.setFont(Font.font("System", 12));
+    viewSubtitle.setFont(Font.font(FONT,12));
     viewSubtitle.setTextFill(AppTheme.MUTED2);
     title.getChildren().addAll(viewTitle, viewSubtitle);
 
@@ -401,7 +403,7 @@ public class MainScene {
 
     // Buttons
     toggleNavbarBtn = new Button("✕");
-    toggleNavbarBtn.setFont(Font.font("System", 12));
+    toggleNavbarBtn.setFont(Font.font(FONT,12));
     toggleNavbarBtn.setPrefSize(50, 38);
     toggleNavbarBtn.getStyleClass().addAll("toggle-navbar-btn", "open");
     toggleNavbarBtn.setOnAction(e -> toggleSidebar());
@@ -597,6 +599,7 @@ public class MainScene {
    * </p>
    */
   private void toggleFullscreen() {
+    primaryStage.setFullScreenExitHint("");
     primaryStage.setFullScreen(!primaryStage.isFullScreen());
   }
 

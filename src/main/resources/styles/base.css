@@ -1,0 +1,62 @@
+/* ============ GLOBAL: FONT ============ */
+.root {
+    -fx-font-family: "Consolas";
+}
+
+/* ============ GLOBAL: SCROLL PANE ============ */
+.scroll-pane {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+.scroll-pane > .scroll-bar {
+    -fx-background-color: transparent;
+}
+.scroll-pane > .scroll-bar > .increment-button,
+.scroll-pane > .scroll-bar > .decrement-button {
+    -fx-background-color: transparent;
+}
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+.scroll-bar:vertical > .thumb {
+    -fx-background-color: rgba(139,148,158,0.28);
+    -fx-background-radius: 8;
+}
+.scroll-bar:vertical > .thumb:hover {
+    -fx-background-color: rgba(139,148,158,0.48);
+}
+.scroll-bar:vertical > .thumb:pressed {
+    -fx-background-color: rgba(139,148,158,0.65);
+}
+.scroll-bar:horizontal > .thumb {
+    -fx-background-color: rgba(139,148,158,0.28);
+    -fx-background-radius: 8;
+}
+.scroll-bar:horizontal > .thumb:hover {
+    -fx-background-color: rgba(139,148,158,0.48);
+}
+.scroll-bar:horizontal > .thumb:pressed {
+    -fx-background-color: rgba(139,148,158,0.65);
+}
+.modern-scroll {
+    -fx-padding: 0;
+}
+
+/* ============ GLOBAL: SPINNER ============ */
+.spinner {
+    -fx-background-color: rgba(0,0,0,0.18);
+}
+.spinner > .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #E6EDF3;
+}
+.spinner > .increment-arrow-button,
+.spinner > .decrement-arrow-button {
+    -fx-background-color: rgba(255,255,255,0.07);
+}

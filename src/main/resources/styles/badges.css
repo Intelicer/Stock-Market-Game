@@ -1,0 +1,36 @@
+/* ============ CHIPS AND PILLS ============ */
+.chip {
+    -fx-background-color: rgba(210,153,34,0.12);
+    -fx-background-radius: 999;
+    -fx-border-color: rgba(210,153,34,0.30);
+    -fx-border-radius: 999;
+    -fx-text-fill: #C9A028;
+}
+.pill-good {
+    -fx-background-color: rgba(63,185,80,0.14);
+    -fx-background-radius: 999;
+    -fx-border-color: rgba(63,185,80,0.38);
+    -fx-border-radius: 999;
+    -fx-text-fill: #3FB950;
+}
+.pill-bad {
+    -fx-background-color: rgba(248,81,73,0.14);
+    -fx-background-radius: 999;
+    -fx-border-color: rgba(248,81,73,0.38);
+    -fx-border-radius: 999;
+    -fx-text-fill: #F85149;
+}
+.pill-neutral {
+    -fx-background-color: rgba(88,166,255,0.10);
+    -fx-background-radius: 999;
+    -fx-border-color: rgba(88,166,255,0.25);
+    -fx-border-radius: 999;
+    -fx-text-fill: #58A6FF;
+}
+.toast {
+    -fx-background-color: rgba(13,17,23,0.88);
+    -fx-background-radius: 999;
+    -fx-border-color: rgba(255,255,255,0.14);
+    -fx-border-radius: 999;
+    -fx-text-fill: #E6EDF3;
+}

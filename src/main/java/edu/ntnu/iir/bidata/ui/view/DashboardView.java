@@ -34,8 +34,8 @@ import java.util.function.BiConsumer;
  */
 public class DashboardView {
 
-  private static final String FONT_MONO = "Monospace";
-  private static final String FONT_SYS = "System";
+  private static final String FONT_MONO = "Consolas";
+  private static final String FONT_SYS = "Consolas";
   private static final String KEY_WINNERS = "winners";
   private static final String KEY_LOSERS = "losers";
 

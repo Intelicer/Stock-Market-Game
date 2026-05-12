@@ -17,6 +17,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.SpinnerValueFactory;
 
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -175,6 +176,25 @@ public class TradeDialog {
     };
 
     qtySpinner.valueProperty().addListener((obs, old, newVal) -> updateCalc.run());
+    qtySpinner.getEditor().textProperty().addListener((obs, oldText, newText) -> {
+      if (newText == null || newText.isBlank()) {
+        return;
+      }
+
+      try {
+        int typedQuantity = Integer.parseInt(newText);
+        SpinnerValueFactory.IntegerSpinnerValueFactory valueFactory =
+            (SpinnerValueFactory.IntegerSpinnerValueFactory) qtySpinner.getValueFactory();
+        int clampedQuantity = Math.max(valueFactory.getMin(), Math.min(valueFactory.getMax(), typedQuantity));
+        if (qtySpinner.getValue() != clampedQuantity) {
+          qtySpinner.getValueFactory().setValue(clampedQuantity);
+        } else {
+          updateCalc.run();
+        }
+      } catch (NumberFormatException ignored) {
+        // Keep the current calculation while the user is typing an incomplete value.
+      }
+    });
     updateCalc.run();
 
     // Footer

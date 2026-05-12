@@ -46,8 +46,8 @@ public class BackgroundFactory {
     baseRect.setFill(baseGradient);
 
     RadialGradient blueOrb = new RadialGradient(0, 0, 0.12, 0.08, 0.45, true, CycleMethod.NO_CYCLE,
-        new Stop(0, Color.web("#5E9CFF", 0.32)),
-        new Stop(0.5, Color.web("#00E5FF", 0.12)),
+        new Stop(0, Color.web("#58A6FF", 0.10)),
+        new Stop(0.5, Color.web("#39C5CF", 0.04)),
         new Stop(1, Color.TRANSPARENT));
     Rectangle blueRect = new Rectangle();
     blueRect.widthProperty().bind(bg.widthProperty());
@@ -55,8 +55,8 @@ public class BackgroundFactory {
     blueRect.setFill(blueOrb);
 
     RadialGradient purpleOrb = new RadialGradient(0, 0, 0.92, 0.15, 0.40, true, CycleMethod.NO_CYCLE,
-        new Stop(0, Color.web("#C77DFF", 0.28)),
-        new Stop(0.4, Color.web("#FF6B9D", 0.14)),
+        new Stop(0, Color.web("#BC8CFF", 0.08)),
+        new Stop(0.4, Color.web("#E07AB5", 0.04)),
         new Stop(1, Color.TRANSPARENT));
     Rectangle purpleRect = new Rectangle();
     purpleRect.widthProperty().bind(bg.widthProperty());
@@ -64,25 +64,16 @@ public class BackgroundFactory {
     purpleRect.setFill(purpleOrb);
 
     RadialGradient greenOrb = new RadialGradient(0, 0, 0.65, 0.95, 0.38, true, CycleMethod.NO_CYCLE,
-        new Stop(0, Color.web("#00FFB2", 0.22)),
-        new Stop(0.5, Color.web("#B8FF57", 0.08)),
+        new Stop(0, Color.web("#3FB950", 0.07)),
+        new Stop(0.5, Color.web("#7CB865", 0.03)),
         new Stop(1, Color.TRANSPARENT));
     Rectangle greenRect = new Rectangle();
     greenRect.widthProperty().bind(bg.widthProperty());
     greenRect.heightProperty().bind(bg.heightProperty());
     greenRect.setFill(greenOrb);
 
-    RadialGradient goldOrb = new RadialGradient(0, 0, 0.35, 0.55, 0.32, true, CycleMethod.NO_CYCLE,
-        new Stop(0, Color.web("#FFD700", 0.15)),
-        new Stop(0.5, Color.web("#FF9F43", 0.08)),
-        new Stop(1, Color.TRANSPARENT));
-    Rectangle goldRect = new Rectangle();
-    goldRect.widthProperty().bind(bg.widthProperty());
-    goldRect.heightProperty().bind(bg.heightProperty());
-    goldRect.setFill(goldOrb);
-
-    bg.getChildren().addAll(baseRect, blueRect, purpleRect, greenRect, goldRect);
-    animateOrbs(blueRect, purpleRect, greenRect, goldRect);
+    bg.getChildren().addAll(baseRect, blueRect, purpleRect, greenRect);
+    animateOrbs(blueRect, purpleRect, greenRect);
     return bg;
   }
 

@@ -1,0 +1,57 @@
+/* ============ LAYOUT PANELS ============ */
+.panel {
+    -fx-background-color: rgba(255,255,255,0.03);
+    -fx-background-radius: 22;
+    -fx-border-color: rgba(255,255,255,0.08);
+    -fx-border-radius: 22;
+    -fx-border-width: 1;
+}
+.meta-panel {
+    -fx-background-color: rgba(255,255,255,0.03);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255,255,255,0.07);
+    -fx-border-radius: 16;
+}
+.metric-box {
+    -fx-background-color: rgba(255,255,255,0.03);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255,255,255,0.07);
+    -fx-border-radius: 16;
+}
+.dialog-metric {
+    -fx-background-color: rgba(0,0,0,0.15);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255,255,255,0.08);
+    -fx-border-radius: 16;
+}
+.modal {
+    -fx-background-color: rgba(22,27,34,0.95);
+    -fx-background-radius: 22;
+    -fx-border-color: rgba(255,255,255,0.10);
+    -fx-border-radius: 22;
+}
+.tabs-container {
+    -fx-background-color: rgba(0,0,0,0.20);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255,255,255,0.07);
+    -fx-border-radius: 16;
+}
+.movers-item {
+    -fx-background-color: rgba(255,255,255,0.03);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255,255,255,0.07);
+    -fx-border-radius: 16;
+}
+.table-row {
+    -fx-background-color: rgba(255,255,255,0.03);
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(255,255,255,0.07);
+    -fx-border-radius: 14;
+}
+.trade-backdrop {
+    -fx-background-color: rgba(0,0,0,0.99);
+}
+.trade-spinner {
+    -fx-background-color: rgba(0,0,0,0.18);
+    -fx-background-radius: 14;
+}

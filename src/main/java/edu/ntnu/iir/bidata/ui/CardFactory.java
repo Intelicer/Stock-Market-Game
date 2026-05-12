@@ -17,6 +17,8 @@ import javafx.scene.text.FontWeight;
  */
 public class CardFactory {
 
+  private static final String FONT = "Consolas";
+
   private CardFactory() {}
 
   /**
@@ -37,11 +39,11 @@ public class CardFactory {
     HBox.setHgrow(box, Priority.ALWAYS);
 
     Label keyLabel = new Label(key);
-    keyLabel.setFont(Font.font("System", 11));
+    keyLabel.setFont(Font.font(FONT, 11));
     keyLabel.setTextFill(AppTheme.MUTED2);
 
     Label valueLabel = new Label(value);
-    valueLabel.setFont(Font.font("Monospace", 14));
+    valueLabel.setFont(Font.font(FONT, 14));
     valueLabel.setTextFill(AppTheme.CYAN);
 
     box.getChildren().addAll(keyLabel, valueLabel);
@@ -68,10 +70,10 @@ public class CardFactory {
 
     VBox left = new VBox(2);
     Label titleLabel = new Label(title);
-    titleLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
+    titleLabel.setFont(Font.font(FONT, FontWeight.BOLD, 14));
     titleLabel.setTextFill(AppTheme.TEXT);
     Label subLabel = new Label(subtitle);
-    subLabel.setFont(Font.font("System", 12));
+    subLabel.setFont(Font.font(FONT, 12));
     subLabel.setTextFill(AppTheme.MUTED2);
     subLabel.setWrapText(true);
     left.getChildren().addAll(titleLabel, subLabel);
@@ -113,13 +115,13 @@ public class CardFactory {
     row.setAlignment(Pos.CENTER_LEFT);
 
     Label keyLabel = new Label(key);
-    keyLabel.setFont(Font.font("System", 12));
+    keyLabel.setFont(Font.font(FONT, 12));
     keyLabel.setTextFill(AppTheme.MUTED2);
 
     Region spacer = new Region();
     HBox.setHgrow(spacer, Priority.ALWAYS);
 
-    valueLabel.setFont(Font.font("Monospace", 12));
+    valueLabel.setFont(Font.font(FONT, 12));
     valueLabel.setTextFill(AppTheme.TEXT);
 
     row.getChildren().addAll(keyLabel, spacer, valueLabel);
@@ -145,10 +147,10 @@ public class CardFactory {
     HBox.setHgrow(box, Priority.ALWAYS);
 
     Label keyLabel = new Label(key);
-    keyLabel.setFont(Font.font("System", 11));
+    keyLabel.setFont(Font.font(FONT, 11));
     keyLabel.setTextFill(AppTheme.MUTED2);
 
-    valueLabel.setFont(Font.font("Monospace", 13));
+    valueLabel.setFont(Font.font(FONT, 13));
     valueLabel.setTextFill(AppTheme.TEXT);
 
     box.getChildren().addAll(keyLabel, valueLabel);

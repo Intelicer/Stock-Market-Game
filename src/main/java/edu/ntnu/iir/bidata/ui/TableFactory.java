@@ -17,7 +17,7 @@ public class TableFactory {
   /**
    * Creates a table header label (left-aligned).
    * <p>
-   * A table column header with muted styling. Bold font at 11pt.
+   * A table column header with muted styling. Bold font at 13pt.
    * </p>
    * @param text the header text
    * @param width the column width
@@ -31,7 +31,7 @@ public class TableFactory {
    * Creates a table header label with optional right alignment.
    * <p>
    * A table column header with muted styling and optional right alignment.
-   * Bold font at 11pt.
+   * Bold font at 13pt.
    * </p>
    * @param text the header text
    * @param width the column width
@@ -40,8 +40,8 @@ public class TableFactory {
    */
   public static Label createTableHeader(String text, double width, boolean alignRight) {
     Label header = new Label(text);
-    header.setFont(Font.font("System", FontWeight.BOLD, 11));
-    header.setTextFill(AppTheme.MUTED2);
+    header.setFont(Font.font("Consolas", FontWeight.BOLD, 13));
+    header.setTextFill(AppTheme.TEXT);
     header.setPrefWidth(width);
     if (alignRight) {
       header.setAlignment(Pos.CENTER_RIGHT);
