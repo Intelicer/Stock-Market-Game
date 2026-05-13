@@ -8,16 +8,12 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 /**
  * Factory for creating card-based layout components: metric boxes, card headers,
  * meta rows, and dialog metrics.
  */
 public class CardFactory {
-
-  private static final String FONT = "Consolas";
 
   private CardFactory() {}
 
@@ -34,17 +30,14 @@ public class CardFactory {
    */
   public static VBox createMetricBox(String key, String value) {
     VBox box = new VBox(6);
-    box.setPadding(new Insets(14));
     box.getStyleClass().add("metric-box");
     HBox.setHgrow(box, Priority.ALWAYS);
 
     Label keyLabel = new Label(key);
-    keyLabel.setFont(Font.font(FONT, 11));
-    keyLabel.setTextFill(AppTheme.MUTED2);
+    keyLabel.getStyleClass().add("label-sub");
 
     Label valueLabel = new Label(value);
-    valueLabel.setFont(Font.font(FONT, 14));
-    valueLabel.setTextFill(AppTheme.CYAN);
+    valueLabel.getStyleClass().add("label-metric-value");
 
     box.getChildren().addAll(keyLabel, valueLabel);
     return box;
@@ -70,11 +63,9 @@ public class CardFactory {
 
     VBox left = new VBox(2);
     Label titleLabel = new Label(title);
-    titleLabel.setFont(Font.font(FONT, FontWeight.BOLD, 14));
-    titleLabel.setTextFill(AppTheme.TEXT);
+    titleLabel.getStyleClass().add("label-card-title");
     Label subLabel = new Label(subtitle);
-    subLabel.setFont(Font.font(FONT, 12));
-    subLabel.setTextFill(AppTheme.MUTED2);
+    subLabel.getStyleClass().add("label-muted");
     subLabel.setWrapText(true);
     left.getChildren().addAll(titleLabel, subLabel);
     HBox.setHgrow(left, Priority.ALWAYS);
@@ -115,14 +106,12 @@ public class CardFactory {
     row.setAlignment(Pos.CENTER_LEFT);
 
     Label keyLabel = new Label(key);
-    keyLabel.setFont(Font.font(FONT, 12));
-    keyLabel.setTextFill(AppTheme.MUTED2);
+    keyLabel.getStyleClass().add("label-muted");
 
     Region spacer = new Region();
     HBox.setHgrow(spacer, Priority.ALWAYS);
 
-    valueLabel.setFont(Font.font(FONT, 12));
-    valueLabel.setTextFill(AppTheme.TEXT);
+    valueLabel.getStyleClass().add("label-body");
 
     row.getChildren().addAll(keyLabel, spacer, valueLabel);
     return row;
@@ -142,16 +131,13 @@ public class CardFactory {
    */
   public static VBox createDialogMetric(String key, Label valueLabel) {
     VBox box = new VBox(6);
-    box.setPadding(new Insets(12));
     box.getStyleClass().add("dialog-metric");
     HBox.setHgrow(box, Priority.ALWAYS);
 
     Label keyLabel = new Label(key);
-    keyLabel.setFont(Font.font(FONT, 11));
-    keyLabel.setTextFill(AppTheme.MUTED2);
+    keyLabel.getStyleClass().add("label-sub");
 
-    valueLabel.setFont(Font.font(FONT, 13));
-    valueLabel.setTextFill(AppTheme.TEXT);
+    valueLabel.getStyleClass().add("label-mono");
 
     box.getChildren().addAll(keyLabel, valueLabel);
     return box;

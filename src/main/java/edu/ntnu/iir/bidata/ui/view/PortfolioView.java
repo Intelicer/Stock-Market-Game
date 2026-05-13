@@ -4,7 +4,6 @@ import edu.ntnu.iir.bidata.controller.GameState;
 import edu.ntnu.iir.bidata.controller.NavigationController;
 import edu.ntnu.iir.bidata.model.Share;
 import edu.ntnu.iir.bidata.model.Stock;
-import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.BadgeFactory;
 import edu.ntnu.iir.bidata.ui.ButtonFactory;
 import edu.ntnu.iir.bidata.ui.CardFactory;
@@ -18,7 +17,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -31,9 +29,6 @@ import java.util.function.Consumer;
  * </p>
  */
 public class PortfolioView {
-
-  private static final String FONT_MONO = "Consolas";
-  private static final String FONT_SYS = "Consolas";
 
   private final GameState state;
   private final NavigationController navigationController;
@@ -74,8 +69,7 @@ public class PortfolioView {
 
     if (state.getPortfolio().isEmpty()) {
       Label emptyLabel = new Label("No holdings yet. Go to Market and buy a share to get started.");
-      emptyLabel.setFont(Font.font(FONT_SYS, 12));
-      emptyLabel.setTextFill(AppTheme.MUTED2);
+      emptyLabel.getStyleClass().add("label-muted");
       leftCard.getChildren().addAll(header, emptyLabel);
       return;
     }
@@ -83,7 +77,7 @@ public class PortfolioView {
     VBox tableBox = new VBox(8);
 
     HBox headerRow = new HBox();
-    headerRow.setPadding(new Insets(0, 10, 6, 10));
+    headerRow.getStyleClass().add("table-header-row");
     Label shareHeader = TableFactory.createTableHeader("Share", 180);
     HBox.setHgrow(shareHeader, Priority.ALWAYS);
     shareHeader.setMaxWidth(Double.MAX_VALUE);
@@ -123,40 +117,31 @@ public class PortfolioView {
 
       VBox shareInfo = new VBox(2);
       Label symbolLabel = new Label(stock.getStockLabel() + " - " + stock.getName());
-      symbolLabel.setFont(Font.font(FONT_MONO, 13));
-      symbolLabel.setTextFill(AppTheme.TEXT);
+      symbolLabel.getStyleClass().add("label-mono");
       Label valueLabel = new Label("Value: " + FormatUtils.formatCurrency(value));
-      valueLabel.setFont(Font.font(FONT_SYS, 11));
-      valueLabel.setTextFill(AppTheme.MUTED2);
+      valueLabel.getStyleClass().add("label-sub");
       shareInfo.getChildren().addAll(symbolLabel, valueLabel);
       shareInfo.setPrefWidth(180);
       shareInfo.setMaxWidth(Double.MAX_VALUE);
       HBox.setHgrow(shareInfo, Priority.ALWAYS);
 
       Label qtyLabel = new Label(String.valueOf(share.getQuantity().intValue()));
-      qtyLabel.setFont(Font.font(FONT_MONO, 13));
-      qtyLabel.setTextFill(AppTheme.TEXT);
+      qtyLabel.getStyleClass().addAll("label-mono", "label-right");
       qtyLabel.setPrefWidth(60);
-      qtyLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label avgLabel = new Label(FormatUtils.formatCurrency(purchasePrice));
-      avgLabel.setFont(Font.font(FONT_MONO, 13));
-      avgLabel.setTextFill(AppTheme.TEXT);
+      avgLabel.getStyleClass().addAll("label-mono", "label-right");
       avgLabel.setPrefWidth(90);
-      avgLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label nowLabel = new Label(FormatUtils.formatCurrency(currentPrice));
-      nowLabel.setFont(Font.font(FONT_MONO, 13));
-      nowLabel.setTextFill(AppTheme.TEXT);
+      nowLabel.getStyleClass().addAll("label-mono", "label-right");
       nowLabel.setPrefWidth(90);
-      nowLabel.setAlignment(Pos.CENTER_RIGHT);
 
+      // P/L labels use dynamic colour (GOOD/BAD) applied via CSS helper classes
       Label plAmountLabel = new Label((gain >= 0 ? "▲ " : "▼ ") + FormatUtils.formatCurrency(Math.abs(gain)));
-      plAmountLabel.setFont(Font.font(FONT_MONO, 13));
-      plAmountLabel.setTextFill(gain >= 0 ? AppTheme.GOOD : AppTheme.BAD);
+      plAmountLabel.getStyleClass().addAll("label-mono", gain >= 0 ? "text-good" : "text-bad");
       Label plPctLabel = new Label(FormatUtils.formatPercent(Math.abs(gainPct)));
-      plPctLabel.setFont(Font.font(FONT_MONO, 11));
-      plPctLabel.setTextFill(gain >= 0 ? AppTheme.GOOD : AppTheme.BAD);
+      plPctLabel.getStyleClass().addAll("label-sub", gain >= 0 ? "text-good" : "text-bad");
       VBox plBox = new VBox(1, plAmountLabel, plPctLabel);
       plBox.setAlignment(Pos.CENTER_RIGHT);
       plBox.setPrefWidth(160);
@@ -174,8 +159,7 @@ public class PortfolioView {
 
     if (matchCount == 0 && !searchQuery.isEmpty()) {
       Label noResultsLabel = new Label("No holdings match \"" + navigationController.getSearchQuery() + "\"");
-      noResultsLabel.setFont(Font.font(FONT_SYS, 12));
-      noResultsLabel.setTextFill(AppTheme.MUTED2);
+      noResultsLabel.getStyleClass().add("label-muted");
       leftCard.getChildren().addAll(header, noResultsLabel);
       return;
     }
@@ -228,8 +212,7 @@ public class PortfolioView {
 
     Label hint = new Label("\"Advance week\" updates each Stock's sales price history.");
     hint.setWrapText(true);
-    hint.setFont(Font.font(FONT_SYS, 12));
-    hint.setTextFill(AppTheme.MUTED2);
+    hint.getStyleClass().add("label-muted");
     VBox.setMargin(hint, new Insets(10, 0, 0, 0));
 
     rightCard.getChildren().addAll(header, metrics, quickActions, hint);

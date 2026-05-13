@@ -9,11 +9,8 @@ import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.scene.control.Spinner;
-import javafx.scene.effect.DropShadow;
-import javafx.scene.paint.Color;
 import javafx.util.Duration;
 
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -24,8 +21,6 @@ import javafx.scene.layout.StackPane;
 
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 import java.util.function.Consumer;
 
@@ -94,14 +89,7 @@ public class TradeDialog {
     modal.setMaxWidth(500);
     modal.setMinHeight(240);
     modal.setMaxHeight(280);
-    modal.setPadding(new Insets(16));
     modal.getStyleClass().add("modal");
-
-    DropShadow shadow = new DropShadow();
-    shadow.setColor(Color.web("#000000", 0.65));
-    shadow.setRadius(45);
-    shadow.setOffsetY(15);
-    modal.setEffect(shadow);
 
     // Header
     HBox header = new HBox();
@@ -111,8 +99,7 @@ public class TradeDialog {
     Label titleLabel = new Label(type.equals("buy")
         ? "Buy " + stock.getStockLabel()
         : "Sell " + stock.getStockLabel());
-    titleLabel.setFont(Font.font("System", FontWeight.BOLD, 14));
-    titleLabel.setTextFill(AppTheme.TEXT);
+    titleLabel.getStyleClass().add("label-dialog-title");
 
     Share holding = tradeController.findHolding(stock.getStockLabel());
     Label descLabel = new Label(type.equals("buy")
@@ -120,8 +107,7 @@ public class TradeDialog {
         : (holding != null
             ? "Selling from holdings bought at " + FormatUtils.formatCurrency(holding.getPurchasePrice()) + "."
             : "No holdings found for this stock."));
-    descLabel.setFont(Font.font("System", 12));
-    descLabel.setTextFill(AppTheme.MUTED2);
+    descLabel.getStyleClass().add("label-dialog-muted");
     headerLeft.getChildren().addAll(titleLabel, descLabel);
     HBox.setHgrow(headerLeft, Priority.ALWAYS);
 
@@ -133,8 +119,7 @@ public class TradeDialog {
     // Quantity spinner
     VBox qtyField = new VBox(6);
     Label qtyLabel = new Label("Quantity");
-    qtyLabel.setFont(Font.font("System", 11));
-    qtyLabel.setTextFill(AppTheme.MUTED2);
+    qtyLabel.getStyleClass().add("label-dialog-key");
     Spinner<Integer> qtySpinner = new Spinner<>(1, 1_000_000, 1);
     qtySpinner.setEditable(true);
     qtySpinner.setPrefWidth(200);
@@ -157,8 +142,7 @@ public class TradeDialog {
     Label ruleLabel = new Label(type.equals("buy")
         ? "Buy rule: commission = 0.5% of gross, no tax. Total = gross + commission."
         : "Sell rule: commission = 1% of gross, tax = 30% of profit (if any). Total = gross − commission − tax.");
-    ruleLabel.setFont(Font.font("System", 12));
-    ruleLabel.setTextFill(AppTheme.MUTED2);
+    ruleLabel.getStyleClass().add("label-dialog-muted");
     ruleLabel.setWrapText(true);
 
     // Live calculation using TradeController calculators

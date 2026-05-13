@@ -1,6 +1,6 @@
 /* ============ GLOBAL: FONT ============ */
 .root {
-    -fx-font-family: "Consolas";
+    -fx-font-family: "Roboto Slab";
 }
 
 /* ============ GLOBAL: SCROLL PANE ============ */
@@ -47,6 +47,28 @@
 .modern-scroll {
     -fx-padding: 0;
 }
+
+/* ============ TYPOGRAPHY ============ */
+.label-mono        { -fx-font-family: "Roboto Slab"; -fx-font-size: 13px; -fx-text-fill: #E6EDF3; }
+.label-sub         { -fx-font-family: "Roboto Slab"; -fx-font-size: 11px; -fx-text-fill: #8B949E; }
+.label-muted       { -fx-font-family: "Roboto Slab"; -fx-font-size: 12px; -fx-text-fill: #8B949E; }
+.label-body        { -fx-font-family: "Roboto Slab"; -fx-font-size: 12px; -fx-text-fill: #E6EDF3; }
+.label-metric-value{ -fx-font-family: "Roboto Slab"; -fx-font-size: 14px; -fx-text-fill: #39C5CF; }
+.label-card-title  { -fx-font-family: "Roboto Slab"; -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #E6EDF3; }
+.label-view-title  { -fx-font-family: "Roboto Slab"; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #E6EDF3; }
+.label-brand-title { -fx-font-family: "Roboto Slab"; -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #E6EDF3; }
+.label-table-header{ -fx-font-family: "Roboto Slab"; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #E6EDF3; }
+.label-login-title { -fx-font-family: "Roboto Slab";   -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #E6EDF3; }
+.label-login-sub   { -fx-font-family: "Roboto Slab";   -fx-font-size: 13px; -fx-text-fill: #8B949E; }
+.label-panel-title { -fx-font-family: "Roboto Slab";   -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #E6EDF3; }
+.label-dialog-title{ -fx-font-family: "Roboto Slab";   -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #E6EDF3; }
+.label-dialog-muted{ -fx-font-family: "Roboto Slab";   -fx-font-size: 12px; -fx-text-fill: #8B949E; }
+.label-dialog-key  { -fx-font-family: "Roboto Slab";   -fx-font-size: 11px; -fx-text-fill: #8B949E; }
+.label-btn-text    { -fx-font-family: "Roboto Slab";   -fx-font-size: 13px; -fx-text-fill: #E6EDF3; }
+.label-right       { -fx-alignment: center-right; }
+/* Semantic colour helpers — declared last so they override text-fill from label-* classes */
+.text-good { -fx-text-fill: #3FB950; }
+.text-bad  { -fx-text-fill: #F85149; }
 
 /* ============ GLOBAL: SPINNER ============ */
 .spinner {

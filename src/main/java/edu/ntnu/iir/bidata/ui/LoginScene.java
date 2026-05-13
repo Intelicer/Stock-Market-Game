@@ -13,8 +13,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 import java.io.IOException;
 import java.util.List;
@@ -37,7 +35,6 @@ import edu.ntnu.iir.bidata.util.ArchiveFileHandler;
 public class LoginScene {
 
     private static final String ACTIVE_STYLE_CLASS = "active";
-    private static final String FONT_FAMILY = "System";
 
     private final AuthController authController;
     private final Runnable onStart;
@@ -105,11 +102,9 @@ public class LoginScene {
         VBox text = new VBox(3);
         text.setAlignment(Pos.CENTER_LEFT);
         Label title = new Label("Millions");
-        title.setFont(Font.font(FONT_FAMILY, FontWeight.BOLD, 30));
-        title.setTextFill(AppTheme.TEXT);
+        title.getStyleClass().add("label-login-title");
         Label sub = new Label("Stock Trading Game");
-        sub.setFont(Font.font(FONT_FAMILY, 13));
-        sub.setTextFill(AppTheme.MUTED2);
+        sub.getStyleClass().add("label-login-sub");
         text.getChildren().addAll(title, sub);
 
         brand.getChildren().addAll(logo, text);
@@ -153,18 +148,15 @@ public class LoginScene {
         card.getStyleClass().add("panel");
 
         Label title = new Label("New Player");
-        title.setFont(Font.font(FONT_FAMILY, FontWeight.BOLD, 16));
-        title.setTextFill(AppTheme.TEXT);
+        title.getStyleClass().add("label-panel-title");
 
         Label subtitle = new Label("Choose a name and starting budget to begin.");
-        subtitle.setFont(Font.font(FONT_FAMILY, 12));
-        subtitle.setTextFill(AppTheme.MUTED2);
+        subtitle.getStyleClass().add("label-dialog-muted");
         subtitle.setWrapText(true);
 
         // Name input
         Label nameLabel = new Label("Your Name");
-        nameLabel.setFont(Font.font(FONT_FAMILY, 11));
-        nameLabel.setTextFill(AppTheme.MUTED);
+        nameLabel.getStyleClass().add("label-dialog-key");
         TextField nameField = new TextField();
         nameField.setPromptText("e.g. Ada Lovelace");
         nameField.setPrefHeight(40);
@@ -173,8 +165,7 @@ public class LoginScene {
 
         // Budget presets
         Label budgetLabel = new Label("Starting Budget");
-        budgetLabel.setFont(Font.font(FONT_FAMILY, 11));
-        budgetLabel.setTextFill(AppTheme.MUTED);
+        budgetLabel.getStyleClass().add("label-dialog-key");
 
         double[] selected = {100_000};
         double[] presets = {100_000, 250_000, 500_000, 1_000_000};
@@ -184,9 +175,6 @@ public class LoginScene {
         HBox budgetRow = new HBox(8);
         for (int i = 0; i < 4; i++) {
             Button b = new Button(labels[i]);
-            b.setFont(Font.font(FONT_FAMILY, 11));
-            b.setPrefHeight(34);
-            b.setPrefWidth(80);
             b.getStyleClass().add("budget-btn");
             btns[i] = b;
             budgetRow.getChildren().add(b);
@@ -213,8 +201,7 @@ public class LoginScene {
 
         // Error label
         Label error = new Label();
-        error.setFont(Font.font(FONT_FAMILY, 11));
-        error.setTextFill(AppTheme.BAD);
+        error.getStyleClass().addAll("label-dialog-key", "text-bad");
         error.setVisible(false);
         error.setWrapText(true);
 
@@ -266,19 +253,17 @@ public class LoginScene {
         card.getStyleClass().add("panel");
 
         Label title = new Label("Load Player");
-        title.setFont(Font.font(FONT_FAMILY, FontWeight.BOLD, 16));
-        title.setTextFill(AppTheme.TEXT);
+        title.getStyleClass().add("label-panel-title");
 
         Label subtitle = new Label("Continue where you left off.");
-        subtitle.setFont(Font.font(FONT_FAMILY, 12));
-        subtitle.setTextFill(AppTheme.MUTED2);
+        subtitle.getStyleClass().add("label-dialog-muted");
 
         List<String> saves;
         try {
             saves = ArchiveFileHandler.listSavedPlayers();
         } catch (IOException e) {
             Label err = new Label("Failed to read saved players: " + e.getMessage());
-            err.setTextFill(AppTheme.MUTED2);
+            err.getStyleClass().add("label-dialog-muted");
             err.setWrapText(true);
             card.getChildren().add(err);
             return card;
@@ -290,8 +275,7 @@ public class LoginScene {
 
         if (saves.isEmpty()) {
             Label empty = new Label("No saved players found.\nSave your game first with the 💾 button.");
-            empty.setFont(Font.font(FONT_FAMILY, 12));
-            empty.setTextFill(AppTheme.MUTED2);
+            empty.getStyleClass().add("label-dialog-muted");
             empty.setWrapText(true);
             listBox.getChildren().add(empty);
         } else {
@@ -305,8 +289,7 @@ public class LoginScene {
 
         // Error label
         Label error = new Label();
-        error.setFont(Font.font(FONT_FAMILY, 11));
-        error.setTextFill(AppTheme.BAD);
+        error.getStyleClass().addAll("label-dialog-key", "text-bad");
         error.setVisible(false);
 
         Region spacer = new Region();
@@ -335,9 +318,6 @@ public class LoginScene {
             final String name = saves.get(i);
             Button row = new Button("👤  " + name);
             row.setMaxWidth(Double.MAX_VALUE);
-            row.setPrefHeight(42);
-            row.setFont(Font.font(FONT_FAMILY, 13));
-            row.setPadding(new Insets(0, 12, 0, 12));
             row.getStyleClass().add("player-row");
             rows[i] = row;
             listBox.getChildren().add(row);
@@ -362,4 +342,3 @@ public class LoginScene {
     }
 
 }
-

@@ -1,11 +1,7 @@
 package edu.ntnu.iir.bidata.ui;
 
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 /**
  * Factory for creating table header and row components.
@@ -40,11 +36,10 @@ public class TableFactory {
    */
   public static Label createTableHeader(String text, double width, boolean alignRight) {
     Label header = new Label(text);
-    header.setFont(Font.font("Consolas", FontWeight.BOLD, 13));
-    header.setTextFill(AppTheme.TEXT);
+    header.getStyleClass().add("label-table-header");
     header.setPrefWidth(width);
     if (alignRight) {
-      header.setAlignment(Pos.CENTER_RIGHT);
+      header.getStyleClass().add("label-right");
     }
     return header;
   }
@@ -53,14 +48,12 @@ public class TableFactory {
    * Creates a styled table row container.
    * <p>
    * A horizontally-aligned HBox for displaying a single row of table data.
-   * Applies standard table-row styling and padding.
+   * Applies standard table-row styling; alignment and padding come from CSS.
    * </p>
    * @return a styled HBox for table row content
    */
   public static HBox createTableRow() {
     HBox row = new HBox();
-    row.setAlignment(Pos.CENTER_LEFT);
-    row.setPadding(new Insets(12, 10, 12, 10));
     row.getStyleClass().add("table-row");
     return row;
   }

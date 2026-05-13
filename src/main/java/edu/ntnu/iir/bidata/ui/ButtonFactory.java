@@ -3,7 +3,6 @@ package edu.ntnu.iir.bidata.ui;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -12,7 +11,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.text.Font;
 import javafx.util.Duration;
 
 /**
@@ -34,8 +32,6 @@ public class ButtonFactory {
    */
   public static Button createButton(String text, boolean primary, boolean danger) {
     Button btn = new Button(text);
-    btn.setPadding(new Insets(10, 12, 10, 12));
-    btn.setFont(Font.font("System", 13));
     btn.getStyleClass().add("app-btn");
     if (primary) {
       btn.getStyleClass().add("primary");
@@ -58,7 +54,6 @@ public class ButtonFactory {
    */
   public static Button createButtonWithIcon(String imagePath, String text, boolean primary, boolean danger) {
     Button btn = new Button();
-    btn.setPadding(new Insets(10, 12, 10, 12));
     btn.getStyleClass().add("app-btn");
     if (primary) {
       btn.getStyleClass().add("primary");
@@ -76,8 +71,7 @@ public class ButtonFactory {
     iconView.setPreserveRatio(true);
 
     Label textLabel = new Label(text);
-    textLabel.setFont(Font.font("System", 13));
-    textLabel.setTextFill(AppTheme.TEXT);
+    textLabel.getStyleClass().add("label-btn-text");
 
     content.getChildren().addAll(iconView, textLabel);
     btn.setGraphic(content);
@@ -96,8 +90,6 @@ public class ButtonFactory {
    */
   public static Button createTinyButton(String text, boolean primary) {
     Button btn = new Button(text);
-    btn.setPadding(new Insets(8, 12, 8, 12));
-    btn.setFont(Font.font("System", 12));
     btn.getStyleClass().add("app-btn-tiny");
     if (primary) {
       btn.getStyleClass().add("primary");
@@ -116,8 +108,6 @@ public class ButtonFactory {
    */
   public static Button createTabButton(String text, boolean selected) {
     Button btn = new Button(text);
-    btn.setPadding(new Insets(8, 14, 8, 14));
-    btn.setFont(Font.font("System", 12));
     btn.getStyleClass().add("tab-btn");
     if (selected) {
       btn.getStyleClass().add("selected");
@@ -139,7 +129,6 @@ public class ButtonFactory {
   public static Button createNavButton(String imagePath, String text, Label chip) {
     Button btn = new Button();
     btn.setMaxWidth(Double.MAX_VALUE);
-    btn.setPadding(new Insets(12));
     btn.getStyleClass().add("nav-btn");
 
     HBox content = new HBox(10);
@@ -165,8 +154,7 @@ public class ButtonFactory {
     ).play());
 
     Label textLabel = new Label(text);
-    textLabel.setFont(Font.font("System", 13));
-    textLabel.setTextFill(AppTheme.TEXT);
+    textLabel.getStyleClass().add("label-btn-text");
 
     Region spacer = new Region();
     HBox.setHgrow(spacer, Priority.ALWAYS);

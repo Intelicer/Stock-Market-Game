@@ -4,20 +4,17 @@ import edu.ntnu.iir.bidata.model.transaction.Purchase;
 import edu.ntnu.iir.bidata.model.transaction.Transaction;
 import edu.ntnu.iir.bidata.controller.GameState;
 import edu.ntnu.iir.bidata.controller.NavigationController;
-import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.BadgeFactory;
 import edu.ntnu.iir.bidata.ui.CardFactory;
 import edu.ntnu.iir.bidata.ui.TableFactory;
 import edu.ntnu.iir.bidata.util.FormatUtils;
 
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -32,9 +29,6 @@ import java.util.Set;
  * </p>
  */
 public class TransactionsView {
-
-  private static final String FONT_MONO = "Consolas";
-  private static final String FONT_SYS = "Consolas";
 
   private final GameState state;
   private final NavigationController navigationController;
@@ -86,16 +80,14 @@ public class TransactionsView {
 
     if (state.getTransactions().isEmpty()) {
       Label emptyLabel = new Label("No transactions yet. Buy or sell from the Market tab.");
-      emptyLabel.setFont(Font.font(FONT_SYS, 12));
-      emptyLabel.setTextFill(AppTheme.MUTED2);
+      emptyLabel.getStyleClass().add("label-muted");
       leftCard.getChildren().addAll(header, emptyLabel);
       return;
     }
 
     if (filtered.isEmpty()) {
       Label noResultsLabel = new Label("No transactions match \"" + navigationController.getSearchQuery() + "\"");
-      noResultsLabel.setFont(Font.font(FONT_SYS, 12));
-      noResultsLabel.setTextFill(AppTheme.MUTED2);
+      noResultsLabel.getStyleClass().add("label-muted");
       leftCard.getChildren().addAll(header, noResultsLabel);
       return;
     }
@@ -103,7 +95,7 @@ public class TransactionsView {
     VBox tableBox = new VBox(8);
 
     HBox headerRow = new HBox();
-    headerRow.setPadding(new Insets(0, 10, 6, 10));
+    headerRow.getStyleClass().add("table-header-row");
     Label txStockHeader = TableFactory.createTableHeader("Stock", 100);
     HBox.setHgrow(txStockHeader, Priority.ALWAYS);
     txStockHeader.setMaxWidth(Double.MAX_VALUE);
@@ -125,30 +117,23 @@ public class TransactionsView {
       typeBox.setPrefWidth(80);
 
       Label symbolLabel = new Label(tx.getShare().getStock().getStockLabel());
-      symbolLabel.setFont(Font.font(FONT_MONO, 13));
-      symbolLabel.setTextFill(AppTheme.TEXT);
+      symbolLabel.getStyleClass().add("label-mono");
       symbolLabel.setPrefWidth(100);
       symbolLabel.setMaxWidth(Double.MAX_VALUE);
       HBox.setHgrow(symbolLabel, Priority.ALWAYS);
 
       Label qtyLabel = new Label(String.valueOf(tx.getShare().getQuantity().intValue()));
-      qtyLabel.setFont(Font.font(FONT_MONO, 13));
-      qtyLabel.setTextFill(AppTheme.TEXT);
+      qtyLabel.getStyleClass().addAll("label-mono", "label-right");
       qtyLabel.setPrefWidth(80);
-      qtyLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label totalLabel = new Label(
           FormatUtils.formatCurrency(tx.getCalculator().calculateTotal().doubleValue()));
-      totalLabel.setFont(Font.font(FONT_MONO, 13));
-      totalLabel.setTextFill(AppTheme.TEXT);
+      totalLabel.getStyleClass().addAll("label-mono", "label-right");
       totalLabel.setPrefWidth(120);
-      totalLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label weekLabel = new Label(String.valueOf(tx.getWeek()));
-      weekLabel.setFont(Font.font(FONT_MONO, 13));
-      weekLabel.setTextFill(AppTheme.TEXT);
+      weekLabel.getStyleClass().addAll("label-mono", "label-right");
       weekLabel.setPrefWidth(60);
-      weekLabel.setAlignment(Pos.CENTER_RIGHT);
 
       row.getChildren().addAll(typeBox, symbolLabel, qtyLabel, totalLabel, weekLabel);
       tableBox.getChildren().add(row);
@@ -202,8 +187,7 @@ public class TransactionsView {
     Label hint = new Label(
         "Distinct weeks with trades: " + weeks.size() + ". Data sourced from TransactionArchive.");
     hint.setWrapText(true);
-    hint.setFont(Font.font(FONT_SYS, 12));
-    hint.setTextFill(AppTheme.MUTED2);
+    hint.getStyleClass().add("label-muted");
     VBox.setMargin(hint, new Insets(10, 0, 0, 0));
 
     rightCard.getChildren().addAll(header, metrics1, metrics2, hint);

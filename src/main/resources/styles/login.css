@@ -6,6 +6,9 @@
     -fx-border-radius: 10;
     -fx-cursor: hand;
     -fx-text-fill: rgba(139,148,158,0.85);
+    -fx-font-size: 11px;
+    -fx-pref-height: 34;
+    -fx-pref-width: 80;
 }
 .budget-btn.active {
     -fx-background-color: rgba(88,166,255,0.10);
@@ -20,6 +23,9 @@
     -fx-cursor: hand;
     -fx-alignment: CENTER_LEFT;
     -fx-text-fill: #E6EDF3;
+    -fx-font-size: 13px;
+    -fx-pref-height: 42;
+    -fx-padding: 0 12 0 12;
 }
 .player-row.active {
     -fx-background-color: rgba(88,166,255,0.08);
