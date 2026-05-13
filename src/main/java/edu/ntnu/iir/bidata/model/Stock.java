@@ -59,7 +59,7 @@ public class Stock {
    */
   private void setStockLabel(String stockLabel) {
     if (stockLabel == null || stockLabel.isBlank()) {
-      throw new InvalidStockInfoException("Stock name cannot be null or blank");
+      throw new InvalidStockInfoException("Stock label cannot be null or blank");
     }
     this.stockLabel = stockLabel;
   }

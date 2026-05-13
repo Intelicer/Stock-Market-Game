@@ -16,6 +16,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+import java.io.IOException;
 import java.util.List;
 
 import edu.ntnu.iir.bidata.controller.AuthController;
@@ -34,6 +35,9 @@ import edu.ntnu.iir.bidata.util.ArchiveFileHandler;
  * </p>
  */
 public class LoginScene {
+
+    private static final String ACTIVE_STYLE_CLASS = "active";
+    private static final String FONT_FAMILY = "System";
 
     private final AuthController authController;
     private final Runnable onStart;
@@ -101,10 +105,10 @@ public class LoginScene {
         VBox text = new VBox(3);
         text.setAlignment(Pos.CENTER_LEFT);
         Label title = new Label("Millions");
-        title.setFont(Font.font("System", FontWeight.BOLD, 30));
+        title.setFont(Font.font(FONT_FAMILY, FontWeight.BOLD, 30));
         title.setTextFill(AppTheme.TEXT);
         Label sub = new Label("Stock Trading Game");
-        sub.setFont(Font.font("System", 13));
+        sub.setFont(Font.font(FONT_FAMILY, 13));
         sub.setTextFill(AppTheme.MUTED2);
         text.getChildren().addAll(title, sub);
 
@@ -149,17 +153,17 @@ public class LoginScene {
         card.getStyleClass().add("panel");
 
         Label title = new Label("New Player");
-        title.setFont(Font.font("System", FontWeight.BOLD, 16));
+        title.setFont(Font.font(FONT_FAMILY, FontWeight.BOLD, 16));
         title.setTextFill(AppTheme.TEXT);
 
         Label subtitle = new Label("Choose a name and starting budget to begin.");
-        subtitle.setFont(Font.font("System", 12));
+        subtitle.setFont(Font.font(FONT_FAMILY, 12));
         subtitle.setTextFill(AppTheme.MUTED2);
         subtitle.setWrapText(true);
 
         // Name input
         Label nameLabel = new Label("Your Name");
-        nameLabel.setFont(Font.font("System", 11));
+        nameLabel.setFont(Font.font(FONT_FAMILY, 11));
         nameLabel.setTextFill(AppTheme.MUTED);
         TextField nameField = new TextField();
         nameField.setPromptText("e.g. Ada Lovelace");
@@ -169,7 +173,7 @@ public class LoginScene {
 
         // Budget presets
         Label budgetLabel = new Label("Starting Budget");
-        budgetLabel.setFont(Font.font("System", 11));
+        budgetLabel.setFont(Font.font(FONT_FAMILY, 11));
         budgetLabel.setTextFill(AppTheme.MUTED);
 
         double[] selected = {100_000};
@@ -180,7 +184,7 @@ public class LoginScene {
         HBox budgetRow = new HBox(8);
         for (int i = 0; i < 4; i++) {
             Button b = new Button(labels[i]);
-            b.setFont(Font.font("System", 11));
+            b.setFont(Font.font(FONT_FAMILY, 11));
             b.setPrefHeight(34);
             b.setPrefWidth(80);
             b.getStyleClass().add("budget-btn");
@@ -192,9 +196,9 @@ public class LoginScene {
             for (int i = 0; i < 4; i++) {
                 boolean active = presets[i] == selected[0];
                 if (active) {
-                    btns[i].getStyleClass().add("active");
+                    btns[i].getStyleClass().add(ACTIVE_STYLE_CLASS);
                 } else {
-                    btns[i].getStyleClass().remove("active");
+                    btns[i].getStyleClass().remove(ACTIVE_STYLE_CLASS);
                 }
             }
         };
@@ -209,7 +213,7 @@ public class LoginScene {
 
         // Error label
         Label error = new Label();
-        error.setFont(Font.font("System", 11));
+        error.setFont(Font.font(FONT_FAMILY, 11));
         error.setTextFill(AppTheme.BAD);
         error.setVisible(false);
         error.setWrapText(true);
@@ -250,7 +254,7 @@ public class LoginScene {
      * - Select a saved player from the list
      * - Load the selected player with "Load Game" button
      * Shows empty state message if no saved players exist.
-     * Selected player is highlighted with "active" styling.
+    * Selected player is highlighted with ACTIVE_STYLE_CLASS styling.
      * Load button is disabled if no player is selected.
      * </p>
      * @return a VBox containing the load player card layout
@@ -262,14 +266,23 @@ public class LoginScene {
         card.getStyleClass().add("panel");
 
         Label title = new Label("Load Player");
-        title.setFont(Font.font("System", FontWeight.BOLD, 16));
+        title.setFont(Font.font(FONT_FAMILY, FontWeight.BOLD, 16));
         title.setTextFill(AppTheme.TEXT);
 
         Label subtitle = new Label("Continue where you left off.");
-        subtitle.setFont(Font.font("System", 12));
+        subtitle.setFont(Font.font(FONT_FAMILY, 12));
         subtitle.setTextFill(AppTheme.MUTED2);
 
-        List<String> saves = ArchiveFileHandler.listSavedPlayers();
+        List<String> saves;
+        try {
+            saves = ArchiveFileHandler.listSavedPlayers();
+        } catch (IOException e) {
+            Label err = new Label("Failed to read saved players: " + e.getMessage());
+            err.setTextFill(AppTheme.MUTED2);
+            err.setWrapText(true);
+            card.getChildren().add(err);
+            return card;
+        }
         String[] selected = {null};
         Button[] loadBtn = {null};
 
@@ -277,39 +290,13 @@ public class LoginScene {
 
         if (saves.isEmpty()) {
             Label empty = new Label("No saved players found.\nSave your game first with the 💾 button.");
-            empty.setFont(Font.font("System", 12));
+            empty.setFont(Font.font(FONT_FAMILY, 12));
             empty.setTextFill(AppTheme.MUTED2);
             empty.setWrapText(true);
             listBox.getChildren().add(empty);
         } else {
             Button[] rows = new Button[saves.size()];
-
-            Runnable[] refreshRows = {null};
-            refreshRows[0] = () -> {
-                for (int i = 0; i < saves.size(); i++) {
-                    boolean active = saves.get(i).equals(selected[0]);
-                    if (active) {
-                        rows[i].getStyleClass().add("active");
-                    } else {
-                        rows[i].getStyleClass().remove("active");
-                    }
-                }
-                if (loadBtn[0] != null) loadBtn[0].setDisable(selected[0] == null);
-            };
-
-            for (int i = 0; i < saves.size(); i++) {
-                final String name = saves.get(i);
-                Button row = new Button("👤  " + name);
-                row.setMaxWidth(Double.MAX_VALUE);
-                row.setPrefHeight(42);
-                row.setFont(Font.font("System", 13));
-                row.setPadding(new Insets(0, 12, 0, 12));
-                row.getStyleClass().add("player-row");
-                rows[i] = row;
-                listBox.getChildren().add(row);
-                row.setOnAction(e -> { selected[0] = name; refreshRows[0].run(); });
-            }
-            refreshRows[0].run();
+            createPlayerRows(listBox, saves, rows, selected, loadBtn);
         }
 
         ScrollPane scroll = new ScrollPane(listBox);
@@ -318,7 +305,7 @@ public class LoginScene {
 
         // Error label
         Label error = new Label();
-        error.setFont(Font.font("System", 11));
+        error.setFont(Font.font(FONT_FAMILY, 11));
         error.setTextFill(AppTheme.BAD);
         error.setVisible(false);
 
@@ -341,6 +328,37 @@ public class LoginScene {
 
         card.getChildren().addAll(title, subtitle, scroll, spacer, error, loadBtn[0]);
         return card;
+    }
+
+    private void createPlayerRows(VBox listBox, List<String> saves, Button[] rows, String[] selected, Button[] loadBtn) {
+        for (int i = 0; i < saves.size(); i++) {
+            final String name = saves.get(i);
+            Button row = new Button("👤  " + name);
+            row.setMaxWidth(Double.MAX_VALUE);
+            row.setPrefHeight(42);
+            row.setFont(Font.font(FONT_FAMILY, 13));
+            row.setPadding(new Insets(0, 12, 0, 12));
+            row.getStyleClass().add("player-row");
+            rows[i] = row;
+            listBox.getChildren().add(row);
+            row.setOnAction(e -> {
+                selected[0] = name;
+                refreshSavedRows(rows, saves, selected, loadBtn[0]);
+            });
+        }
+        refreshSavedRows(rows, saves, selected, loadBtn[0]);
+    }
+
+    private void refreshSavedRows(Button[] rows, List<String> saves, String[] selected, Button loadBtn) {
+        for (int i = 0; i < saves.size(); i++) {
+            boolean active = saves.get(i).equals(selected[0]);
+            if (active) {
+                rows[i].getStyleClass().add(ACTIVE_STYLE_CLASS);
+            } else {
+                rows[i].getStyleClass().remove(ACTIVE_STYLE_CLASS);
+            }
+        }
+        if (loadBtn != null) loadBtn.setDisable(selected[0] == null);
     }
 
 }
