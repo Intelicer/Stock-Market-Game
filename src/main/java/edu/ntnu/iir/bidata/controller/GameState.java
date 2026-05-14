@@ -55,39 +55,127 @@ public class GameState {
     }
   }
 
-  // ── Read-only data accessors ────────────────────────────────────────────────
 
-  public int getWeek() { return exchange.getWeek(); }
+  /**
+   * Returns the current week of the game.
+   *
+   * @return the current week number
+   */
+  public int getWeek() { 
+    return exchange.getWeek(); 
+  }
 
-  public String getExchangeName() { return exchange.getName(); }
+  /**
+   * Returns the name of the stock exchange.
+   *
+   * @return the exchange name
+   */
+  public String getExchangeName() { 
+    return exchange.getName(); 
+  }
 
-  public String getPlayerName() { return player.getName(); }
+  /**
+   * Returns the current player's name.
+   *
+   * @return the player name
+   */
+  public String getPlayerName() { 
+    return player.getName(); 
+  }
 
-  public BigDecimal getStartingMoney() { return player.getStartingMoney(); }
+  /**
+   * Returns the player's initial cash amount.
+   *
+   * @return the starting money
+   */
+  public BigDecimal getStartingMoney() { 
+    return player.getStartingMoney(); 
+  }
 
-  public BigDecimal getCash() { return player.getMoney(); }
+  /**
+   * Returns the player's current available cash.
+   *
+   * @return the current cash amount
+   */
+  public BigDecimal getCash() { 
+    return player.getMoney(); 
+  }
 
-  public List<Stock> getStocks() { return exchange.getAllStocks(); }
+  /**
+   * Returns all available stocks in the exchange.
+   *
+   * @return list of all stocks
+   */
+  public List<Stock> getStocks() { 
+    return exchange.getAllStocks(); 
+  }
 
-  public List<Share> getPortfolio() { return player.getPortfolio().getShares(); }
+  /**
+   * Returns all shares currently held by the player.
+   *
+   * @return list of shares in the player's portfolio
+   */
+  public List<Share> getPortfolio() { 
+    return player.getPortfolio().getShares(); 
+  }
 
+  /**
+   * Returns all transaction history for the player.
+   *
+   * @return list of all transactions
+   */
   public List<Transaction> getTransactions() {
     return player.getTransactionArchive().getAllTransactions();
   }
 
-  public Player getPlayer() { return player; }
+  /**
+   * Returns the underlying player model.
+   *
+   * @return the Player object
+   */
+  public Player getPlayer() { 
+    return player; 
 
-  public Exchange getExchange() { return exchange; }
+  }
 
-  public void setPlayerName(String name) { player.setName(name); }
+  /**
+   * Returns the underlying exchange model.
+   *
+   * @return the Exchange object
+   */
+  public Exchange getExchange() { 
+    return exchange; 
+  }
 
-  // ── Net-worth history ───────────────────────────────────────────────────────
+  /**
+   * Sets the player's name.
+   *
+   * @param name the new player name
+   */
+  public void setPlayerName(String name) { 
+    player.setName(name); 
+  }
 
-  public List<double[]> getNetWorthHistory() { return netWorthHistory; }
 
-  // ── Computed values ─────────────────────────────────────────────────────────
+  /**
+   * Returns the history of net worth snapshots over time.
+   * Each entry is a double array containing [week, netWorth].
+   *
+   * @return list of net worth history snapshots
+   */
+  public List<double[]> getNetWorthHistory() { 
+    return netWorthHistory; 
+  }
 
-  public BigDecimal calculateNetWorth() { return player.getNetWorth(); }
+
+  /**
+   * Calculates the player's current net worth (cash + portfolio value).
+   *
+   * @return the calculated net worth
+   */
+  public BigDecimal calculateNetWorth() { 
+    return player.getNetWorth(); 
+  }
 
   /**
    * Returns stocks matching the given query, or all stocks when the query is blank.
@@ -103,6 +191,11 @@ public class GameState {
     }
   }
 
+  /**
+   * Returns the top 10 gaining and losing stocks.
+   *
+   * @return a map with "winners" and "losers" keys containing top 10 stocks in each category
+   */
   public Map<String, List<Stock>> getMovers() {
     Map<String, List<Stock>> result = new HashMap<>();
     result.put("winners", exchange.getGainers(10));
@@ -110,13 +203,31 @@ public class GameState {
     return result;
   }
 
+  /**
+   * Finds a stock by its symbol.
+   *
+   * @param symbol the stock symbol to search for
+   * @return the Stock object, or null if not found
+   */
   public Stock findStock(String symbol) { return exchange.getStock(symbol); }
 
+  /**
+   * Finds a holding (share lot) for the given stock symbol in the player's portfolio.
+   *
+   * @param symbol the stock symbol
+   * @return the first Share holding for this symbol, or null if not held
+   */
   public Share findHolding(String symbol) {
     List<Share> holdings = player.getPortfolio().getShares(symbol);
     return holdings.isEmpty() ? null : holdings.get(0);
   }
 
+  /**
+   * Calculates the total quantity of shares held for the given stock symbol.
+   *
+   * @param symbol the stock symbol
+   * @return the total quantity held
+   */
   public int getHoldingQuantity(String symbol) {
     int total = 0;
     for (Share s : player.getPortfolio().getShares(symbol)) {
@@ -125,7 +236,6 @@ public class GameState {
     return total;
   }
 
-  // ── Game actions ─────────────────────────────────────────────────────────────
 
   /**
    * Advances the exchange one week and records a net-worth snapshot.

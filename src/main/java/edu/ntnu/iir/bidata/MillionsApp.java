@@ -133,7 +133,7 @@ public class MillionsApp extends Application {
     double savedHeight = primaryStage.isShowing() ? primaryStage.getHeight() : -1;
 
     String displayName = authController.isLoggedIn() ? authController.getDisplayName() : "Guest";
-    BigDecimal startingMoney = BigDecimal.valueOf(authController.getStartingMoney());
+    BigDecimal startingMoney = authController.getStartingMoney();
 
     Exchange exchange = new Exchange("Millions", createInitialStocks());
 

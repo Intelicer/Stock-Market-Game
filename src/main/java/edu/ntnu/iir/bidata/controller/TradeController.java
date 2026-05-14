@@ -16,10 +16,20 @@ public class TradeController {
 
     private GameState gameState;
 
+    /**
+     * Constructs a TradeController with the given GameState.
+     *
+     * @param gameState the game state to use for trade operations
+     */
     public TradeController(GameState gameState) {
         this.gameState = gameState;
     }
 
+    /**
+     * Sets or updates the GameState used for trade operations.
+     *
+     * @param gameState the new game state
+     */
     public void setGameState(GameState gameState) {
         this.gameState = gameState;
     }
@@ -40,9 +50,29 @@ public class TradeController {
             this.totalAmount = totalAmount;
         }
 
+        /**
+         * Returns the gross amount (price × quantity without fees).
+         *
+         * @return the gross amount
+         */
         public double getGrossAmount() { return grossAmount; }
+        /**
+         * Returns the commission fee for this trade.
+         *
+         * @return the commission amount
+         */
         public double getCommission() { return commission; }
+        /**
+         * Returns the tax amount for this trade (applicable to sales).
+         *
+         * @return the tax amount
+         */
         public double getTax() { return tax; }
+        /**
+         * Returns the total amount (gross ± fees).
+         *
+         * @return the total amount
+         */
         public double getTotalAmount() { return totalAmount; }
     }
 
@@ -64,10 +94,35 @@ public class TradeController {
             this.tax = tax;
         }
 
+        /**
+         * Checks if the trade result was successful.
+         *
+         * @return true if the trade succeeded
+         */
         public boolean isSuccess() { return success; }
+        /**
+         * Returns the message associated with the trade result.
+         *
+         * @return the message (error message if failed, confirmation if succeeded)
+         */
         public String getMessage() { return message; }
+        /**
+         * Returns the total amount from the trade result.
+         *
+         * @return the total amount
+         */
         public double getTotalAmount() { return totalAmount; }
+        /**
+         * Returns the commission from the trade result.
+         *
+         * @return the commission amount
+         */
         public double getCommission() { return commission; }
+        /**
+         * Returns the tax from the trade result.
+         *
+         * @return the tax amount
+         */
         public double getTax() { return tax; }
     }
 
@@ -165,14 +220,32 @@ public class TradeController {
         return new TradeResult(false, "Sell order failed", 0, 0, 0);
     }
 
+    /**
+     * Finds a share holding by stock symbol in the player's portfolio.
+     *
+     * @param symbol the stock symbol to search for
+     * @return the holding (Share), or null if not found or GameState is not initialized
+     */
     public Share findHolding(String symbol) {
         return gameState != null ? gameState.findHolding(symbol) : null;
     }
 
+    /**
+     * Finds a stock by its symbol in the exchange.
+     *
+     * @param symbol the stock symbol to search for
+     * @return the Stock object, or null if not found or GameState is not initialized
+     */
     public Stock findStock(String symbol) {
         return gameState != null ? gameState.findStock(symbol) : null;
     }
 
+    /**
+     * Gets the total quantity of shares held for the given stock symbol.
+     *
+     * @param symbol the stock symbol
+     * @return the total quantity held, or 0 if not held or GameState is not initialized
+     */
     public int getHoldingQuantity(String symbol) {
         return gameState != null ? gameState.getHoldingQuantity(symbol) : 0;
     }

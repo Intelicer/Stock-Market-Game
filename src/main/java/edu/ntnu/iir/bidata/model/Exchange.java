@@ -37,13 +37,19 @@ public class Exchange {
    * @param stocks the list of stocks available on the exchange
    */
   public Exchange(String exhangeName, List<Stock> stocks) {
-    this.week = 1;
+    this.week = 0;
     this.random = new Random();
     this.stockMap = new HashMap<>();
     this.setStockName(exhangeName);
     this.setStocks(stocks);
   }
 
+  /**
+   * Sets and validates the exchange name.
+   *
+   * @param exhangeName the name to set
+   * @throws InvalidStockInfoException if the name is null or blank
+   */
   private void setStockName(String exhangeName) {
     if (exhangeName == null || exhangeName.isBlank()) {
       throw new InvalidStockInfoException("Stock name cant be empty or blank.");
@@ -51,6 +57,13 @@ public class Exchange {
     this.exhangeName = exhangeName;
   }
 
+  /**
+   * Populates the stock map with the given stocks.
+   * Validates the stock list before adding.
+   *
+   * @param stocks the list of stocks to add
+   * @throws InvalidStockInfoException if the list is null or empty
+   */
   private void setStocks(List<Stock> stocks) {
     validateStocks(stocks);
     for (Stock stock : stocks) {
@@ -58,6 +71,12 @@ public class Exchange {
     }
   }
 
+  /**
+   * Validates that the stock list is not null or empty.
+   *
+   * @param stocks the list to validate
+   * @throws InvalidStockInfoException if validation fails
+   */
   private void validateStocks(List<Stock> stocks) {
     if (stocks == null) {
       throw new InvalidStockInfoException("Stock list cant be null.");
@@ -138,6 +157,18 @@ public class Exchange {
     return purchase;
   }
 
+  /**
+   * Validates transaction parameters before execution.
+   * Ensures the stock exists, quantity is valid, and player is not null.
+   *
+   * @param stockSymbol the stock symbol
+   * @param stock       the stock object (null if not found)
+   * @param quantity    the transaction quantity
+   * @param player      the player involved
+   * @throws InvalidStockInfoException  if the stock is not found or invalid
+   * @throws IllegalArgumentException   if the quantity is invalid
+   * @throws InvalidPlayerInfoException if the player is null
+   */
   private void validateTransaction(String stockSymbol, Stock stock, BigDecimal quantity, Player player) {
     if (stock == null) {
       throw new InvalidStockInfoException("Stock not found: " + stockSymbol);
@@ -282,10 +313,6 @@ public class Exchange {
         .toList();
   }
 
-  // -------------------------------------------------------------------------
-  // Observer support
-  // -------------------------------------------------------------------------
-
   /**
    * Registers an observer to be notified of exchange state changes.
    *
@@ -306,13 +333,16 @@ public class Exchange {
     observers.remove(observer);
   }
 
+  /**
+   * Notifies all registered observers of an exchange event.
+   *
+   * @param event the exchange event to notify observers about
+   */
   private void notifyObservers(ExchangeEvent event) {
     for (GameObserver observer : observers) {
       observer.update(event);
     }
   }
-
-  // -------------------------------------------------------------------------
 
   /**
    * Returns all stocks listed on this exchange.

@@ -62,17 +62,13 @@ public class MainScene {
   private final Runnable onLogout;
 
   // UI Elements
-  private BorderPane root;
   private VBox sidebar;
   private Label viewTitle;
   private Label viewSubtitle;
   private VBox leftCard;
   private VBox rightCard;
-  private TextField searchField;
   private HBox searchBox;
-  private StackPane toastContainer;
   private Label toastLabel;
-  private StackPane dialogOverlay;
 
   // Sidebar labels
   private Label weekChip;
@@ -136,7 +132,7 @@ public class MainScene {
    * @return the configured main Scene
    */
   public Scene createScene() {
-    root = new BorderPane();
+    BorderPane root = new BorderPane();
     root.getStyleClass().add("transparent-root");
 
     // Create background with gradient orbs
@@ -153,7 +149,7 @@ public class MainScene {
     appLayout.getChildren().addAll(sidebar, mainArea);
 
     // Toast container
-    toastContainer = new StackPane();
+    StackPane toastContainer = new StackPane();
     toastContainer.setPickOnBounds(false);
     toastContainer.setAlignment(Pos.BOTTOM_CENTER);
     toastContainer.setPadding(new Insets(0, 0, 18, 0));
@@ -162,7 +158,7 @@ public class MainScene {
     toastContainer.getChildren().add(toastLabel);
 
     // Dialog overlay (for in-app modals)
-    dialogOverlay = new StackPane();
+    StackPane dialogOverlay = new StackPane();
     dialogOverlay.setPickOnBounds(false);
 
     StackPane mainStack = new StackPane(backgroundPane, appLayout, dialogOverlay, toastContainer);
@@ -198,7 +194,7 @@ public class MainScene {
    * @return a VBox containing the sidebar content
    */
   private VBox createSidebar() {
-    VBox sidebar = new VBox(16);
+    sidebar = new VBox(16);
     sidebar.setPrefWidth(280);
     sidebar.setPadding(new Insets(18));
     sidebar.getStyleClass().add("panel");
@@ -376,7 +372,7 @@ public class MainScene {
     searchBox.setManaged(searchBox.isVisible());
 
     Label searchIcon = new Label("🔎");
-    searchField = new TextField();
+    TextField searchField = new TextField();
     searchField.setPromptText("Search symbol or company… (e.g. GO, AAPL, Fargo)");
     searchField.getStyleClass().add("search-field");
     searchField.setPrefWidth(300);
