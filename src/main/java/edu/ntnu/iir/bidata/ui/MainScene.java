@@ -352,7 +352,7 @@ public class MainScene {
     topbar.getStyleClass().add("panel");
 
     VBox title = new VBox(2);
-    viewTitle = new Label("Dashboard");
+    viewTitle = new Label("creationOfValidExchangeTestcreationOfValidExchangeTest");
     viewTitle.getStyleClass().add("label-view-title");
     viewSubtitle = new Label("Quick overview of your money, holdings, and market movers.");
     viewSubtitle.getStyleClass().add("label-muted");

@@ -67,7 +67,7 @@ public class ExchangeTest {
     @Test
     void creationOfValidExchangeTest() {
         assertEquals("TestExchange", exchange.getName());
-        assertEquals(1, exchange.getWeek());
+        assertEquals(0, exchange.getWeek());
     }
 
     /**
@@ -102,6 +102,7 @@ public class ExchangeTest {
      */
     @Test
     void buyStockAddsShareAndCommitsTransactionTest() {
+        exchange.advance();
         Transaction transaction = exchange.buy("Apple", new BigDecimal("5"), player);
         assertTrue(transaction instanceof Purchase);
         assertTrue(player.getPortfolio().contains(((Purchase) transaction).getShare()));
@@ -117,6 +118,7 @@ public class ExchangeTest {
      */
     @Test
     void sellStockRemovesShareAndCommitsTransactionTest() {
+        exchange.advance(); // skip week 0
         Transaction purchase = exchange.buy("Apple", new BigDecimal("2"), player);
         Share share = ((Purchase) purchase).getShare();
 
