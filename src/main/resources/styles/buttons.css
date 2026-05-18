@@ -1,0 +1,152 @@
+/* ============ NAVIGATION BUTTONS ============ */
+.nav-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 14;
+    -fx-border-color: transparent;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+    -fx-padding: 12;
+}
+.nav-btn:hover {
+    -fx-background-color: rgba(255,255,255,0.05);
+    -fx-border-color: rgba(255,255,255,0.12);
+}
+/* .active comes after :hover so it wins on equal specificity */
+.nav-btn.active {
+    -fx-background-color: rgba(88,166,255,0.08);
+    -fx-border-color: #58A6FF;
+    -fx-border-width: 1.5;
+}
+.nav-btn.active:hover {
+    -fx-background-color: rgba(88,166,255,0.12);
+    -fx-border-color: #58A6FF;
+}
+
+/* ============ STANDARD BUTTONS ============ */
+.app-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-border-width: 1.5;
+    -fx-cursor: hand;
+    -fx-text-fill: #C9D1D9;
+    -fx-border-color: rgba(255,255,255,0.22);
+    -fx-padding: 10 12 10 12;
+    -fx-font-size: 13px;
+}
+.app-btn:hover {
+    -fx-border-color: rgba(255,255,255,0.45);
+}
+.app-btn.primary {
+    -fx-text-fill: #58A6FF;
+    -fx-border-color: rgba(88,166,255,0.55);
+}
+.app-btn.primary:hover {
+    -fx-border-color: #58A6FF;
+}
+.app-btn.danger {
+    -fx-text-fill: #F85149;
+    -fx-border-color: rgba(248,81,73,0.55);
+}
+.app-btn.danger:hover {
+    -fx-border-color: #F85149;
+}
+
+/* ============ TINY BUTTONS ============ */
+.app-btn-tiny {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-width: 1.5;
+    -fx-cursor: hand;
+    -fx-text-fill: #C9A028;
+    -fx-border-color: rgba(201,160,40,0.48);
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 12px;
+}
+.app-btn-tiny:hover {
+    -fx-border-color: #C9A028;
+}
+.app-btn-tiny.primary {
+    -fx-text-fill: #58A6FF;
+    -fx-border-color: rgba(88,166,255,0.50);
+}
+.app-btn-tiny.primary:hover {
+    -fx-border-color: #58A6FF;
+}
+
+/* ============ TAB BUTTONS ============ */
+.tab-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+    -fx-text-fill: rgba(139,148,158,0.90);
+    -fx-border-color: rgba(255,255,255,0.12);
+    -fx-padding: 8 14 8 14;
+    -fx-font-size: 12px;
+}
+.tab-btn.selected {
+    -fx-text-fill: #58A6FF;
+    -fx-border-color: #58A6FF;
+    -fx-border-width: 1.5;
+}
+
+/* ============ TOGGLE NAVBAR BUTTON ============ */
+.toggle-navbar-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-radius: 10;
+    -fx-cursor: hand;
+    -fx-text-fill: rgba(139,148,158,0.70);
+    -fx-font-size: 12px;
+    -fx-pref-width: 50;
+    -fx-pref-height: 38;
+}
+.toggle-navbar-btn:hover {
+    -fx-background-color: rgba(255,255,255,0.05);
+    -fx-text-fill: #C9D1D9;
+}
+.toggle-navbar-btn.open {
+    -fx-text-fill: #58A6FF;
+    -fx-background-color: rgba(88,166,255,0.08);
+    -fx-border-color: rgba(88,166,255,0.28);
+}
+.toggle-navbar-btn.open:hover {
+    -fx-background-color: rgba(88,166,255,0.12);
+    -fx-border-color: #58A6FF;
+}
+
+/* ============ SIDEBAR ACTION BUTTONS ============ */
+.fullscreen-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(88,166,255,0.35);
+    -fx-border-radius: 10;
+    -fx-cursor: hand;
+    -fx-text-fill: #58A6FF;
+    -fx-font-size: 16px;
+    -fx-pref-width: 38;
+    -fx-pref-height: 38;
+}
+.fullscreen-btn:hover {
+    -fx-background-color: rgba(88,166,255,0.08);
+    -fx-border-color: #58A6FF;
+}
+.logout-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(201,136,62,0.35);
+    -fx-border-radius: 10;
+    -fx-cursor: hand;
+    -fx-text-fill: #C98B3E;
+    -fx-font-size: 12px;
+    -fx-padding: 8 14 8 14;
+}
+.logout-btn:hover {
+    -fx-background-color: rgba(201,136,62,0.08);
+    -fx-border-color: #C98B3E;
+}

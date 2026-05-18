@@ -3,7 +3,6 @@ package edu.ntnu.iir.bidata.ui.view;
 import edu.ntnu.iir.bidata.controller.GameState;
 import edu.ntnu.iir.bidata.controller.NavigationController;
 import edu.ntnu.iir.bidata.model.Stock;
-import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.BadgeFactory;
 import edu.ntnu.iir.bidata.ui.ButtonFactory;
 import edu.ntnu.iir.bidata.ui.CardFactory;
@@ -18,8 +17,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 import java.util.List;
 import java.util.Map;
@@ -34,8 +31,6 @@ import java.util.function.BiConsumer;
  */
 public class MarketView {
 
-  private static final String FONT_MONO = "Monospace";
-  private static final String FONT_SYS = "System";
   private static final String KEY_WINNERS = "winners";
   private static final String KEY_LOSERS = "losers";
 
@@ -78,7 +73,7 @@ public class MarketView {
     VBox tableBox = new VBox(8);
 
     HBox headerRow = new HBox();
-    headerRow.setPadding(new Insets(0, 10, 6, 10));
+    headerRow.getStyleClass().add("table-header-row");
     Label companyHeader = TableFactory.createTableHeader("Company", 150);
     HBox.setHgrow(companyHeader, Priority.ALWAYS);
     companyHeader.setMaxWidth(Double.MAX_VALUE);
@@ -98,22 +93,18 @@ public class MarketView {
       HBox row = TableFactory.createTableRow();
 
       Label symbolLabel = new Label(stock.getStockLabel());
-      symbolLabel.setFont(Font.font(FONT_MONO, 13));
-      symbolLabel.setTextFill(AppTheme.TEXT);
+      symbolLabel.getStyleClass().add("label-mono");
       symbolLabel.setPrefWidth(80);
 
       Label companyLabel = new Label(stock.getName());
-      companyLabel.setFont(Font.font(FONT_SYS, 13));
-      companyLabel.setTextFill(AppTheme.TEXT);
+      companyLabel.getStyleClass().add("label-mono");
       companyLabel.setPrefWidth(150);
       companyLabel.setMaxWidth(Double.MAX_VALUE);
       HBox.setHgrow(companyLabel, Priority.ALWAYS);
 
       Label priceLabel = new Label(FormatUtils.formatCurrency(price));
-      priceLabel.setFont(Font.font(FONT_MONO, 13));
-      priceLabel.setTextFill(AppTheme.TEXT);
+      priceLabel.getStyleClass().addAll("label-mono", "label-right");
       priceLabel.setPrefWidth(100);
-      priceLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label deltaLabel = BadgeFactory.createPill(
           (delta >= 0 ? "▲ " : "▼ ") + FormatUtils.formatPercent(delta), delta >= 0, delta < 0);
@@ -158,8 +149,7 @@ public class MarketView {
 
     Label hint = new Label("This panel draws gainers and losers.");
     hint.setWrapText(true);
-    hint.setFont(Font.font(FONT_SYS, 12));
-    hint.setTextFill(AppTheme.MUTED2);
+    hint.getStyleClass().add("label-muted");
     VBox.setMargin(hint, new Insets(10, 0, 0, 0));
 
     rightCard.getChildren().addAll(header, winnersSection, losersSection, hint);
@@ -172,33 +162,26 @@ public class MarketView {
 
     VBox headerBox = new VBox(2);
     Label titleLabel = new Label(title);
-    titleLabel.setFont(Font.font(FONT_SYS, FontWeight.BOLD, 14));
-    titleLabel.setTextFill(AppTheme.TEXT);
+    titleLabel.getStyleClass().add("label-card-title");
     Label subLabel = new Label(subtitle);
-    subLabel.setFont(Font.font(FONT_SYS, 12));
-    subLabel.setTextFill(AppTheme.MUTED2);
+    subLabel.getStyleClass().add("label-muted");
     headerBox.getChildren().addAll(titleLabel, subLabel);
     section.getChildren().add(headerBox);
 
     if (stocks.isEmpty()) {
       Label emptyLabel = new Label("Advance the week to create movers.");
-      emptyLabel.setFont(Font.font(FONT_SYS, 12));
-      emptyLabel.setTextFill(AppTheme.MUTED2);
+      emptyLabel.getStyleClass().add("label-muted");
       section.getChildren().add(emptyLabel);
     } else {
       for (Stock stock : stocks) {
         HBox item = new HBox();
-        item.setAlignment(Pos.CENTER_LEFT);
-        item.setPadding(new Insets(12));
         item.getStyleClass().add("movers-item");
 
         VBox info = new VBox(2);
         Label symbolLabel = new Label(stock.getStockLabel() + " - " + stock.getName());
-        symbolLabel.setFont(Font.font(FONT_MONO, 13));
-        symbolLabel.setTextFill(AppTheme.TEXT);
+        symbolLabel.getStyleClass().add("label-mono");
         Label priceLabel = new Label(FormatUtils.formatCurrency(stock.getSalesPrice().doubleValue()) + " now");
-        priceLabel.setFont(Font.font(FONT_SYS, 11));
-        priceLabel.setTextFill(AppTheme.MUTED2);
+        priceLabel.getStyleClass().add("label-sub");
         info.getChildren().addAll(symbolLabel, priceLabel);
         HBox.setHgrow(info, Priority.ALWAYS);
 

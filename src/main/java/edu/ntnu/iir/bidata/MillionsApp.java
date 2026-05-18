@@ -19,6 +19,7 @@ import edu.ntnu.iir.bidata.util.StockFileHandler;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.logging.Logger;
 
 /**
  * Main application class for the Millions stock trading game.
@@ -46,8 +47,9 @@ import java.util.List;
  */
 public class MillionsApp extends Application {
 
-  // Game state
-  private GameState state;
+  private static final Logger LOGGER = Logger.getLogger(MillionsApp.class.getName());
+
+  // (GameState is created per-session in showMainScene())
 
   // Controllers
   private AuthController authController;
@@ -78,7 +80,7 @@ public class MillionsApp extends Application {
       Image icon = new Image(getClass().getResourceAsStream("/images/stock-market.png"));
       primaryStage.getIcons().add(icon);
     } catch (Exception e) {
-      System.err.println("Failed to load application icon: " + e.getMessage());
+      LOGGER.warning("Failed to load application icon: " + e.getMessage());
     }
 
     showLoginScene();
@@ -131,23 +133,25 @@ public class MillionsApp extends Application {
     double savedHeight = primaryStage.isShowing() ? primaryStage.getHeight() : -1;
 
     String displayName = authController.isLoggedIn() ? authController.getDisplayName() : "Guest";
-    BigDecimal startingMoney = BigDecimal.valueOf(authController.getStartingMoney());
+    BigDecimal startingMoney = authController.getStartingMoney();
 
     Exchange exchange = new Exchange("Millions", createInitialStocks());
 
     Player player;
+    List<double[]> savedHistory = List.of();
     if (ArchiveFileHandler.hasSave(displayName)) {
       try {
         player = ArchiveFileHandler.loadSave(displayName, exchange);
+        savedHistory = ArchiveFileHandler.loadNetWorthHistory(displayName);
       } catch (IOException e) {
-        System.err.println("Failed to load save for " + displayName + ": " + e.getMessage());
+        LOGGER.warning("Failed to load save for " + displayName + ": " + e.getMessage());
         player = new Player(displayName, startingMoney);
       }
     } else {
       player = new Player(displayName, startingMoney);
     }
 
-    state = new GameState(player, exchange);
+    GameState state = new GameState(player, exchange, savedHistory.isEmpty() ? null : savedHistory);
 
     MainScene mainScene = new MainScene(state, authController, navigationController,
         primaryStage, this::showLoginScene);
@@ -179,10 +183,10 @@ public class MillionsApp extends Application {
     try {
       return StockFileHandler.readStocksFromResource("data/sp500.csv");
     } catch (Exception e) {
-      System.err.println("Failed to load stocks from CSV: " + e.getMessage());
+      LOGGER.severe("Failed to load stocks from CSV: " + e.getMessage());
       e.printStackTrace();
       System.exit(1);
-      return null; // Never reached
+      return List.of(); // Never reached
     }
   }
 

@@ -18,8 +18,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -53,6 +51,7 @@ import edu.ntnu.iir.bidata.util.FormatUtils;
  */
 public class MainScene {
 
+
   // Game state and controllers
   private final GameState state;
   private final AuthController authController;
@@ -63,17 +62,13 @@ public class MainScene {
   private final Runnable onLogout;
 
   // UI Elements
-  private BorderPane root;
   private VBox sidebar;
   private Label viewTitle;
   private Label viewSubtitle;
   private VBox leftCard;
   private VBox rightCard;
-  private TextField searchField;
   private HBox searchBox;
-  private StackPane toastContainer;
   private Label toastLabel;
-  private StackPane dialogOverlay;
 
   // Sidebar labels
   private Label weekChip;
@@ -137,8 +132,8 @@ public class MainScene {
    * @return the configured main Scene
    */
   public Scene createScene() {
-    root = new BorderPane();
-    root.setStyle("-fx-background-color: transparent;");
+    BorderPane root = new BorderPane();
+    root.getStyleClass().add("transparent-root");
 
     // Create background with gradient orbs
     StackPane backgroundPane = BackgroundFactory.createBackground();
@@ -154,7 +149,7 @@ public class MainScene {
     appLayout.getChildren().addAll(sidebar, mainArea);
 
     // Toast container
-    toastContainer = new StackPane();
+    StackPane toastContainer = new StackPane();
     toastContainer.setPickOnBounds(false);
     toastContainer.setAlignment(Pos.BOTTOM_CENTER);
     toastContainer.setPadding(new Insets(0, 0, 18, 0));
@@ -163,7 +158,7 @@ public class MainScene {
     toastContainer.getChildren().add(toastLabel);
 
     // Dialog overlay (for in-app modals)
-    dialogOverlay = new StackPane();
+    StackPane dialogOverlay = new StackPane();
     dialogOverlay.setPickOnBounds(false);
 
     StackPane mainStack = new StackPane(backgroundPane, appLayout, dialogOverlay, toastContainer);
@@ -199,7 +194,7 @@ public class MainScene {
    * @return a VBox containing the sidebar content
    */
   private VBox createSidebar() {
-    VBox sidebar = new VBox(16);
+    sidebar = new VBox(16);
     sidebar.setPrefWidth(280);
     sidebar.setPadding(new Insets(18));
     sidebar.getStyleClass().add("panel");
@@ -212,11 +207,9 @@ public class MainScene {
     StackPane logo = BackgroundFactory.createLogo();
     VBox brandText = new VBox(2);
     Label brandTitle = new Label("Millions");
-    brandTitle.setFont(Font.font("System", FontWeight.BOLD, 18));
-    brandTitle.setTextFill(AppTheme.TEXT);
+    brandTitle.getStyleClass().add("label-brand-title");
     Label brandSub = new Label("Stock trading game");
-    brandSub.setFont(Font.font("System", 12));
-    brandSub.setTextFill(AppTheme.MUTED2);
+    brandSub.getStyleClass().add("label-muted");
     brandText.getChildren().addAll(brandTitle, brandSub);
     brand.getChildren().addAll(logo, brandText);
 
@@ -259,14 +252,10 @@ public class MainScene {
     bottomActions.setPadding(new Insets(10, 0, 0, 0));
 
     Button fullscreenBtn = new Button("⛶");
-    fullscreenBtn.setFont(Font.font("System", 16));
-    fullscreenBtn.setPrefSize(38, 38);
     fullscreenBtn.getStyleClass().add("fullscreen-btn");
     fullscreenBtn.setOnAction(e -> toggleFullscreen());
 
     Button logoutBtn = new Button("🚪 Logout");
-    logoutBtn.setFont(Font.font("System", 12));
-    logoutBtn.setPadding(new Insets(8, 14, 8, 14));
     logoutBtn.getStyleClass().add("logout-btn");
     logoutBtn.setOnAction(e -> logout());
 
@@ -363,12 +352,10 @@ public class MainScene {
     topbar.getStyleClass().add("panel");
 
     VBox title = new VBox(2);
-    viewTitle = new Label("Dashboard");
-    viewTitle.setFont(Font.font("System", FontWeight.BOLD, 16));
-    viewTitle.setTextFill(AppTheme.TEXT);
+    viewTitle = new Label("creationOfValidExchangeTestcreationOfValidExchangeTest");
+    viewTitle.getStyleClass().add("label-view-title");
     viewSubtitle = new Label("Quick overview of your money, holdings, and market movers.");
-    viewSubtitle.setFont(Font.font("System", 12));
-    viewSubtitle.setTextFill(AppTheme.MUTED2);
+    viewSubtitle.getStyleClass().add("label-muted");
     title.getChildren().addAll(viewTitle, viewSubtitle);
 
     Region spacer = new Region();
@@ -385,7 +372,7 @@ public class MainScene {
     searchBox.setManaged(searchBox.isVisible());
 
     Label searchIcon = new Label("🔎");
-    searchField = new TextField();
+    TextField searchField = new TextField();
     searchField.setPromptText("Search symbol or company… (e.g. GO, AAPL, Fargo)");
     searchField.getStyleClass().add("search-field");
     searchField.setPrefWidth(300);
@@ -401,8 +388,6 @@ public class MainScene {
 
     // Buttons
     toggleNavbarBtn = new Button("✕");
-    toggleNavbarBtn.setFont(Font.font("System", 12));
-    toggleNavbarBtn.setPrefSize(50, 38);
     toggleNavbarBtn.getStyleClass().addAll("toggle-navbar-btn", "open");
     toggleNavbarBtn.setOnAction(e -> toggleSidebar());
 
@@ -597,6 +582,7 @@ public class MainScene {
    * </p>
    */
   private void toggleFullscreen() {
+    primaryStage.setFullScreenExitHint("");
     primaryStage.setFullScreen(!primaryStage.isFullScreen());
   }
 

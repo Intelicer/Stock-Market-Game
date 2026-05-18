@@ -13,10 +13,20 @@ public class GameController {
 
   private GameState gameState;
 
+  /**
+   * Constructs a GameController with the given GameState.
+   *
+   * @param gameState the game state to use for game loop operations
+   */
   public GameController(GameState gameState) {
     this.gameState = gameState;
   }
 
+  /**
+   * Sets or updates the GameState used for game loop operations.
+   *
+   * @param gameState the new game state
+   */
   public void setGameState(GameState gameState) {
     this.gameState = gameState;
   }

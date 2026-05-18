@@ -3,7 +3,6 @@ package edu.ntnu.iir.bidata.ui.view;
 import edu.ntnu.iir.bidata.controller.GameState;
 import edu.ntnu.iir.bidata.controller.NavigationController;
 import edu.ntnu.iir.bidata.model.Stock;
-import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.BadgeFactory;
 import edu.ntnu.iir.bidata.ui.ButtonFactory;
 import edu.ntnu.iir.bidata.ui.CardFactory;
@@ -20,7 +19,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
 
 import java.util.List;
 import java.util.Map;
@@ -34,8 +32,6 @@ import java.util.function.BiConsumer;
  */
 public class DashboardView {
 
-  private static final String FONT_MONO = "Monospace";
-  private static final String FONT_SYS = "System";
   private static final String KEY_WINNERS = "winners";
   private static final String KEY_LOSERS = "losers";
 
@@ -79,7 +75,7 @@ public class DashboardView {
     VBox tableBox = new VBox(8);
 
     HBox headerRow = new HBox();
-    headerRow.setPadding(new Insets(0, 10, 6, 10));
+    headerRow.getStyleClass().add("table-header-row");
     Label stockHeader = TableFactory.createTableHeader("Stock", 250);
     HBox.setHgrow(stockHeader, Priority.ALWAYS);
     stockHeader.setMaxWidth(Double.MAX_VALUE);
@@ -101,21 +97,17 @@ public class DashboardView {
 
       VBox stockInfo = new VBox(2);
       Label symbolLabel = new Label(stock.getStockLabel() + " - " + stock.getName());
-      symbolLabel.setFont(Font.font(FONT_MONO, 13));
-      symbolLabel.setTextFill(AppTheme.TEXT);
+      symbolLabel.getStyleClass().add("label-mono");
       Label exchangeLabel = new Label("Listed on " + state.getExchangeName());
-      exchangeLabel.setFont(Font.font(FONT_SYS, 11));
-      exchangeLabel.setTextFill(AppTheme.MUTED2);
+      exchangeLabel.getStyleClass().add("label-sub");
       stockInfo.getChildren().addAll(symbolLabel, exchangeLabel);
       stockInfo.setPrefWidth(250);
       stockInfo.setMaxWidth(Double.MAX_VALUE);
       HBox.setHgrow(stockInfo, Priority.ALWAYS);
 
       Label priceLabel = new Label(FormatUtils.formatCurrency(price));
-      priceLabel.setFont(Font.font(FONT_MONO, 13));
-      priceLabel.setTextFill(AppTheme.TEXT);
+      priceLabel.getStyleClass().addAll("label-mono", "label-right");
       priceLabel.setPrefWidth(100);
-      priceLabel.setAlignment(Pos.CENTER_RIGHT);
 
       Label deltaLabel = BadgeFactory.createPill(
           (delta >= 0 ? "▲ " : "▼ ") + FormatUtils.formatPercent(delta), delta >= 0, delta < 0);
@@ -185,8 +177,7 @@ public class DashboardView {
     HBox pnlContent = new HBox(8);
     pnlContent.setAlignment(Pos.CENTER_LEFT);
     Label pnlValue = new Label(FormatUtils.formatCurrency(pnl));
-    pnlValue.setFont(Font.font(FONT_MONO, 13));
-    pnlValue.setTextFill(AppTheme.TEXT);
+    pnlValue.getStyleClass().add("label-mono");
     Label pnlPill = BadgeFactory.createPill(
         (pnl >= 0 ? "▲ " : "▼ ") + FormatUtils.formatPercent(pnlPct), pnl >= 0, pnl < 0);
     pnlContent.getChildren().addAll(pnlValue, pnlPill);
@@ -205,8 +196,7 @@ public class DashboardView {
     Label hint = new Label(
         "Calculations use PurchaseCalculator (0.5% commission) and SaleCalculator (1% commission + 30% tax on profit).");
     hint.setWrapText(true);
-    hint.setFont(Font.font(FONT_SYS, 12));
-    hint.setTextFill(AppTheme.MUTED2);
+    hint.getStyleClass().add("label-muted");
     VBox.setMargin(hint, new Insets(12, 0, 0, 0));
 
     rightCard.getChildren().addAll(header, metrics1, metrics2, hint);
@@ -230,8 +220,7 @@ public class DashboardView {
 
     if (history.size() < 2) {
       Label noData = new Label("Advance the week to start building your net worth chart.");
-      noData.setFont(Font.font(FONT_SYS, 12));
-      noData.setTextFill(AppTheme.MUTED2);
+      noData.getStyleClass().add("label-muted");
       noData.setWrapText(true);
       return new VBox(12, noData, summary);
     }
@@ -271,8 +260,7 @@ public class DashboardView {
     chart.getData().add(refSeries);
 
     Label note = new Label("One snapshot per week advance — intra-week trades are not plotted.");
-    note.setFont(Font.font(FONT_SYS, 11));
-    note.setTextFill(AppTheme.MUTED2);
+    note.getStyleClass().add("label-sub");
     VBox.setMargin(note, new Insets(4, 0, 0, 0));
 
     VBox container = new VBox(chart, summary, note);

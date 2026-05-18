@@ -3,6 +3,7 @@ package edu.ntnu.iir.bidata.model;
 import edu.ntnu.iir.bidata.model.exception.InvalidStockInfoException;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -59,7 +60,7 @@ public class Stock {
    */
   private void setStockLabel(String stockLabel) {
     if (stockLabel == null || stockLabel.isBlank()) {
-      throw new InvalidStockInfoException("Stock name cannot be null or blank");
+      throw new InvalidStockInfoException("Stock label cannot be null or blank");
     }
     this.stockLabel = stockLabel;
   }
@@ -153,7 +154,7 @@ public class Stock {
         throw new InvalidStockInfoException("Stock price cannot be null or negative");
       }
     }
-    this.price = price;
+    this.price = new ArrayList<>(price);
   }
 
   /**

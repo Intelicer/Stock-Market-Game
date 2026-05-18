@@ -1,0 +1,130 @@
+@startuml use-case-diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor White
+  BorderColor #555
+  ArrowColor #555
+}
+skinparam actor {
+  BackgroundColor #DDEEFF
+  BorderColor #336699
+}
+
+actor Player
+actor "File System" as FS
+actor "Stock Exchange" as Exchange
+
+rectangle "Millions — Stock Trading Game" {
+
+  ' ── Authentication ──────────────────────────────
+  package "Authentication" {
+    usecase "Create Player Profile" as UC_CreateProfile
+    usecase "Load Saved Game" as UC_LoadSave
+    usecase "Save Game" as UC_SaveGame
+    usecase "Log Out" as UC_Logout
+  }
+
+  ' ── Market ──────────────────────────────────────
+  package "Market" {
+    usecase "Browse All Stocks" as UC_BrowseStocks
+    usecase "Search Stocks" as UC_SearchStocks
+    usecase "View Market Movers\n(Gainers & Losers)" as UC_Movers
+    usecase "View Stock Price History" as UC_PriceHistory
+  }
+
+  ' ── Trading ─────────────────────────────────────
+  package "Trading" {
+    usecase "Buy Shares" as UC_Buy
+    usecase "Sell Shares" as UC_Sell
+    usecase "Liquidate Entire Portfolio" as UC_Liquidate
+    usecase "Calculate Trade Cost / Revenue" as UC_Calculate
+    usecase "Validate Trade Order" as UC_Validate
+  }
+
+  ' ── Portfolio ───────────────────────────────────
+  package "Portfolio" {
+    usecase "View Portfolio Holdings" as UC_ViewPortfolio
+    usecase "View Position Gains / Losses" as UC_ViewGains
+  }
+
+  ' ── Transaction History ─────────────────────────
+  package "Transaction History" {
+    usecase "View All Transactions" as UC_ViewTx
+    usecase "View Transaction Details\n(fees, tax, net proceeds)" as UC_TxDetails
+  }
+
+  ' ── Game Progression ────────────────────────────
+  package "Game Progression" {
+    usecase "Advance Week" as UC_AdvanceWeek
+    usecase "Update Stock Prices" as UC_UpdatePrices
+    usecase "Track Net Worth Over Time" as UC_NetWorth
+    usecase "View Player Status\n(Novice / Investor / Speculator)" as UC_Status
+  }
+
+  ' ── Dashboard ───────────────────────────────────
+  package "Dashboard" {
+    usecase "View Dashboard Summary\n(cash, net worth, week, status)" as UC_Dashboard
+    usecase "Navigate Between Views" as UC_Navigate
+  }
+
+}
+
+' Layout helpers: keep the diagram in two columns
+UC_CreateProfile -[hidden]-> UC_BrowseStocks
+UC_BrowseStocks -[hidden]-> UC_Buy
+UC_Buy -[hidden]-> UC_ViewPortfolio
+UC_ViewPortfolio -[hidden]-> UC_ViewTx
+UC_ViewTx -[hidden]-> UC_AdvanceWeek
+UC_AdvanceWeek -[hidden]-> UC_Dashboard
+
+' ── Player associations ──────────────────────────
+Player --> UC_CreateProfile
+Player --> UC_LoadSave
+Player --> UC_Logout
+
+Player --> UC_BrowseStocks
+Player --> UC_SearchStocks
+Player --> UC_Movers
+Player --> UC_PriceHistory
+
+Player --> UC_Buy
+Player --> UC_Sell
+Player --> UC_Liquidate
+
+Player --> UC_ViewPortfolio
+Player --> UC_ViewTx
+
+Player --> UC_AdvanceWeek
+Player --> UC_NetWorth
+Player --> UC_Status
+
+Player --> UC_Dashboard
+Player --> UC_Navigate
+
+' ── File System associations ─────────────────────
+UC_SaveGame --> FS
+UC_LoadSave --> FS
+UC_CreateProfile .> UC_SaveGame : <<include>>
+
+' ── Exchange associations ────────────────────────
+UC_AdvanceWeek .> UC_UpdatePrices : <<include>>
+UC_UpdatePrices --> Exchange
+
+' ── Trade flow includes ──────────────────────────
+UC_Buy .> UC_Calculate  : <<include>>
+UC_Buy .> UC_Validate   : <<include>>
+UC_Sell .> UC_Calculate : <<include>>
+UC_Sell .> UC_Validate  : <<include>>
+
+' ── Portfolio extends ────────────────────────────
+UC_ViewPortfolio .> UC_ViewGains : <<extend>>
+
+' ── Transaction extends ──────────────────────────
+UC_ViewTx .> UC_TxDetails : <<extend>>
+
+' ── Save on advance ─────────────────────────────
+UC_AdvanceWeek .> UC_SaveGame : <<include>>
+
+@enduml
