@@ -24,8 +24,8 @@ import java.util.function.BiConsumer;
 
 /**
  * Renders the market view.
- * <p>
- * Left panel: scrollable stock table with buy/sell actions.
+ *
+ * <p>Left panel: scrollable stock table with buy/sell actions.
  * Right panel: market signals showing top winners and losers.
  * </p>
  */
@@ -41,6 +41,8 @@ public class MarketView {
   private final BiConsumer<String, Stock> onOpenTradeDialog;
 
   /**
+   * Constructs a MarketView that renders the market panels and handles trade actions.
+   *
    * @param state                the current game state
    * @param navigationController source of UI state (search query)
    * @param leftCard             container for left panel content

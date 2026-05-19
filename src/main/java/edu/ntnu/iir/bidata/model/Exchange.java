@@ -111,7 +111,9 @@ public class Exchange {
    * @param week the week number to restore
    */
   public void setWeek(int week) {
-    if (week <= 0) throw new IllegalArgumentException("Week must be positive.");
+    if (week <= 0) {
+      throw new IllegalArgumentException("Week must be positive.");
+    }
     this.week = week;
   }
 
@@ -192,17 +194,23 @@ public class Exchange {
    */
   public boolean sellPartial(String stockSymbol, BigDecimal quantity, Player player) {
     List<Share> holdings = player.getPortfolio().getShares(stockSymbol);
-    if (holdings.isEmpty()) return false;
+    if (holdings.isEmpty()) {
+      return false;
+    }
 
     BigDecimal totalOwned = BigDecimal.ZERO;
     for (Share s : holdings) {
       totalOwned = totalOwned.add(s.getQuantity());
     }
-    if (totalOwned.compareTo(quantity) < 0) return false;
+    if (totalOwned.compareTo(quantity) < 0) {
+      return false;
+    }
 
     BigDecimal remaining = quantity;
     for (Share s : holdings) {
-      if (remaining.compareTo(BigDecimal.ZERO) <= 0) break;
+      if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
+        break;
+      }
       BigDecimal toSell = remaining.min(s.getQuantity());
       if (toSell.compareTo(s.getQuantity()) == 0) {
         sell(s, player);

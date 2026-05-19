@@ -1,6 +1,5 @@
 package edu.ntnu.iir.bidata.ui;
 
-
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -37,20 +36,19 @@ import edu.ntnu.iir.bidata.util.FormatUtils;
 
 /**
  * Main game scene for the Millions application.
- * <p>
- * This class orchestrates the primary game UI, including:
+ *
+ * <p>This class orchestrates the primary game UI, including:
  * - Sidebar navigation with player info and action buttons
  * - Main content area with dynamic view rendering (dashboard, market, portfolio, transactions)
  * - Top bar with view titles, search functionality, and game action buttons
  * - Toast notifications, trade dialogs, and fullscreen toggle
  * </p>
- * <p>
- * Works with GameController for game logic, ViewRenderer for content rendering,
+ *
+ * <p>Works with GameController for game logic, ViewRenderer for content rendering,
  * and TradeDialog for buy/sell interactions.
  * </p>
  */
 public class MainScene {
-
 
   // Game state and controllers
   private final GameState state;
@@ -91,10 +89,11 @@ public class MainScene {
 
   /**
    * Constructs a MainScene with all necessary dependencies.
-   * <p>
-   * Initializes the GameController and stores references to state, controllers, and stage.
+   *
+   * <p>Initializes the GameController and stores references to state, controllers, and stage.
    * Does not create the UI until createScene() is called.
    * </p>
+   *
    * @param state the GameState containing all game data
    * @param authController the authentication controller for logout
    * @param navigationController the navigation controller for view management
@@ -117,18 +116,19 @@ public class MainScene {
 
   /**
    * Creates and returns the main game scene.
-   * <p>
-   * Constructs the complete UI layout including:
+   *
+   * <p>Constructs the complete UI layout including:
    * - Animated background with gradient orbs
    * - Sidebar with navigation, player info, and controls
    * - Main area with top bar and dual-panel content grid
    * - Toast notification container
    * - Dialog overlay for modals
    * </p>
-   * <p>
-   * Initializes ViewRenderer, TradeDialog, and loads CSS stylesheet.
+   *
+   * <p>Initializes ViewRenderer, TradeDialog, and loads CSS stylesheet.
    * Calls render() once to display initial state.
    * </p>
+   *
    * @return the configured main Scene
    */
   public Scene createScene() {
@@ -184,13 +184,14 @@ public class MainScene {
 
   /**
    * Creates the sidebar navigation panel.
-   * <p>
-   * Includes:
+   *
+   * <p>Includes:
    * - Brand header (logo and "Millions" title)
    * - Navigation buttons (Dashboard, Market, Portfolio, Transactions) with dynamic chips
    * - Meta panel showing player name, cash, net worth, and status
    * - Bottom action buttons (fullscreen toggle, logout)
    * </p>
+   *
    * @return a VBox containing the sidebar content
    */
   private VBox createSidebar() {
@@ -221,10 +222,14 @@ public class MainScene {
     holdingsChip = BadgeFactory.createChip("0");
     txChip = BadgeFactory.createChip("0");
 
-    Button dashBtn = ButtonFactory.createNavButton("/images/dashboard.png", "Dashboard", weekChip);
-    Button marketBtn = ButtonFactory.createNavButton("/images/shopping-cart.png", "Market", listedChip);
-    Button portfolioBtn = ButtonFactory.createNavButton("/images/briefcase.png", "Portfolio", holdingsChip);
-    Button txBtn = ButtonFactory.createNavButton("/images/transaction.png", "Transactions", txChip);
+    Button dashBtn = ButtonFactory.createNavButton("/images/dashboard.png",
+            "Dashboard", weekChip);
+    Button marketBtn = ButtonFactory.createNavButton("/images/shopping-cart.png",
+            "Market", listedChip);
+    Button portfolioBtn = ButtonFactory.createNavButton("/images/briefcase.png",
+            "Portfolio", holdingsChip);
+    Button txBtn = ButtonFactory.createNavButton("/images/transaction.png",
+            "Transactions", txChip);
 
     navButtons.put("dashboard", dashBtn);
     navButtons.put("market", marketBtn);
@@ -268,13 +273,14 @@ public class MainScene {
 
   /**
    * Creates the meta information panel for the sidebar.
-   * <p>
-   * Displays player information including:
+   *
+   * <p>Displays player information including:
    * - Player name
    * - Current cash balance
    * - Net worth (total portfolio value)
    * - Player status
    * </p>
+   *
    * @return a VBox containing the formatted meta panel
    */
   private VBox createMetaPanel() {
@@ -297,12 +303,13 @@ public class MainScene {
 
   /**
    * Creates the main content area with top bar and dual-panel grid.
-   * <p>
-   * Layout structure:
+   *
+   * <p>Layout structure:
    * - Top bar: view title, subtitle, search box, and action buttons
    * - Content grid: left card (primary content), right card (secondary/summary content)
    * Both cards grow to fill available space vertically.
    * </p>
+   *
    * @return a VBox containing the main area layout
    */
   private VBox createMainArea() {
@@ -335,14 +342,15 @@ public class MainScene {
 
   /**
    * Creates the top bar with view title, search, and action buttons.
-   * <p>
-   * Top bar includes:
+   *
+   * <p>Top bar includes:
    * - View title and subtitle (changes based on current view)
    * - Search box (only visible in Market, Portfolio, Transactions views)
    * - Toggle sidebar button (☰)
    * - Game action buttons: Advance week, Liquidate, Save
    * Search field updates GameState and re-renders applicable views.
    * </p>
+   *
    * @return an HBox containing the top bar layout
    */
   private HBox createTopbar() {
@@ -391,26 +399,31 @@ public class MainScene {
     toggleNavbarBtn.getStyleClass().addAll("toggle-navbar-btn", "open");
     toggleNavbarBtn.setOnAction(e -> toggleSidebar());
 
-    Button advanceBtn = ButtonFactory.createButtonWithIcon("/images/forward.png", "Advance week", true, false);
+    Button advanceBtn = ButtonFactory.createButtonWithIcon("/images/forward.png", "Advance week",
+            true, false);
     advanceBtn.setOnAction(e -> advanceWeek());
 
-    Button liquidateBtn = ButtonFactory.createButtonWithIcon("/images/cash-flow.png", "Liquidate", false, true);
+    Button liquidateBtn = ButtonFactory.createButtonWithIcon("/images/cash-flow.png", "Liquidate",
+            false, true);
     liquidateBtn.setOnAction(e -> liquidateAll());
 
-    Button saveBtn = ButtonFactory.createButtonWithIcon("/images/save-file.png", "Save", false, false);
+    Button saveBtn = ButtonFactory.createButtonWithIcon("/images/save-file.png", "Save",
+            false, false);
     saveBtn.setOnAction(e -> saveArchive());
 
-    topbar.getChildren().addAll(title, spacer, searchBox, toggleNavbarBtn, advanceBtn, liquidateBtn, saveBtn);
+    topbar.getChildren().addAll(title, spacer, searchBox, toggleNavbarBtn, advanceBtn,
+            liquidateBtn, saveBtn);
 
     return topbar;
   }
 
   /**
    * Displays a temporary toast notification message.
-   * <p>
-   * The toast animates in over 180ms, stays visible for 2.2 seconds, then fades out.
+   *
+   * <p>The toast animates in over 180ms, stays visible for 2.2 seconds, then fades out.
    * Animation: slide up + fade in, then fade out.
    * </p>
+   *
    * @param message the notification message to display
    */
   private void showToast(String message) {
@@ -437,11 +450,12 @@ public class MainScene {
 
   /**
    * Switches the current view and updates UI accordingly.
-   * <p>
-   * Uses NavigationController to manage view state.
+   *
+   * <p>Uses NavigationController to manage view state.
    * Updates navigation button styles (adds/removes 'active' class).
    * Calls render() to update content based on new view.
    * </p>
+   *
    * @param view the view to switch to ("dashboard", "market", "portfolio", "transactions")
    */
   private void setView(String view) {
@@ -462,8 +476,8 @@ public class MainScene {
 
   /**
    * Refreshes the entire UI to reflect current game state.
-   * <p>
-   * Updates:
+   *
+   * <p>Updates:
    * - Sidebar chips (week, listed stocks, holdings, transactions)
    * - Player info (cash, net worth)
    * - Top bar title and subtitle based on current view
@@ -517,9 +531,10 @@ public class MainScene {
 
   /**
    * Opens the trade dialog for buying or selling a stock.
-   * <p>
-   * Delegates to TradeDialog.open() with trade type and stock details.
+   *
+   * <p>Delegates to TradeDialog.open() with trade type and stock details.
    * </p>
+   *
    * @param type "buy" to open buy dialog, "sell" to open sell dialog
    * @param stock the Stock to trade
    */
@@ -529,8 +544,8 @@ public class MainScene {
 
   /**
    * Advances the game to the next week.
-   * <p>
-   * Uses GameController.advanceWeek() to update game state.
+   *
+   * <p>Uses GameController.advanceWeek() to update game state.
    * Shows toast notification with new week number.
    * Calls render() to refresh UI with updated prices and data.
    * </p>
@@ -543,8 +558,8 @@ public class MainScene {
 
   /**
    * Liquidates all current holdings (sells all shares at market price).
-   * <p>
-   * Uses GameController.liquidateAll() to execute the liquidation.
+   *
+   * <p>Uses GameController.liquidateAll() to execute the liquidation.
    * Shows appropriate toast message (success or "nothing to liquidate").
    * Calls render() to refresh UI with updated portfolio and cash.
    * </p>
@@ -560,8 +575,8 @@ public class MainScene {
 
   /**
    * Saves the current game state to a JSON archive file.
-   * <p>
-   * Uses ArchiveFileHandler.saveToDefaultFolder() to persist player data.
+   *
+   * <p>Uses ArchiveFileHandler.saveToDefaultFolder() to persist player data.
    * Saves to the "savedplayers/" directory.
    * Shows success or error message via toast notification.
    * </p>
@@ -577,9 +592,8 @@ public class MainScene {
 
   /**
    * Toggles the stage between normal and fullscreen mode.
-   * <p>
-   * Uses Stage.setFullScreen() to switch states.
-   * </p>
+   *
+   * <p>Uses Stage.setFullScreen() to switch states.</p>
    */
   private void toggleFullscreen() {
     primaryStage.setFullScreenExitHint("");
@@ -588,8 +602,8 @@ public class MainScene {
 
   /**
    * Toggles the sidebar visibility with smooth animation.
-   * <p>
-   * Animation duration: 300ms for both show and hide.
+   *
+   * <p>Animation duration: 300ms for both show and hide.
    * When hiding, sidebar is set to unmanaged to prevent layout gaps.
    * When showing, sidebar is set to managed again.
    * </p>
@@ -628,8 +642,8 @@ public class MainScene {
 
   /**
    * Logs out the current player.
-   * <p>
-   * Uses AuthController to handle logout.
+   *
+   * <p>Uses AuthController to handle logout.
    * Shows toast confirmation.
    * Invokes onLogout callback to return to login scene.
    * </p>

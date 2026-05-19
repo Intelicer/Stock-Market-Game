@@ -23,8 +23,8 @@ import java.util.function.Consumer;
 
 /**
  * Renders the portfolio view.
- * <p>
- * Left panel: holdings table with unrealized P/L per share.
+ *
+ * <p>Left panel: holdings table with unrealized P/L per share.
  * Right panel: portfolio summary and quick-navigation actions.
  * </p>
  */
