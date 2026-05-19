@@ -48,6 +48,13 @@ class ArchiveParser {
     BigDecimal gross;
   }
 
+  /**
+   * Reads and returns the player name from a JSON save file.
+   *
+   * @param file the JSON file to read
+   * @return the player name, or an empty string if not found
+   * @throws IOException if an I/O error occurs
+   */
   static String readPlayerName(File file) throws IOException {
     try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
       return reader.lines()
@@ -59,6 +66,13 @@ class ArchiveParser {
     }
   }
 
+  /**
+   * Parses a JSON save file and returns a PlayerSave object.
+   *
+   * @param file the JSON file to parse
+   * @return the parsed PlayerSave object
+   * @throws IOException if an I/O error occurs
+   */
   static PlayerSave parsePlayerJson(File file) throws IOException {
     PlayerSave ps = new PlayerSave();
     boolean inPortfolio = false;
@@ -85,6 +99,13 @@ class ArchiveParser {
     return ps;
   }
 
+  /**
+   * Parses a JSON file and returns a list of transaction records.
+   *
+   * @param file the JSON file to parse
+   * @return a list of TxRecord objects
+   * @throws IOException if an I/O error occurs
+   */
   static List<TxRecord> parseTransactionsJson(File file) throws IOException {
     if (!file.exists()) {
       return List.of();
@@ -129,6 +150,13 @@ class ArchiveParser {
     }
   }
 
+  /**
+   * Loads stock price history from a JSON file into the given exchange.
+   *
+   * @param file     the JSON file to read
+   * @param exchange the Exchange to update
+   * @throws IOException if an I/O error occurs
+   */
   static void loadStocksJson(File file, Exchange exchange) throws IOException {
     if (!file.exists()) {
       return;
@@ -146,6 +174,14 @@ class ArchiveParser {
     }
   }
 
+  /**
+   * Reconstructs a Transaction object from a transaction record and exchange.
+   *
+   * @param tr       the transaction record
+   * @param exchange the Exchange to use for stock lookup
+   * @return the reconstructed Transaction
+   * @throws IOException if reconstruction fails
+   */
   static Transaction reconstructTransaction(TxRecord tr, Exchange exchange) throws IOException {
     try {
       if ("BUY".equals(tr.type)) {
@@ -163,6 +199,13 @@ class ArchiveParser {
     }
   }
 
+  /**
+   * Parses a file containing net worth history and returns it as a list of double arrays.
+   *
+   * @param file the file to parse
+   * @return a list of double arrays representing net worth history
+   * @throws IOException if an I/O error occurs
+   */
   static List<double[]> parseNetWorthHistory(File file) throws IOException {
     List<double[]> history = new ArrayList<>();
     for (String rawLine : readLines(file)) {
@@ -212,6 +255,10 @@ class ArchiveParser {
       return BigDecimal.ZERO;
     }
     String val = line.substring(colon + 1).trim().replaceAll("[,}\\]].*", "").trim();
+    val = val.replaceAll("[^0-9eE.\\-]", "");
+    if (val.isEmpty()) {
+      return BigDecimal.ZERO;
+    }
     return new BigDecimal(val);
   }
 
