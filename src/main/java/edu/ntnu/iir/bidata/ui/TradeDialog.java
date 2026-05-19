@@ -26,8 +26,8 @@ import java.util.function.Consumer;
 
 /**
  * Handles the trade dialog for buying and selling stocks.
- * <p>
- * Displayed as an in-app modal overlay. Delegates all trade execution and
+ *
+ * <p>Displayed as an in-app modal overlay. Delegates all trade execution and
  * validation to {@link TradeController}; uses {@link FormatUtils} for display.
  * After a successful trade the Exchange observer registered in MainScene
  * triggers the UI refresh automatically — no explicit render callback needed.
@@ -42,6 +42,8 @@ public class TradeDialog {
   private StackPane currentOverlay;
 
   /**
+   * Constructs a TradeDialog for handling buy and sell stock operations.
+   *
    * @param tradeController  controller for buy/sell execution and validation
    * @param showToast        callback to display toast notifications
    * @param overlayContainer the StackPane where the dialog overlay is added
@@ -81,7 +83,9 @@ public class TradeDialog {
     backdrop.getStyleClass().add("trade-backdrop");
     backdrop.setAlignment(Pos.CENTER);
     backdrop.setOnMouseClicked(e -> {
-      if (e.getTarget() == backdrop) closeDialog();
+      if (e.getTarget() == backdrop) {
+        closeDialog();
+      }
     });
 
     VBox modal = new VBox(10);

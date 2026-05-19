@@ -50,10 +50,14 @@ public final class FormatUtils {
    */
   public static double getPriceDeltaPercent(Stock stock) {
     BigDecimal change = stock.getLatestPriceChange();
-    if (change.compareTo(BigDecimal.ZERO) == 0) return 0;
+    if (change.compareTo(BigDecimal.ZERO) == 0) {
+      return 0;
+    }
     BigDecimal current = stock.getSalesPrice();
     BigDecimal previous = current.subtract(change);
-    if (previous.compareTo(BigDecimal.ZERO) <= 0) return 0;
+    if (previous.compareTo(BigDecimal.ZERO) <= 0) {
+      return 0;
+    }
     return change.divide(previous, 6, RoundingMode.HALF_UP).doubleValue();
   }
 }

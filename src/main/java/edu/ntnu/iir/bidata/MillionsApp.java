@@ -23,20 +23,20 @@ import java.util.logging.Logger;
 
 /**
  * Main application class for the Millions stock trading game.
- * <p>
- * This is the entry point for the JavaFX desktop application. It manages the overall
+ *
+ * <p>This is the entry point for the JavaFX desktop application. It manages the overall
  * application lifecycle, including initialization of controllers, loading/saving game state,
  * and switching between the login scene and main game scene.
  * </p>
- * <p>
- * Application Flow:
+ *
+ * <p>Application Flow:
  * 1. start() → shows LoginScene
  * 2. User creates or loads player → showMainScene()
  * 3. Player plays game with full UI (dashboard, market, portfolio, transactions)
  * 4. Player logs out → showLoginScene() (returns to step 2)
  * </p>
- * <p>
- * Responsibilities:
+ *
+ * <p>Responsibilities:
  * - Initialize JavaFX stage and manage scene transitions
  * - Create and manage Exchange (market) and Player models
  * - Load initial stock data from S&P 500 CSV
@@ -61,10 +61,11 @@ public class MillionsApp extends Application {
 
   /**
    * Initializes and starts the JavaFX application.
-   * <p>
-   * Called by JavaFX runtime after stage initialization.
+   *
+   * <p>Called by JavaFX runtime after stage initialization.
    * Sets up controllers and displays the login scene.
    * </p>
+   *
    * @param primaryStage the primary stage provided by JavaFX
    */
   @Override
@@ -88,8 +89,8 @@ public class MillionsApp extends Application {
 
   /**
    * Displays the login scene where players can create a new character or load an existing one.
-   * <p>
-   * Preserves window width/height from previous scene if available.
+   *
+   * <p>Preserves window width/height from previous scene if available.
    * LoginScene provides callbacks to showMainScene() when a player is authenticated.
    * </p>
    */
@@ -111,8 +112,8 @@ public class MillionsApp extends Application {
 
   /**
    * Displays the main game scene with full UI after successful authentication.
-   * <p>
-   * This method orchestrates the transition from login to gameplay by:
+   *
+   * <p>This method orchestrates the transition from login to gameplay by:
    * 1. Retrieving player info from AuthController
    * 2. Creating/loading Exchange with S&P 500 stocks from CSV
    * 3. Loading or creating Player model (persists save files if available)
@@ -121,8 +122,8 @@ public class MillionsApp extends Application {
    * 6. Creating and displaying MainScene
    * 7. Preserving window dimensions from previous scene
    * </p>
-   * <p>
-   * Game State Lifecycle:
+   *
+   * <p>Game State Lifecycle:
    * - Exchange initialized fresh each game (prices randomized on advanceWeek)
    * - Player data loaded from ArchiveFileHandler if save exists, otherwise created new
    * - GameState acts as facade binding Player, Exchange, and UI together
@@ -168,15 +169,16 @@ public class MillionsApp extends Application {
 
   /**
    * Loads the initial list of stocks from the S&P 500 CSV resource file.
-   * <p>
-   * The CSV file is located at src/main/resources/data/sp500.csv and contains
+   *
+   * <p>The CSV file is located at src/main/resources/data/sp500.csv and contains
    * stock symbol, company name, and other market data.
    * All stocks are created with the same initial price and are ready for trading.
    * </p>
-   * <p>
-   * If loading fails, prints error to stderr and terminates the application.
+   *
+   * <p>If loading fails, prints error to stderr and terminates the application.
    * This is intentional because the game cannot function without market data.
    * </p>
+   *
    * @return list of Stock objects loaded from sp500.csv
    */
   private List<Stock> createInitialStocks() {
@@ -192,9 +194,10 @@ public class MillionsApp extends Application {
 
   /**
    * Entry point for the application.
-   * <p>
-   * Launches the JavaFX application, which triggers the start() method.
+   *
+   * <p>Launches the JavaFX application, which triggers the start() method.
    * </p>
+   *
    * @param args command-line arguments (unused)
    */
   public static void main(String[] args) {
