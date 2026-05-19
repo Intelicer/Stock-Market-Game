@@ -17,6 +17,15 @@ class StockCsvParser {
 
     private StockCsvParser() {}
 
+    /**
+     * Parses all valid stock lines from the given reader into a list of Stock objects.
+     * Skips lines that are blank or start with '#'.
+     *
+     * @param reader the BufferedReader to read CSV lines from
+     * @return a list of parsed Stock objects
+     * @throws IOException if an I/O error occurs
+     * @throws InvalidStockInfoException if a line is invalid
+     */
     static List<Stock> parse(BufferedReader reader) throws IOException {
         List<Stock> stocks = new ArrayList<>();
         String line;

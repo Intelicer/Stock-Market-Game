@@ -24,6 +24,13 @@ class ArchiveSerializer {
 
     private ArchiveSerializer() {}
 
+    /**
+     * Serializes the player state to a JSON file.
+     *
+     * @param state the current game state
+     * @param file  the file to write to
+     * @throws IOException if an I/O error occurs
+     */
     static void savePlayerJson(GameState state, File file) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("{\n");
@@ -50,6 +57,13 @@ class ArchiveSerializer {
         write(file, sb.toString());
     }
 
+    /**
+     * Serializes the transaction history to a JSON file.
+     *
+     * @param state the current game state
+     * @param file  the file to write to
+     * @throws IOException if an I/O error occurs
+     */
     static void saveTransactionsJson(GameState state, File file) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("{\n");
@@ -67,6 +81,13 @@ class ArchiveSerializer {
         write(file, sb.toString());
     }
 
+    /**
+     * Serializes the stock price history to a JSON file.
+     *
+     * @param state the current game state
+     * @param file  the file to write to
+     * @throws IOException if an I/O error occurs
+     */
     static void saveStocksJson(GameState state, File file) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("{\n");
@@ -91,6 +112,13 @@ class ArchiveSerializer {
         write(file, sb.toString());
     }
 
+    /**
+     * Serializes the net worth history to a JSON file.
+     *
+     * @param state the current game state
+     * @param file  the file to write to
+     * @throws IOException if an I/O error occurs
+     */
     static void saveNetWorthHistoryJson(GameState state, File file) throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("{\n");
@@ -134,6 +162,12 @@ class ArchiveSerializer {
         }
     }
 
+    /**
+     * Escapes backslashes and quotes in a string for JSON output.
+     *
+     * @param value the string to escape
+     * @return the escaped string
+     */
     static String escape(String value) {
         return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }

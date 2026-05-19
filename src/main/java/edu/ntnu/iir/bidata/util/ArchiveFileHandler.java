@@ -139,6 +139,13 @@ public class ArchiveFileHandler {
         return ArchiveParser.parseNetWorthHistory(file);
     }
 
+    /**
+     * Sanitizes a player name for use as a file name by replacing all non-alphanumeric,
+     * non-underscore, and non-hyphen characters with underscores.
+     *
+     * @param name the original player name
+     * @return a safe file name string
+     */
     static String safeName(String name) {
         return name.replaceAll("[^a-zA-Z0-9_\\-]", "_");
     }

@@ -19,11 +19,12 @@ public class CardFactory {
 
   /**
    * Creates a metric box with key-value display.
-   * <p>
-   * A card-style box displaying a single metric with a label and value.
+   *
+   * <p>A card-style box displaying a single metric with a label and value.
    * Commonly used to show statistics like "Cash", "Net Worth", etc.
    * Grows horizontally to fill available space.
    * </p>
+   *
    * @param key the metric label (e.g., "Cash", "Holdings value")
    * @param value the metric value as a formatted string
    * @return a styled VBox containing the metric display
@@ -45,11 +46,12 @@ public class CardFactory {
 
   /**
    * Creates a card header with title, subtitle, and optional right content.
-   * <p>
-   * A composite header for card-based UI sections. Typically used at the top of dashboard cards.
+   *
+   * <p>A composite header for card-based UI sections. Typically used at the top of dashboard cards.
    * Left side: Title (bold, large) and subtitle (muted, wrapped)
    * Right side: Optional content (e.g., pills, tabs, buttons)
    * </p>
+   *
    * @param title the main header title
    * @param subtitle descriptive subtitle text
    * @param rightContent optional Node to display on the right (e.g., pill badge, tab buttons)
@@ -79,10 +81,11 @@ public class CardFactory {
 
   /**
    * Creates a meta row for sidebar info panel.
-   * <p>
-   * A row displaying a key-value pair with spacer between them.
+   *
+   * <p>A row displaying a key-value pair with spacer between them.
    * Commonly used in player info sidebar panels.
    * </p>
+   *
    * @param key the label key (e.g., "Cash", "Week")
    * @param value the display value string
    * @return a styled HBox containing the key-value row
@@ -93,10 +96,11 @@ public class CardFactory {
 
   /**
    * Creates a meta row for sidebar info panel with custom value label.
-   * <p>
-   * A row displaying a key-value pair with spacer between them.
+   *
+   * <p>A row displaying a key-value pair with spacer between them.
    * Allows passing a pre-configured Label for the value (useful for conditional styling).
    * </p>
+   *
    * @param key the label key (e.g., "Cash", "Week")
    * @param valueLabel a Label containing the display value
    * @return a styled HBox containing the key-value row
@@ -119,12 +123,13 @@ public class CardFactory {
 
   /**
    * Creates a dialog metric box.
-   * <p>
-   * A metric box variant used in trade dialogs and other modal forms.
+   *
+   * <p>A metric box variant used in trade dialogs and other modal forms.
    * Displays a label and value with dialog-specific styling.
    * Similar to createMetricBox() but with different CSS class.
    * Grows horizontally to fill available space.
    * </p>
+   *
    * @param key the metric label (e.g., "Commission", "Tax")
    * @param valueLabel a Label containing the metric value
    * @return a styled VBox for dialog metric display
