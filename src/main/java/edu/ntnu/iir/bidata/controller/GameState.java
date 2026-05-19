@@ -14,14 +14,14 @@ import java.util.Map;
 
 /**
  * Application-level facade that exposes model data and game operations to the UI.
- * <p>
- * Wraps a {@link Player} and {@link Exchange} to provide convenient access for:
+ *
+ * <p>Wraps a {@link Player} and {@link Exchange} to provide convenient access for:
  * - Player info (name, cash, portfolio, starting money)
  * - Exchange data (stocks, current week, market movers)
  * - Game actions (buy, sell, liquidate, advance week)
  * </p>
- * <p>
- * UI state (current view, search query, dashboard tab) lives in
+ *
+ * <p>UI state (current view, search query, dashboard tab) lives in
  * {@link NavigationController}. Formatting utilities live in
  * {@link edu.ntnu.iir.bidata.util.FormatUtils}.
  * </p>
@@ -33,6 +33,8 @@ public class GameState {
   private final List<double[]> netWorthHistory = new ArrayList<>();
 
   /**
+   * Constructs a new GameState with the given player and exchange models.
+   *
    * @param player   the Player model
    * @param exchange the Exchange model
    */
@@ -41,6 +43,8 @@ public class GameState {
   }
 
   /**
+   * Constructs a new GameState with the given player, exchange, and net worth history.
+   *
    * @param player         the Player model
    * @param exchange       the Exchange model
    * @param initialHistory pre-seeded net worth history (e.g. restored from a save file)
@@ -54,7 +58,6 @@ public class GameState {
       netWorthHistory.add(new double[]{exchange.getWeek(), player.getStartingMoney().doubleValue()});
     }
   }
-
 
   /**
    * Returns the current week of the game.
@@ -156,7 +159,6 @@ public class GameState {
     player.setName(name); 
   }
 
-
   /**
    * Returns the history of net worth snapshots over time.
    * Each entry is a double array containing [week, netWorth].
@@ -166,7 +168,6 @@ public class GameState {
   public List<double[]> getNetWorthHistory() { 
     return netWorthHistory; 
   }
-
 
   /**
    * Calculates the player's current net worth (cash + portfolio value).
@@ -183,7 +184,9 @@ public class GameState {
    * @param query the search string (symbol or company name substring)
    */
   public List<Stock> getFilteredStocks(String query) {
-    if (query == null || query.isEmpty()) return exchange.getAllStocks();
+    if (query == null || query.isEmpty()) {
+      return exchange.getAllStocks();
+    }
     try {
       return exchange.findStocks(query);
     } catch (Exception _) {
@@ -209,7 +212,9 @@ public class GameState {
    * @param symbol the stock symbol to search for
    * @return the Stock object, or null if not found
    */
-  public Stock findStock(String symbol) { return exchange.getStock(symbol); }
+  public Stock findStock(String symbol) {
+    return exchange.getStock(symbol);
+  }
 
   /**
    * Finds a holding (share lot) for the given stock symbol in the player's portfolio.
@@ -236,7 +241,6 @@ public class GameState {
     return total;
   }
 
-
   /**
    * Advances the exchange one week and records a net-worth snapshot.
    */
@@ -252,7 +256,9 @@ public class GameState {
    */
   public boolean liquidateAll() {
     List<Share> shares = new ArrayList<>(player.getPortfolio().getShares());
-    if (shares.isEmpty()) return false;
+    if (shares.isEmpty()) {
+      return false;
+    }
     for (Share share : shares) {
       exchange.sell(share, player);
     }

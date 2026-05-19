@@ -15,8 +15,8 @@ import java.util.function.Consumer;
 
 /**
  * Routes render calls to the appropriate view renderer.
- * <p>
- * Clears both content cards, then delegates to one of:
+ *
+ * <p>Clears both content cards, then delegates to one of:
  * {@link DashboardView}, {@link MarketView}, {@link PortfolioView}, or
  * {@link TransactionsView}. The active view is read from
  * {@link NavigationController}; search / tab UI state is also sourced there.
@@ -33,6 +33,8 @@ public class ViewRenderer {
   private final TransactionsView transactionsView;
 
   /**
+   * Constructs a ViewRenderer that manages and routes rendering to the appropriate view.
+   *
    * @param state                the current game state (domain data)
    * @param navigationController the UI-state controller (current view, search query, tab)
    * @param leftCard             container for left panel content

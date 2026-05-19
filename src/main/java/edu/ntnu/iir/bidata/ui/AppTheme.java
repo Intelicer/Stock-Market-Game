@@ -4,9 +4,10 @@ import javafx.scene.paint.Color;
 
 /**
  * Color constants for the application theme.
- * <p>
- * All visual styling is in styles/app.css — only use these constants for programmatic color values
- * (setTextFill, setFill, etc.) that depend on runtime data or need to be set dynamically in code.
+ *
+ * <p>All visual styling is in styles/app.css — only use these constants for
+ * programmatic color values (setTextFill, setFill, etc.) that depend on runtime
+ * data or need to be set dynamically in code.
  * </p>
  */
 public final class AppTheme {

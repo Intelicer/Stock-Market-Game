@@ -11,10 +11,11 @@ public class BadgeFactory {
 
   /**
    * Creates a chip label with gold styling.
-   * <p>
-   * A small, compact label typically used to display badges or tags.
+   *
+   * <p>A small, compact label typically used to display badges or tags.
    * Font, padding, and colour are defined by the {@code .chip} CSS rule.
    * </p>
+   *
    * @param text the text to display in the chip
    * @return a styled Label representing a chip
    */
@@ -26,11 +27,12 @@ public class BadgeFactory {
 
   /**
    * Creates a pill label with good/bad/neutral styling.
-   * <p>
-   * A rounded label typically used to display status indicators or badges.
+   *
+   * <p>A rounded label typically used to display status indicators or badges.
    * Styling varies based on status: green (good), red (bad), or gray (neutral).
    * Font and padding are defined by the shared {@code .pill-*} CSS rules.
    * </p>
+   *
    * @param text the text to display in the pill
    * @param isGood true to apply green (success) styling
    * @param isBad true to apply red (danger) styling; ignored if isGood is true
@@ -52,11 +54,12 @@ public class BadgeFactory {
 
   /**
    * Creates a toast notification label.
-   * <p>
-   * A toast message for temporary notifications.
+   *
+   * <p>A toast message for temporary notifications.
    * Appearance (background, padding, font, drop shadow) is fully defined by the
    * {@code .toast} CSS rule.
    * </p>
+   *
    * @return a styled Label for toast notifications
    */
   public static Label createToastLabel() {
