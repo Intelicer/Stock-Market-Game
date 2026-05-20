@@ -46,8 +46,8 @@ public class PortfolioView {
    * @param onSetView            callback to switch the active view
    */
   public PortfolioView(GameState state, NavigationController navigationController,
-      VBox leftCard, VBox rightCard,
-      BiConsumer<String, Stock> onOpenTradeDialog, Consumer<String> onSetView) {
+                       VBox leftCard, VBox rightCard,
+                       BiConsumer<String, Stock> onOpenTradeDialog, Consumer<String> onSetView) {
     this.state = state;
     this.navigationController = navigationController;
     this.leftCard = leftCard;
@@ -56,7 +56,9 @@ public class PortfolioView {
     this.onSetView = onSetView;
   }
 
-  /** Renders both panels of the portfolio view. */
+  /**
+   * Renders both panels of the portfolio view.
+   */
   public void render() {
     renderLeft();
     renderRight();
