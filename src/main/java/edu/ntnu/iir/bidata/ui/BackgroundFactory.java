@@ -22,12 +22,13 @@ public class BackgroundFactory {
 
   /**
    * Creates the animated background with gradient orbs.
-   * <p>
-   * Constructs a background composed of:
+   *
+   * <p>Constructs a background composed of:
    * - Linear gradient base (BG0 → BG1 → BG2)
    * - Four animated radial gradient orbs (blue, purple, green, gold) with transparency
    * Each orb continuously animates with smooth transitions for a dynamic visual effect.
    * </p>
+   *
    * @return a StackPane containing the animated background
    */
   public static StackPane createBackground() {
@@ -54,10 +55,9 @@ public class BackgroundFactory {
     blueRect.heightProperty().bind(bg.heightProperty());
     blueRect.setFill(blueOrb);
 
-    RadialGradient purpleOrb = new RadialGradient(0, 0, 0.92, 0.15, 0.40, true, CycleMethod.NO_CYCLE,
-        new Stop(0, Color.web("#BC8CFF", 0.08)),
-        new Stop(0.4, Color.web("#E07AB5", 0.04)),
-        new Stop(1, Color.TRANSPARENT));
+    RadialGradient purpleOrb = new RadialGradient(0, 0, 0.92, 0.15, 0.40,
+            true, CycleMethod.NO_CYCLE, new Stop(0, Color.web("#BC8CFF", 0.08)),
+            new Stop(0.4, Color.web("#E07AB5", 0.04)), new Stop(1, Color.TRANSPARENT));
     Rectangle purpleRect = new Rectangle();
     purpleRect.widthProperty().bind(bg.widthProperty());
     purpleRect.heightProperty().bind(bg.heightProperty());
@@ -90,10 +90,11 @@ public class BackgroundFactory {
 
   /**
    * Creates the logo from the stock-market.png image.
-   * <p>
-   * Loads the stock-market.png image file and displays it in a fixed-size (42x42) StackPane.
+   *
+   * <p>Loads the stock-market.png image file and displays it in a fixed-size (42x42) StackPane.
    * Image is preserved to maintain aspect ratio.
    * </p>
+   *
    * @return a StackPane containing the logo ImageView
    */
   public static StackPane createLogo() {

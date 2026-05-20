@@ -23,8 +23,8 @@ import java.util.Set;
 
 /**
  * Renders the transactions view.
- * <p>
- * Left panel: searchable transaction archive in reverse-chronological order.
+ *
+ * <p>Left panel: searchable transaction archive in reverse-chronological order.
  * Right panel: fees and activity summary (commission, tax, trade counts).
  * </p>
  */
@@ -36,6 +36,8 @@ public class TransactionsView {
   private final VBox rightCard;
 
   /**
+   * Constructs a TransactionsView that renders the transactions panels.
+   *
    * @param state                the current game state
    * @param navigationController source of UI state (search query)
    * @param leftCard             container for left panel content

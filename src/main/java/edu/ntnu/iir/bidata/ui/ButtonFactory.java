@@ -22,9 +22,10 @@ public class ButtonFactory {
 
   /**
    * Creates a standard button with primary/danger/default styling.
-   * <p>
-   * Primary buttons are emphasized (typically blue), danger buttons are red.
+   *
+   * <p>Primary buttons are emphasized (typically blue), danger buttons are red.
    * </p>
+   *
    * @param text the button label text
    * @param primary true to apply primary (emphasized) styling
    * @param danger true to apply danger (red) styling; ignored if primary is true
@@ -43,9 +44,10 @@ public class ButtonFactory {
 
   /**
    * Creates a button with an icon and text, with primary/danger/default styling.
-   * <p>
-   * Displays an icon image (18x18) and text in a horizontal layout.
+   *
+   * <p>Displays an icon image (18x18) and text in a horizontal layout.
    * </p>
+   *
    * @param imagePath resource path to the icon image (e.g., "/images/icon.png")
    * @param text the button label text
    * @param primary true to apply primary (emphasized) styling
@@ -81,9 +83,10 @@ public class ButtonFactory {
 
   /**
    * Creates a small button with primary/secondary styling.
-   * <p>
-   * A compact button typically used in tables or inline with other elements.
+   *
+   * <p>A compact button typically used in tables or inline with other elements.
    * </p>
+   *
    * @param text the button label text
    * @param primary true to apply primary (emphasized) styling
    * @return a compact styled Button
@@ -99,9 +102,10 @@ public class ButtonFactory {
 
   /**
    * Creates a tab button with selected/unselected styling.
-   * <p>
-   * A button used in tab bars to switch between views or sections.
+   *
+   * <p>A button used in tab bars to switch between views or sections.
    * </p>
+   *
    * @param text the tab label text
    * @param selected true if this tab is currently active/selected
    * @return a styled tab Button
@@ -117,10 +121,11 @@ public class ButtonFactory {
 
   /**
    * Creates a navigation button with chip. CSS handles hover and active states.
-   * <p>
-   * A full-width navigation button for sidebar menus with icon, text, and a chip badge.
+   *
+   * <p>A full-width navigation button for sidebar menus with icon, text, and a chip badge.
    * Layout: [icon] [text] [spacer] [chip]
    * </p>
+   *
    * @param imagePath resource path to the icon image (e.g., "/images/icon.png")
    * @param text the navigation label text
    * @param chip a Label chip badge (e.g., for notifications or status)

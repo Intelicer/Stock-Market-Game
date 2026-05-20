@@ -6,8 +6,8 @@ import java.util.function.Consumer;
 
 /**
  * Controller for view navigation and UI state management.
- * <p>
- * Owns all transient UI state that does not belong in the domain model:
+ *
+ * <p>Owns all transient UI state that does not belong in the domain model:
  * the active view, the search query, and the active dashboard tab.
  * </p>
  */
@@ -37,26 +37,36 @@ public class NavigationController {
      *
      * @return the view ID
      */
-    public String getId() { return id; }
+    public String getId() {
+      return id;
+    }
+
     /**
      * Returns the display title of this view.
      *
      * @return the view title
      */
-    public String getTitle() { return title; }
+    public String getTitle() {
+      return title;
+    }
+
     /**
      * Returns the display subtitle of this view.
      *
      * @return the view subtitle
      */
-    public String getSubtitle() { return subtitle; }
+    public String getSubtitle() {
+      return subtitle;
+    }
 
     /**
      * Looks up a View by its string ID; falls back to DASHBOARD for unknown values.
      */
     public static View fromId(String id) {
       for (View v : values()) {
-        if (v.id.equals(id)) return v;
+        if (v.id.equals(id)) {
+          return v;
+        }
       }
       return DASHBOARD;
     }
@@ -72,17 +82,20 @@ public class NavigationController {
     // default state initialised via field declarations
   }
 
-
   /**
    * Navigates to the given view and notifies all registered listeners if the view changed.
    *
    * @param view the view to navigate to; defaults to DASHBOARD if null
    */
   public void navigateTo(View view) {
-    if (view == null) view = View.DASHBOARD;
+    if (view == null) {
+      view = View.DASHBOARD;
+    }
     View previous = this.currentView;
     this.currentView = view;
-    if (previous != view) notifyViewChangeListeners(view);
+    if (previous != view) {
+      notifyViewChangeListeners(view);
+    }
   }
 
   /**
@@ -150,7 +163,6 @@ public class NavigationController {
     return currentView.getId().equals(viewId); 
   }
 
-
   /**
    * Navigates to the Dashboard view.
    */
@@ -178,7 +190,6 @@ public class NavigationController {
   public void goToTransactions() { 
     navigateTo(View.TRANSACTIONS); 
   }
-
 
   /**
    * Returns the current search query.

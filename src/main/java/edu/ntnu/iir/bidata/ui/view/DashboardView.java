@@ -26,8 +26,8 @@ import java.util.function.BiConsumer;
 
 /**
  * Renders the dashboard view.
- * <p>
- * Left panel: top market movers table. Right panel: player snapshot with optional net-worth chart.
+ *
+ * <p>Left panel: top market movers table. Right panel: player snapshot with optional net-worth chart.
  * </p>
  */
 public class DashboardView {
@@ -43,6 +43,8 @@ public class DashboardView {
   private final BiConsumer<String, Stock> onOpenTradeDialog;
 
   /**
+   * Constructs a DashboardView that renders the dashboard panels and handles user actions.
+   *
    * @param state                the current game state
    * @param navigationController source of UI state (active dashboard tab)
    * @param leftCard             container for left panel content
@@ -137,8 +139,14 @@ public class DashboardView {
     boolean isStats = "stats".equals(navigationController.getDashboardTab());
     Button overviewTab = ButtonFactory.createTabButton("Overview", !isStats);
     Button graphTab = ButtonFactory.createTabButton("Graph", isStats);
-    overviewTab.setOnAction(e -> { navigationController.setDashboardTab("overview"); onRender.run(); });
-    graphTab.setOnAction(e -> { navigationController.setDashboardTab("stats"); onRender.run(); });
+    overviewTab.setOnAction(e -> {
+      navigationController.setDashboardTab("overview");
+      onRender.run();
+    });
+    graphTab.setOnAction(e -> {
+      navigationController.setDashboardTab("stats");
+      onRender.run();
+    });
     tabs.getChildren().addAll(overviewTab, graphTab);
 
     VBox header = CardFactory.createCardHeader("Player snapshot",
@@ -194,7 +202,8 @@ public class DashboardView {
     );
 
     Label hint = new Label(
-        "Calculations use PurchaseCalculator (0.5% commission) and SaleCalculator (1% commission + 30% tax on profit).");
+        "Calculations use PurchaseCalculator (0.5% commission) and "
+                + "SaleCalculator (1% commission + 30% tax on profit).");
     hint.setWrapText(true);
     hint.getStyleClass().add("label-muted");
     VBox.setMargin(hint, new Insets(12, 0, 0, 0));

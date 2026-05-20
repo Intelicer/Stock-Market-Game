@@ -12,9 +12,10 @@ public class TableFactory {
 
   /**
    * Creates a table header label (left-aligned).
-   * <p>
-   * A table column header with muted styling. Bold font at 13pt.
+   *
+   * <p>A table column header with muted styling. Bold font at 13pt.
    * </p>
+   *
    * @param text the header text
    * @param width the column width
    * @return a styled table header Label
@@ -25,10 +26,11 @@ public class TableFactory {
 
   /**
    * Creates a table header label with optional right alignment.
-   * <p>
-   * A table column header with muted styling and optional right alignment.
+   *
+   * <p>A table column header with muted styling and optional right alignment.
    * Bold font at 13pt.
    * </p>
+   *
    * @param text the header text
    * @param width the column width
    * @param alignRight true to right-align the text (useful for numeric columns)
@@ -46,10 +48,11 @@ public class TableFactory {
 
   /**
    * Creates a styled table row container.
-   * <p>
-   * A horizontally-aligned HBox for displaying a single row of table data.
+   *
+   * <p>A horizontally-aligned HBox for displaying a single row of table data.
    * Applies standard table-row styling; alignment and padding come from CSS.
    * </p>
+   *
    * @return a styled HBox for table row content
    */
   public static HBox createTableRow() {

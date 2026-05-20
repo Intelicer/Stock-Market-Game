@@ -2,8 +2,8 @@ package edu.ntnu.iir.bidata.controller;
 
 /**
  * Controller for main game-loop commands.
- * <p>
- * Intentionally thin: it owns only the two mutating operations that drive the
+ *
+ * <p>Intentionally thin: it owns only the two mutating operations that drive the
  * game loop (advance week, liquidate all). All read-only data queries go
  * directly through {@link GameState}; UI state lives in
  * {@link NavigationController}.
@@ -38,7 +38,9 @@ public class GameController {
    * @throws IllegalStateException if no game state has been set
    */
   public int advanceWeek() {
-    if (gameState == null) throw new IllegalStateException("Game state not initialized");
+    if (gameState == null) {
+      throw new IllegalStateException("Game state not initialized");
+    }
     gameState.advanceWeek();
     return gameState.getWeek();
   }
@@ -50,7 +52,9 @@ public class GameController {
    * @throws IllegalStateException if no game state has been set
    */
   public boolean liquidateAll() {
-    if (gameState == null) throw new IllegalStateException("Game state not initialized");
+    if (gameState == null) {
+      throw new IllegalStateException("Game state not initialized");
+    }
     return gameState.liquidateAll();
   }
 }
