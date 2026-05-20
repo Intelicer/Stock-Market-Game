@@ -10,36 +10,36 @@ import edu.ntnu.iir.bidata.model.calculator.PurchaseCalculator;
  */
 public class Purchase extends Transaction {
 
-    /**
-     * Constructs a Purchase transaction for a given share and week.
-     *
-     * @param share the share being purchased
-     * @param week the week of the transaction
-     */
-    public Purchase(Share share, int week) {
-        super(share, week, new PurchaseCalculator(share));
-    }
+  /**
+   * Constructs a Purchase transaction for a given share and week.
+   *
+   * @param share the share being purchased
+   * @param week  the week of the transaction
+   */
+  public Purchase(Share share, int week) {
+    super(share, week, new PurchaseCalculator(share));
+  }
 
-    /**
-     * Commits the purchase transaction for the given player.
-     * Withdraws money from the player, adds the share to the portfolio, and archives the transaction.
-     *
-     * @param player the player making the purchase
-     * @throws IllegalStateException if the transaction is already committed or the player has insufficient funds
-     */
-    public void commit(Player player) {
-        if (player == null){
-            throw new NullPointerException("Player cant be null");
-        }
-        if (isCommitted()) {
-            throw new IllegalStateException("Transaction has already been committed.");
-        }
-        if (player.getMoney().compareTo(getCalculator().calculateTotal()) < 0) {
-            throw new IllegalStateException("Player has insufficient funds.");
-        }
-        player.withdrawMoney(getCalculator().calculateTotal());
-        player.getPortfolio().addShare(getShare());
-        player.getTransactionArchive().addTransaction(this);
-        setCommitted(true);
+  /**
+   * Commits the purchase transaction for the given player.
+   * Withdraws money from the player, adds the share to the portfolio, and archives the transaction.
+   *
+   * @param player the player making the purchase
+   * @throws IllegalStateException if the transaction is already committed or the player has insufficient funds
+   */
+  public void commit(Player player) {
+    if (player == null) {
+      throw new NullPointerException("Player cant be null");
     }
+    if (isCommitted()) {
+      throw new IllegalStateException("Transaction has already been committed.");
+    }
+    if (player.getMoney().compareTo(getCalculator().calculateTotal()) < 0) {
+      throw new IllegalStateException("Player has insufficient funds.");
+    }
+    player.withdrawMoney(getCalculator().calculateTotal());
+    player.getPortfolio().addShare(getShare());
+    player.getTransactionArchive().addTransaction(this);
+    setCommitted(true);
+  }
 }
