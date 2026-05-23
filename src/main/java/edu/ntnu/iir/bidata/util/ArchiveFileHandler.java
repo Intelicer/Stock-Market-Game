@@ -99,9 +99,9 @@ public class ArchiveFileHandler {
    * Loads a previously saved player from disk.
    *
    * @param playerName the player's display name
-   * @param exchange   the live exchange; its week is updated to the saved value
+   * @param exchange   the live Exchange instance to update with loaded data
    * @return the fully restored Player with all saved data and transaction history
-   * @throws IOException if file reading fails
+   * @throws IOException if file reading or parsing fails
    */
   public static Player loadSave(String playerName, Exchange exchange) throws IOException {
     File folder = new File(SAVE_FOLDER);
@@ -109,8 +109,6 @@ public class ArchiveFileHandler {
 
     ArchiveParser.PlayerSave ps = ArchiveParser.parsePlayerJson(new File(folder,
             base + PLAYER_SUFFIX));
-    List<ArchiveParser.TxRecord> txRecords = ArchiveParser.parseTransactionsJson(new File(folder,
-            base + "_transactions.json"));
 
     Player player = new Player(ps.name, ps.startingMoney);
     BigDecimal diff = ps.currentCash.subtract(ps.startingMoney);
@@ -120,19 +118,31 @@ public class ArchiveFileHandler {
       player.withdrawMoney(diff.negate());
     }
 
-    for (ArchiveParser.ShareRecord sr : ps.portfolio) {
-      Stock stock = exchange.hasStock(sr.symbol) ? exchange.getStock(sr.symbol)
-              : new Stock(sr.symbol, sr.symbol, List.of(sr.purchasePrice));
-      player.getPortfolio().addShare(new Share(stock, sr.quantity, sr.purchasePrice));
+    if (ps.portfolio != null) {
+      for (ArchiveParser.ShareRecord sr : ps.portfolio) {
+        Stock stock = exchange.hasStock(sr.symbol) ? exchange.getStock(sr.symbol)
+            : new Stock(sr.symbol, sr.symbol, List.of(sr.purchasePrice));
+        player.getPortfolio().addShare(new Share(stock, sr.quantity, sr.purchasePrice));
+      }
     }
 
-    for (ArchiveParser.TxRecord tr : txRecords) {
-      Transaction tx = ArchiveParser.reconstructTransaction(tr, exchange);
-      tx.setCommitted(true);
-      player.getTransactionArchive().addTransaction(tx);
+    File txFile = new File(folder, base + "_transactions.json");
+    if (txFile.exists()) {
+      List<ArchiveParser.TxRecord> txRecords = ArchiveParser.parseTransactionsJson(txFile);
+      if (txRecords != null) {
+        for (ArchiveParser.TxRecord tr : txRecords) {
+          Transaction tx = ArchiveParser.reconstructTransaction(tr, exchange);
+          tx.setCommitted(true);
+          player.getTransactionArchive().addTransaction(tx);
+        }
+      }
     }
 
-    ArchiveParser.loadStocksJson(new File(folder, base + "_stocks.json"), exchange);
+    File stocksFile = new File(folder, base + "_stocks.json");
+    if (stocksFile.exists()) {
+      ArchiveParser.loadStocksJson(stocksFile, exchange);
+    }
+
     exchange.setWeek(ps.week);
 
     return player;

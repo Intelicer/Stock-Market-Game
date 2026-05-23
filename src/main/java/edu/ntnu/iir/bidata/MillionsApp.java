@@ -154,6 +154,15 @@ public class MillionsApp extends Application {
 
     GameState state = new GameState(player, exchange, savedHistory.isEmpty() ? null : savedHistory);
 
+    if (!ArchiveFileHandler.hasSave(displayName)) {
+      try {
+        ArchiveFileHandler.saveToDefaultFolder(state);
+        LOGGER.info("Auto-generated initial save file for new player: " + displayName);
+      } catch (IOException e) {
+        LOGGER.warning("Failed to auto-generate initial save file for " + displayName + ": " + e.getMessage());
+      }
+    }
+
     MainScene mainScene = new MainScene(state, authController, navigationController,
         primaryStage, this::showLoginScene);
     Scene scene = mainScene.createScene();

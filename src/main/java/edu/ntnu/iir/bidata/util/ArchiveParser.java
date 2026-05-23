@@ -85,7 +85,7 @@ class ArchiveParser {
       } else if (line.startsWith("\"currentCash\"")) {
         ps.currentCash = numVal(line);
       } else if (line.startsWith("\"week\"")) {
-        ps.week = numVal(line).intValue();
+        ps.week = Math.max(1, numVal(line).intValue());
       } else if (line.startsWith("\"portfolio\"")) {
         inPortfolio = true;
       } else if (inPortfolio && line.startsWith("{")) {
