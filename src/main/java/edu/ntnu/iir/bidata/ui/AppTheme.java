@@ -27,6 +27,15 @@ public final class AppTheme {
    * Tertiary background color - #1C2128.
    */
   public static final Color BG2 = Color.web("#1C2128");
+  /**
+   * Warning orange color for alerts and highlights.
+   */
+  public static final Color ORANGE = Color.web("#FF9F43");
+  /**
+   * Muted text color for secondary or less prominent UI elements.
+   * Opacity set to 78%.
+   */
+  public static final Color MUTED = Color.web("#C8D4F0", 0.78);
 
   /**
    * Private constructor to prevent instantiation of utility class.

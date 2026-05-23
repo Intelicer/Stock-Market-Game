@@ -60,6 +60,7 @@ public class MainScene {
   private final Runnable onLogout;
 
   // UI Elements
+  private StackPane dialogOverlay;
   private VBox sidebar;
   private Label viewTitle;
   private Label viewSubtitle;
@@ -158,7 +159,7 @@ public class MainScene {
     toastContainer.getChildren().add(toastLabel);
 
     // Dialog overlay (for in-app modals)
-    StackPane dialogOverlay = new StackPane();
+    this.dialogOverlay = new StackPane();
     dialogOverlay.setPickOnBounds(false);
 
     StackPane mainStack = new StackPane(backgroundPane, appLayout, dialogOverlay, toastContainer);
@@ -584,6 +585,7 @@ public class MainScene {
   private void saveArchive() {
     try {
       File file = ArchiveFileHandler.saveToDefaultFolder(state);
+      state.setUnsavedChanges(false);
       showToast("Saved to savedplayers/" + file.getName());
     } catch (IOException ex) {
       showToast("Save failed: " + ex.getMessage());
@@ -641,17 +643,89 @@ public class MainScene {
   }
 
   /**
-   * Logs out the current player.
+   * Initiates the logout process for the current player.
    *
-   * <p>Uses AuthController to handle logout.
-   * Shows toast confirmation.
-   * Invokes onLogout callback to return to login scene.
+   * <p>If there are unsaved changes, displays a warning dialog with options to cancel,
+   * discard changes, or save before logging out. Otherwise, logs out immediately.
    * </p>
    */
   private void logout() {
-    // Use AuthController for logout
+    if (state.hasUnsavedChanges()) {
+      showLogoutWarning();
+    } else {
+      performLogout();
+    }
+  }
+
+  /**
+   * Performs the actual logout operation.
+   *
+   * <p>Calls AuthController to log out, shows a confirmation toast,
+   * and invokes the onLogout callback to return to the login scene.
+   * </p>
+   */
+  private void performLogout() {
     authController.logout();
     showToast("Logged out successfully");
     onLogout.run();
+  }
+
+  /**
+   * Displays a modal warning dialog for unsaved changes on logout.
+   *
+   * <p>Provides options to:
+   * - Cancel logout and return to the game
+   * - Discard unsaved changes and log out
+   * - Save progress and log out
+   * </p>
+   */
+  private void showLogoutWarning() {
+    StackPane backdrop = new StackPane();
+    backdrop.setStyle("-fx-background-color: rgba(0,0,0,0.65);");
+    backdrop.setAlignment(Pos.CENTER);
+
+    VBox modal = new VBox(15);
+    modal.setMaxWidth(420);
+    modal.setMaxHeight(185);
+    modal.setPadding(new Insets(24));
+    modal.getStyleClass().add("warning-modal");
+
+    javafx.scene.effect.DropShadow shadow = new javafx.scene.effect.DropShadow();
+    shadow.setColor(javafx.scene.paint.Color.web("#FF4D6A", 0.4));
+    shadow.setRadius(30);
+    modal.setEffect(shadow);
+
+    Label title = new Label("Unsaved Changes!");
+    title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+    title.setTextFill(AppTheme.ORANGE);
+
+    Label desc = new Label("You have made trades or advanced the week without saving. If you logout now, your progress will be lost.");
+    desc.setWrapText(true);
+    desc.setTextFill(AppTheme.MUTED);
+
+    HBox buttons = new HBox(10);
+    buttons.setAlignment(Pos.CENTER_RIGHT);
+
+    Button cancelBtn = ButtonFactory.createButton("Cancel", false, false);
+    cancelBtn.setOnAction(e -> dialogOverlay.getChildren().remove(backdrop));
+
+    Button discardBtn = ButtonFactory.createButton("Discard & Logout", false, true);
+    discardBtn.setOnAction(e -> {
+      dialogOverlay.getChildren().remove(backdrop);
+      performLogout();
+    });
+
+    Button saveBtn = ButtonFactory.createButton("Save & Logout", true, false);
+    saveBtn.setOnAction(e -> {
+      saveArchive();
+      dialogOverlay.getChildren().remove(backdrop);
+      performLogout();
+    });
+
+    buttons.getChildren().addAll(cancelBtn, discardBtn, saveBtn);
+    modal.getChildren().addAll(title, desc, buttons);
+    backdrop.getChildren().add(modal);
+
+    dialogOverlay.getChildren().add(backdrop);
   }
 }
