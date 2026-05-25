@@ -1,0 +1,51 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+actor User
+    participant Dialog as TradeDialog
+    participant TradeCtrl as TradeController
+    participant State as GameState
+    participant Exch as Exchange
+    participant Player as Player
+    participant Main as MainScene
+
+    Note over Main, Exch: MainScene is actively observing the Exchange
+
+    User->>Dialog: Enters quantity and clicks "Confirm purchase"
+    activate Dialog
+
+    Dialog->>TradeCtrl: executeBuy(stock, qty)
+    activate TradeCtrl
+
+    Note right of TradeCtrl: Validates if Player<br/>has enough cash
+
+    TradeCtrl->>State: buyStock(stock, qty)
+    activate State
+
+    State->>Exch: buy(symbol, qty, player)
+    activate Exch
+
+    Exch->>Player: withdrawMoney(totalCost)
+    Exch->>Player: getPortfolio().addShare(...)
+    Exch->>Player: getTransactionArchive().addTransaction(...)
+
+    Note right of Exch: Notifies all observers<br/>that a change happened
+    Exch-->>Main: notifyObservers()
+    activate Main
+    Main->>Main: render() (Updates UI cash & tables)
+    deactivate Main
+
+    Exch-->>State: success = true
+    deactivate Exch
+
+    State-->>TradeCtrl: true
+    deactivate State
+
+    TradeCtrl-->>Dialog: TradeResult (Success)
+    deactivate TradeCtrl
+
+    Dialog-->>User: Closes Dialog & Shows Toast Notification
+    deactivate Dialog
+@enduml
