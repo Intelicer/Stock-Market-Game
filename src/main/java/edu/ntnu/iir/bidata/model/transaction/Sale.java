@@ -10,35 +10,35 @@ import edu.ntnu.iir.bidata.model.calculator.SaleCalculator;
  */
 public class Sale extends Transaction {
 
-    /**
-     * Constructs a Sale transaction for a given share and week.
-     *
-     * @param share the share being sold
-     * @param week the week of the transaction
-     */
-    public Sale(Share share, int week) {
-        super(share, week, new SaleCalculator(share));
-    }
+  /**
+   * Constructs a Sale transaction for a given share and week.
+   *
+   * @param share the share being sold
+   * @param week  the week of the transaction
+   */
+  public Sale(Share share, int week) {
+    super(share, week, new SaleCalculator(share));
+  }
 
-    /**
-     * Commits the sale transaction for the given player.
-     * Adds money to the player, removes the share from the portfolio, and archives the transaction.
-     *
-     * @param player the player making the sale
-     */
-    public void commit(Player player) {
-        if (player == null) {
-            throw new NullPointerException("Player cant be null");
-        }
-        if (isCommitted()) {
-            throw new IllegalStateException("Transaction has already been committed.");
-        }
-        if (!player.getPortfolio().contains(getShare())) {
-            throw new IllegalStateException("Player does not own this share.");
-        }
-        player.addMoney(getCalculator().calculateTotal());
-        player.getPortfolio().removeShare(getShare());
-        player.getTransactionArchive().addTransaction(this);
-        setCommitted(true);
+  /**
+   * Commits the sale transaction for the given player.
+   * Adds money to the player, removes the share from the portfolio, and archives the transaction.
+   *
+   * @param player the player making the sale
+   */
+  public void commit(Player player) {
+    if (player == null) {
+      throw new NullPointerException("Player cant be null");
     }
+    if (isCommitted()) {
+      throw new IllegalStateException("Transaction has already been committed.");
+    }
+    if (!player.getPortfolio().contains(getShare())) {
+      throw new IllegalStateException("Player does not own this share.");
+    }
+    player.addMoney(getCalculator().calculateTotal());
+    player.getPortfolio().removeShare(getShare());
+    player.getTransactionArchive().addTransaction(this);
+    setCommitted(true);
+  }
 }

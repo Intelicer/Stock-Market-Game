@@ -28,6 +28,7 @@ import java.util.Map;
  */
 public class GameState {
 
+  private boolean hasUnsavedChanges = false;
   private final Player player;
   private final Exchange exchange;
   private final List<double[]> netWorthHistory = new ArrayList<>();
@@ -58,6 +59,20 @@ public class GameState {
       netWorthHistory.add(new double[]{exchange.getWeek(), player.getStartingMoney().doubleValue()});
     }
   }
+
+  /**
+   * Returns whether there are unsaved changes in the current game state.
+   *
+   * @return true if there are unsaved changes, false otherwise
+   */
+  public boolean hasUnsavedChanges() { return hasUnsavedChanges; }
+
+  /**
+   * Sets the unsaved changes flag for the game state.
+   *
+   * @param val true if there are unsaved changes, false otherwise
+   */
+  public void setUnsavedChanges(boolean val) { this.hasUnsavedChanges = val; }
 
   /**
    * Returns the current week of the game.
@@ -242,17 +257,23 @@ public class GameState {
   }
 
   /**
-   * Advances the exchange one week and records a net-worth snapshot.
+   * Advances the game by one week and records a net worth snapshot.
+   *
+   * <p>Updates the exchange, appends the new net worth to history,
+   * and marks the game state as having unsaved changes.</p>
    */
   public void advanceWeek() {
     exchange.advance();
     netWorthHistory.add(new double[]{exchange.getWeek(), player.getNetWorth().doubleValue()});
+    this.hasUnsavedChanges = true;
   }
 
   /**
-   * Sells every share in the portfolio at current market prices.
+   * Sells all shares in the player's portfolio at current market prices.
    *
-   * @return true if any shares were sold
+   * <p>Marks the game state as having unsaved changes if any shares were sold.</p>
+   *
+   * @return true if any shares were sold, false otherwise
    */
   public boolean liquidateAll() {
     List<Share> shares = new ArrayList<>(player.getPortfolio().getShares());
@@ -262,17 +283,25 @@ public class GameState {
     for (Share share : shares) {
       exchange.sell(share, player);
     }
+    this.hasUnsavedChanges = true;
     return true;
   }
 
   /**
-   * Buys {@code quantity} shares of the given stock.
+   * Buys the specified quantity of shares for the given stock.
    *
-   * @return true if the purchase succeeded
+   * <p>Delegates to {@link Exchange#buy(String, BigDecimal, Player)}.
+   * Marks the game state as having unsaved changes if successful.
+   * </p>
+   *
+   * @param stock    the stock to buy
+   * @param quantity the number of shares to purchase
+   * @return true if the purchase succeeded, false otherwise
    */
   public boolean buyStock(Stock stock, int quantity) {
     try {
       exchange.buy(stock.getStockLabel(), BigDecimal.valueOf(quantity), player);
+      this.hasUnsavedChanges = true;
       return true;
     } catch (Exception _) {
       return false;
@@ -280,12 +309,21 @@ public class GameState {
   }
 
   /**
-   * Sells {@code quantity} shares of the given stock.
-   * Delegates lot-splitting logic to {@link Exchange#sellPartial}.
+   * Sells the specified quantity of shares for the given stock.
    *
-   * @return true if the sale succeeded
+   * <p>Delegates lot-splitting logic to {@link Exchange#sellPartial}.
+   * Marks the game state as having unsaved changes if the sale succeeds.
+   * </p>
+   *
+   * @param stock    the stock to sell
+   * @param quantity the number of shares to sell
+   * @return true if the sale succeeded, false otherwise
    */
   public boolean sellStock(Stock stock, int quantity) {
-    return exchange.sellPartial(stock.getStockLabel(), BigDecimal.valueOf(quantity), player);
+    boolean result = exchange.sellPartial(stock.getStockLabel(), BigDecimal.valueOf(quantity), player);
+    if (result) {
+      this.hasUnsavedChanges = true;
+    }
+    return result;
   }
 }

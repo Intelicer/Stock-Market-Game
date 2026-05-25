@@ -44,14 +44,16 @@ public class TransactionsView {
    * @param rightCard            container for right panel content
    */
   public TransactionsView(GameState state, NavigationController navigationController,
-      VBox leftCard, VBox rightCard) {
+                          VBox leftCard, VBox rightCard) {
     this.state = state;
     this.navigationController = navigationController;
     this.leftCard = leftCard;
     this.rightCard = rightCard;
   }
 
-  /** Renders both panels of the transactions view. */
+  /**
+   * Renders both panels of the transactions view.
+   */
   public void render() {
     renderLeft();
     renderRight();
@@ -64,15 +66,15 @@ public class TransactionsView {
     reversed.reversed();
 
     List<Transaction> filtered = new ArrayList<>();
-    for (Transaction tx : reversed) {
-      String txType = tx instanceof Purchase ? "buy" : "sell";
-      String symbol = tx.getShare().getStock().getStockLabel().toLowerCase();
-      String name = tx.getShare().getStock().getName().toLowerCase();
+    for (Transaction transaction : reversed) {
+      String txType = transaction instanceof Purchase ? "buy" : "sell";
+      String symbol = transaction.getShare().getStock().getStockLabel().toLowerCase();
+      String name = transaction.getShare().getStock().getName().toLowerCase();
       if (searchQuery.isEmpty()
           || symbol.contains(searchQuery)
           || name.contains(searchQuery)
           || txType.contains(searchQuery)) {
-        filtered.add(tx);
+        filtered.add(transaction);
       }
     }
 
@@ -110,30 +112,30 @@ public class TransactionsView {
     );
     tableBox.getChildren().add(headerRow);
 
-    for (Transaction tx : filtered) {
-      String txType = tx instanceof Purchase ? "BUY" : "SELL";
+    for (Transaction transaction : filtered) {
+      String txType = transaction instanceof Purchase ? "BUY" : "SELL";
       HBox row = TableFactory.createTableRow();
 
       Label typeLabel = BadgeFactory.createPill(txType, txType.equals("BUY"), txType.equals("SELL"));
       HBox typeBox = new HBox(typeLabel);
       typeBox.setPrefWidth(80);
 
-      Label symbolLabel = new Label(tx.getShare().getStock().getStockLabel());
+      Label symbolLabel = new Label(transaction.getShare().getStock().getStockLabel());
       symbolLabel.getStyleClass().add("label-mono");
       symbolLabel.setPrefWidth(100);
       symbolLabel.setMaxWidth(Double.MAX_VALUE);
       HBox.setHgrow(symbolLabel, Priority.ALWAYS);
 
-      Label qtyLabel = new Label(String.valueOf(tx.getShare().getQuantity().intValue()));
+      Label qtyLabel = new Label(String.valueOf(transaction.getShare().getQuantity().intValue()));
       qtyLabel.getStyleClass().addAll("label-mono", "label-right");
       qtyLabel.setPrefWidth(80);
 
       Label totalLabel = new Label(
-          FormatUtils.formatCurrency(tx.getCalculator().calculateTotal().doubleValue()));
+          FormatUtils.formatCurrency(transaction.getCalculator().calculateTotal().doubleValue()));
       totalLabel.getStyleClass().addAll("label-mono", "label-right");
       totalLabel.setPrefWidth(120);
 
-      Label weekLabel = new Label(String.valueOf(tx.getWeek()));
+      Label weekLabel = new Label(String.valueOf(transaction.getWeek()));
       weekLabel.getStyleClass().addAll("label-mono", "label-right");
       weekLabel.setPrefWidth(60);
 
@@ -156,15 +158,15 @@ public class TransactionsView {
     double totalTax = 0;
     Set<Integer> weeks = new HashSet<>();
 
-    for (Transaction t : state.getTransactions()) {
-      if (t instanceof Purchase) {
+    for (Transaction transaction : state.getTransactions()) {
+      if (transaction instanceof Purchase) {
         buys++;
       } else {
         sells++;
       }
-      totalCommission += t.getCalculator().calculateCommission().doubleValue();
-      totalTax += t.getCalculator().calculateTax().doubleValue();
-      weeks.add(t.getWeek());
+      totalCommission += transaction.getCalculator().calculateCommission().doubleValue();
+      totalTax += transaction.getCalculator().calculateTax().doubleValue();
+      weeks.add(transaction.getWeek());
     }
 
     VBox header = CardFactory.createCardHeader("Fees & activity",

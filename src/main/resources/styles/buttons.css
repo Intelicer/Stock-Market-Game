@@ -150,3 +150,30 @@
     -fx-background-color: rgba(201,136,62,0.08);
     -fx-border-color: #C98B3E;
 }
+
+/* ============ UNSAVED CHANGES ACTION BUTTONS ============ */
+.btn-danger {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(255, 77, 106, 0.60);
+    -fx-text-fill: #FF4D6A;
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+    -fx-border-width: 1.5;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover {
+    -fx-background-color: rgba(255, 77, 106, 0.1);
+    -fx-border-color: #FF4D6A;
+}
+.btn-primary {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(0, 229, 255, 0.60);
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+    -fx-text-fill: #00E5FF;
+}
+.btn-primary:hover {
+    -fx-background-color: rgba(0, 229, 255, 0.1);
+    -fx-border-color: #00E5FF;
+}

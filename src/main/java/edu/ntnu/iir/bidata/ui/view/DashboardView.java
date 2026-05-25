@@ -53,8 +53,8 @@ public class DashboardView {
    * @param onOpenTradeDialog    callback to open the trade dialog
    */
   public DashboardView(GameState state, NavigationController navigationController,
-      VBox leftCard, VBox rightCard,
-      Runnable onRender, BiConsumer<String, Stock> onOpenTradeDialog) {
+                       VBox leftCard, VBox rightCard,
+                       Runnable onRender, BiConsumer<String, Stock> onOpenTradeDialog) {
     this.state = state;
     this.navigationController = navigationController;
     this.leftCard = leftCard;
@@ -63,7 +63,9 @@ public class DashboardView {
     this.onOpenTradeDialog = onOpenTradeDialog;
   }
 
-  /** Renders both panels of the dashboard view. */
+  /**
+   * Renders both panels of the dashboard view.
+   */
   public void render() {
     renderLeft();
     renderRight();
@@ -203,7 +205,7 @@ public class DashboardView {
 
     Label hint = new Label(
         "Calculations use PurchaseCalculator (0.5% commission) and "
-                + "SaleCalculator (1% commission + 30% tax on profit).");
+            + "SaleCalculator (1% commission + 30% tax on profit).");
     hint.setWrapText(true);
     hint.getStyleClass().add("label-muted");
     VBox.setMargin(hint, new Insets(12, 0, 0, 0));

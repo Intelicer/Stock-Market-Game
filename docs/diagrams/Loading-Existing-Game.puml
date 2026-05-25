@@ -1,0 +1,39 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+actor User
+    participant UI as LoadPlayerCard
+    participant Auth as AuthController
+    participant App as MillionsApp
+    participant File as ArchiveFileHandler
+    participant State as GameState
+
+    User->>UI: Selects "test2" and clicks "Load Game"
+    activate UI
+
+    UI->>Auth: setCurrentPlayer("test2", 100k)
+    activate Auth
+    Auth-->>UI: Session active
+    deactivate Auth
+
+    UI->>App: onStart.run() (Triggers showMainScene)
+    activate App
+
+    App->>File: loadSave("test2", exchange)
+    activate File
+    Note right of File: Reads _player.json, <br/>_transactions.json, etc.
+    File-->>App: Returns loaded Player object
+    deactivate File
+
+    App->>State: new GameState(player, exchange)
+    activate State
+    State-->>App: GameState initialized
+    deactivate State
+
+    App->>App: new MainScene(GameState, ...)
+    App-->>User: Displays Dashboard View
+    deactivate App
+    deactivate UI
+@enduml
