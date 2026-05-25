@@ -181,4 +181,31 @@ public class ArchiveFileHandler {
     }
     return folder;
   }
+
+  /**
+   * Permanently deletes all save files associated with a player.
+   *
+   * @param playerName the player's display name
+   * @return true if the main player file was successfully deleted
+   */
+  public static boolean deletePlayerSave(String playerName) {
+    File folder = new File(SAVE_FOLDER);
+    if (!folder.exists()) {
+      return false;
+    }
+
+    String base = safeName(playerName);
+    boolean success = false;
+
+    File playerFile = new File(folder, base + PLAYER_SUFFIX);
+    if (playerFile.exists()) {
+      success = playerFile.delete();
+    }
+
+    new File(folder, base + "_transactions.json").delete();
+    new File(folder, base + "_stocks.json").delete();
+    new File(folder, base + "_history.json").delete();
+
+    return success;
+  }
 }
