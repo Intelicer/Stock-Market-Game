@@ -111,8 +111,8 @@ public class Exchange {
    * @param week the week number to restore
    */
   public void setWeek(int week) {
-    if (week <= 0) {
-      throw new IllegalArgumentException("Week must be positive.");
+    if (week < 0) {
+      throw new IllegalArgumentException("Week cannot be negative.");
     }
     this.week = week;
   }
