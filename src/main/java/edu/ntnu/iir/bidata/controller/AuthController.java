@@ -5,6 +5,10 @@ import java.math.BigDecimal;
 /**
  * Tracks the currently active player session.
  * Players authenticate by choosing a name on the welcome screen — no passwords.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class AuthController {
 

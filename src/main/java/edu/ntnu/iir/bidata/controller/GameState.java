@@ -25,6 +25,10 @@ import java.util.Map;
  * {@link NavigationController}. Formatting utilities live in
  * {@link edu.ntnu.iir.bidata.util.FormatUtils}.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class GameState {
 

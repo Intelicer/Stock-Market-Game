@@ -7,6 +7,10 @@ import edu.ntnu.iir.bidata.model.transaction.Transaction;
  * Immutable event fired by {@link Exchange} to all registered {@link GameObserver}s.
  * Carries the type of state change, the source exchange, and — for buy/sell events —
  * the completed transaction.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class ExchangeEvent {
 

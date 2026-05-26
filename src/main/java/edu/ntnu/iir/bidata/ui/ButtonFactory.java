@@ -15,6 +15,10 @@ import javafx.util.Duration;
 
 /**
  * Factory for creating styled Button components.
+ *
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class ButtonFactory {
 

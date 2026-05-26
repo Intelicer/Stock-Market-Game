@@ -34,6 +34,10 @@ import java.util.List;
  *
  * <p>Thread Safety: Not thread-safe. Multiple threads accessing the same player files
  * simultaneously may cause data corruption.</p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class ArchiveFileHandler {
 

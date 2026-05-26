@@ -47,6 +47,9 @@ import edu.ntnu.iir.bidata.util.FormatUtils;
  * <p>Works with GameController for game logic, ViewRenderer for content rendering,
  * and TradeDialog for buy/sell interactions.
  * </p>
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class MainScene {
 

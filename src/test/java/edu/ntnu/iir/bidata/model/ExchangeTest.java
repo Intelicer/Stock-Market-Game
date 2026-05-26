@@ -38,6 +38,9 @@ import java.util.List;
  * <ul>
  *   <li>Attempting to buy a stock that does not exist</li>
  * </ul>
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class ExchangeTest {
 

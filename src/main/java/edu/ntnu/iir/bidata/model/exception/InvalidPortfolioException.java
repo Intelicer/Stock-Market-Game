@@ -3,6 +3,10 @@ package edu.ntnu.iir.bidata.model.exception;
 /**
  * Exception thrown when portfolio operations fail due to invalid data or state.
  * This includes invalid shares being added, null values, or other portfolio-specific validation errors.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class InvalidPortfolioException extends RuntimeException {
 

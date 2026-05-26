@@ -10,6 +10,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/**
+ * Unit tests for the `Player` model class.
+ *
+ * <p>Includes positive tests verifying correct behavior for construction,
+ * name updates, money additions and withdrawals, and accessors for
+ * `Portfolio` and `TransactionArchive` objects. Also includes negative
+ * tests ensuring invalid input is rejected (constructor, `setName`,
+ * `addMoney`, and `withdrawMoney`).
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
+ */
 class PlayerTest {
 
       // ==================== POSITIVE TESTS ====================

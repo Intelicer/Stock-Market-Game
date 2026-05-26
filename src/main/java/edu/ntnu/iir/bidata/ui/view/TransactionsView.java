@@ -27,6 +27,10 @@ import java.util.Set;
  * <p>Left panel: searchable transaction archive in reverse-chronological order.
  * Right panel: fees and activity summary (commission, tax, trade counts).
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class TransactionsView {
 

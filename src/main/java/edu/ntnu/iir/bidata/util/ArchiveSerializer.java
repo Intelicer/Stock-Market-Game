@@ -15,6 +15,10 @@ import java.util.List;
 
 /**
  * Serializes game state to JSON files.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 class ArchiveSerializer {
 

@@ -13,6 +13,10 @@ import java.util.List;
  * Parses CSV lines into {@link Stock} objects.
  *
  * <p>Format: {@code symbol,name,price} — lines starting with {@code #} and blank lines are skipped.</p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 class StockCsvParser {
 

@@ -6,6 +6,10 @@ package edu.ntnu.iir.bidata.model.exception;
  * This is a runtime exception used to signal validation failures in share operations,
  * such as invalid quantities, prices, or purchase information.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class InvalidShareInfoException extends RuntimeException {
 

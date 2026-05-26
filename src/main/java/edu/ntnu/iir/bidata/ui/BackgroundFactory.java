@@ -15,6 +15,10 @@ import javafx.util.Duration;
 
 /**
  * Factory for the animated background and application logo.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class BackgroundFactory {
 

@@ -16,6 +16,10 @@ import java.math.BigDecimal;
 /**
  * Card component for creating a new player.
  * Handles name input, budget preset selection, validation, and auth.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class NewPlayerCard {
 

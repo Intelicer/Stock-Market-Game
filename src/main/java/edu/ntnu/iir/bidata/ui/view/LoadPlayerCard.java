@@ -18,6 +18,10 @@ import javafx.scene.layout.*;
 /**
  * Card component for loading an existing saved player.
  * Handles listing saves, selection state, and auth.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class LoadPlayerCard {
 

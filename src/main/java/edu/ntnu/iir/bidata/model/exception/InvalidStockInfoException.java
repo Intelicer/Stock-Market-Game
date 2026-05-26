@@ -6,6 +6,10 @@ package edu.ntnu.iir.bidata.model.exception;
  * This is a runtime exception used to signal validation failures in stock operations,
  * such as invalid symbols, prices, or market data.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class InvalidStockInfoException extends RuntimeException {
 

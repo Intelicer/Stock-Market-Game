@@ -9,6 +9,10 @@ import java.util.Set;
 /**
  * Represents an archive of transactions for a player.
  * Stores and manages all transactions (purchases and sales) made by a player.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class TransactionArchive {
   private List<Transaction> transactions;

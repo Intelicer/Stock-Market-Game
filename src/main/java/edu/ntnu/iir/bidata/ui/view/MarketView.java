@@ -28,6 +28,10 @@ import java.util.function.BiConsumer;
  * <p>Left panel: scrollable stock table with buy/sell actions.
  * Right panel: market signals showing top winners and losers.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class MarketView {
 

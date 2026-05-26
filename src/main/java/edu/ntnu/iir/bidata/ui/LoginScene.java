@@ -19,6 +19,10 @@ import javafx.scene.paint.Color;
  * {@link NewPlayerCard} and {@link LoadPlayerCard}.
  * Card-level logic (validation, file I/O, auth) is delegated to each card class.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class LoginScene {
 

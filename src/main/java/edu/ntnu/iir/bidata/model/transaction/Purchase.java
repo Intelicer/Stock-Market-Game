@@ -7,6 +7,10 @@ import edu.ntnu.iir.bidata.model.calculator.PurchaseCalculator;
 /**
  * Represents a purchase transaction in the game.
  * A purchase adds a share to the player's portfolio and withdraws money from the player.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class Purchase extends Transaction {
 

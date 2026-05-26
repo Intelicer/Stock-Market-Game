@@ -12,6 +12,10 @@ import java.math.BigDecimal;
  * (the last element in the price list) for all sale calculations.
  * The purchase price and quantity are taken from the provided Share object.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class SaleCalculator implements TransactionCalculator {
 
