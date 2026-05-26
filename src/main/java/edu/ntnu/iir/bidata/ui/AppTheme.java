@@ -12,6 +12,10 @@ import javafx.scene.paint.Color;
  * <p>For general visual styling, refer to the CSS file at styles/app.css.
  * This class cannot be instantiated.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public final class AppTheme {
 

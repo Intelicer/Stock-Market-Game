@@ -12,10 +12,14 @@ import java.math.BigDecimal;
  * Unlike SaleCalculator, it does not use price history from the Stock class,
  * as purchases are based on a single agreed price at the time of transaction.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class PurchaseCalculator implements TransactionCalculator {
 
-  private BigDecimal PurchasePrice;
+  private BigDecimal purchasePrice;
   private BigDecimal quantity;
 
   private static final BigDecimal COMISSION_RATE = new BigDecimal("0.005");
@@ -30,7 +34,7 @@ public class PurchaseCalculator implements TransactionCalculator {
     if (share == null) {
       throw new NullPointerException("Share cant be null");
     }
-    this.PurchasePrice = share.getPurchasePrice();
+    this.purchasePrice = share.getPurchasePrice();
     this.quantity = share.getQuantity();
   }
 
@@ -41,7 +45,7 @@ public class PurchaseCalculator implements TransactionCalculator {
    */
   @Override
   public BigDecimal calculateGross() {
-    return PurchasePrice.multiply(quantity);
+    return purchasePrice.multiply(quantity);
   }
 
   /**

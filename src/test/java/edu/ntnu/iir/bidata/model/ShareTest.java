@@ -14,6 +14,9 @@ import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
 /**
  * Test class for the Share class.
  * Tests both positive and negative scenarios for Share creation and validation.
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class ShareTest {
     

@@ -19,6 +19,10 @@ import java.util.stream.IntStream;
 
 /**
  * Parses JSON save files back into game objects.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 class ArchiveParser {
 

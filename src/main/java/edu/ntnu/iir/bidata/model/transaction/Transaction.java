@@ -9,6 +9,10 @@ import edu.ntnu.iir.bidata.model.exception.InvalidTransactionCalculatorException
 /**
  * Abstract base class for all transactions (purchase or sale) in the game.
  * Encapsulates common properties and behavior for transactions.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public abstract class Transaction {
   private Share share;

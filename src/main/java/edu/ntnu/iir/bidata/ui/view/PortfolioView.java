@@ -27,6 +27,10 @@ import java.util.function.Consumer;
  * <p>Left panel: holdings table with unrealized P/L per share.
  * Right panel: portfolio summary and quick-navigation actions.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class PortfolioView {
 

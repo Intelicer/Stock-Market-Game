@@ -7,6 +7,10 @@ import edu.ntnu.iir.bidata.model.calculator.SaleCalculator;
 /**
  * Represents a sale transaction in the game.
  * A sale removes a share from the player's portfolio and adds money to the player.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class Sale extends Transaction {
 

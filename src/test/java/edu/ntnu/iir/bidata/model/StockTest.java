@@ -37,7 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>setting null, empty, or invalid price lists</li>
  *   <li>adding null or negative sales prices</li>
  * </ul>
- *
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 class StockTest {
 

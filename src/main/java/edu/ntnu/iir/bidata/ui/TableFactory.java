@@ -5,6 +5,10 @@ import javafx.scene.layout.HBox;
 
 /**
  * Factory for creating table header and row components.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class TableFactory {
 

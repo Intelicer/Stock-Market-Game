@@ -46,6 +46,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>Committing an already committed sale throws IllegalStateException</li>
  *   <li>Committing a sale when share not in portfolio throws IllegalStateException</li>
  * </ul>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class SaleTest {
 

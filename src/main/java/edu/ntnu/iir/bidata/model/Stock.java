@@ -14,6 +14,10 @@ import java.util.List;
  * <p>The price is represented as a list of BigDecimal values, allowing the stock to track
  * its price changes over time.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class Stock {
   private String name;

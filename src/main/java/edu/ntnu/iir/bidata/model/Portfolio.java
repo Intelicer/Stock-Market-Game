@@ -9,6 +9,10 @@ import java.util.List;
 /**
  * Represents a portfolio containing a collection of share holdings.
  * A portfolio manages multiple shares and provides operations to add,remove, query, and clear them.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class Portfolio {
   private final List<Share> shares = new ArrayList<>();

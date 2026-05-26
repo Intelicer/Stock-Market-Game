@@ -39,6 +39,10 @@ import java.util.List;
  *   <li>Empty results for non-matching weeks</li>
  *   <li>Empty archive state queries</li>
  * </ul>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class TransactionArchiveTest {
 

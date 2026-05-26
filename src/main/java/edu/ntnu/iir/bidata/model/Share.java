@@ -7,6 +7,10 @@ import java.math.BigDecimal;
 /**
  * Represents a share holding of a specific stock.
  * A share consists of a stock, the quantity owned, and the purchase price per share.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class Share {
 

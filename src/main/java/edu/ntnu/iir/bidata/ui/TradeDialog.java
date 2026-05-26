@@ -32,6 +32,9 @@ import java.util.function.Consumer;
  * After a successful trade the Exchange observer registered in MainScene
  * triggers the UI refresh automatically — no explicit render callback needed.
  * </p>
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class TradeDialog {
 

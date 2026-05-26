@@ -10,6 +10,10 @@ import java.util.function.Consumer;
  * <p>Owns all transient UI state that does not belong in the domain model:
  * the active view, the search query, and the active dashboard tab.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class NavigationController {
 

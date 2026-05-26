@@ -21,6 +21,9 @@ import java.util.function.Consumer;
  * {@link TransactionsView}. The active view is read from
  * {@link NavigationController}; search / tab UI state is also sourced there.
  * </p>
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class ViewRenderer {
 

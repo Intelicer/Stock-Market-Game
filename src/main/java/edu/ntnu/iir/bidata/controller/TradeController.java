@@ -11,6 +11,10 @@ import java.math.BigDecimal;
 /**
  * Controller for trading operations (buy/sell stocks).
  * Delegates execution to GameState, which uses Exchange and Player.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class TradeController {
 

@@ -5,6 +5,9 @@ package edu.ntnu.iir.bidata.model.exception;
  * <p>
  * This is a runtime exception used to signal validation failures in player setup or operations.
  * </p>
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0 
  */
 public class InvalidPlayerInfoException extends RuntimeException {
 

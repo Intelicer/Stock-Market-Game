@@ -7,6 +7,10 @@ import java.math.RoundingMode;
 
 /**
  * Utility methods for formatting and calculating display values.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public final class FormatUtils {
 

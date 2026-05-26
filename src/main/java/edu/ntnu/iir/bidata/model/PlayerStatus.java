@@ -5,6 +5,10 @@ package edu.ntnu.iir.bidata.model;
  * <p>
  * Players progress through three stages as they grow their portfolio:
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public enum PlayerStatus {
   /**

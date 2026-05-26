@@ -4,6 +4,10 @@ import javafx.scene.control.Label;
 
 /**
  * Factory for creating badge and notification Label components.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class BadgeFactory {
 

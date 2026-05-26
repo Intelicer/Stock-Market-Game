@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  *   <li>Negative prices or quantities</li>
  * </ul>
  *
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class SaleCalculatorTest {
 

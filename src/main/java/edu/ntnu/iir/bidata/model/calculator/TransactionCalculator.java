@@ -5,6 +5,10 @@ import java.math.BigDecimal;
 /**
  * Interface for calculating various financial aspects of a transaction.
  * Implementations should provide logic for gross amount, commission, tax, and total calculation.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public interface TransactionCalculator {
   /**

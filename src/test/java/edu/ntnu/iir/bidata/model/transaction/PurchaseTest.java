@@ -46,6 +46,10 @@ import java.util.List;
  *   <li>Committing an already committed purchase throws IllegalStateException</li>
  *   <li>Committing a purchase with insufficient funds throws IllegalStateException</li>
  * </ul>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class PurchaseTest {
 

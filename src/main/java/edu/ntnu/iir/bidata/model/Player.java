@@ -7,6 +7,10 @@ import java.math.BigDecimal;
 /**
  * Represents a player in the board game.
  * Each player has a name and an amount of money in their portfolio.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class Player {
   private String name;

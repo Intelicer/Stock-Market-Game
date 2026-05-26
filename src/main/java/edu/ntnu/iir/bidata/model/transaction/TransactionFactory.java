@@ -6,6 +6,10 @@ import edu.ntnu.iir.bidata.model.exception.InvalidShareInfoException;
 /**
  * Factory for creating transaction objects.
  * Centralises construction of {@link Purchase} and {@link Sale} instances.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class TransactionFactory {
 

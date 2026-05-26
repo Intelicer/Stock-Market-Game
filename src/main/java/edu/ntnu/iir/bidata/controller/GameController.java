@@ -8,6 +8,10 @@ package edu.ntnu.iir.bidata.controller;
  * directly through {@link GameState}; UI state lives in
  * {@link NavigationController}.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class GameController {
 

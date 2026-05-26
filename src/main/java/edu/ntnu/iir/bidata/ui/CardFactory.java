@@ -12,6 +12,10 @@ import javafx.scene.layout.VBox;
 /**
  * Factory for creating card-based layout components: metric boxes, card headers,
  * meta rows, and dialog metrics.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class CardFactory {
 

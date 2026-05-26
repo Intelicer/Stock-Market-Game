@@ -21,6 +21,10 @@ import java.util.Random;
  * Represents a stock exchange in the game.
  * Manages stocks, tracks the current week, and handles transactions such as
  * buying and selling shares.
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class Exchange {
 

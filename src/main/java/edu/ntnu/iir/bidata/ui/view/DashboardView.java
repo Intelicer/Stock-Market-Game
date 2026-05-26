@@ -29,6 +29,10 @@ import java.util.function.BiConsumer;
  *
  * <p>Left panel: top market movers table. Right panel: player snapshot with optional net-worth chart.
  * </p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class DashboardView {
 

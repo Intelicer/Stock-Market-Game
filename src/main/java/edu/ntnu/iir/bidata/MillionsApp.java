@@ -44,6 +44,9 @@ import java.util.logging.Logger;
  * - Persist game state via ArchiveFileHandler (save/load)
  * - Preserve window dimensions across scene transitions
  * </p>
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class MillionsApp extends Application {
 

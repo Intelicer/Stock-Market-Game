@@ -20,6 +20,10 @@ import java.util.List;
  * <p>Lines starting with {@code #} and blank lines are ignored.</p>
  *
  * <p>CSV parsing is delegated to {@link StockCsvParser}.</p>
+ * 
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
 public class StockFileHandler {
 

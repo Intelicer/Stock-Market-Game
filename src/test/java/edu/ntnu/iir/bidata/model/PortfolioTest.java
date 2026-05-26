@@ -41,8 +41,10 @@ import java.util.List;
  *   <li>Getting shares by non-existent symbol</li>
  *   <li>Getting shares from empty portfolio</li>
  * </ul>
+ * @author Mahmoud Said Mahmoud Madhun
+ * @author Eyob Mengsteab Berhane
+ * @version 1.0
  */
-
 class PortfolioTest {
 
     private Portfolio portfolio;
