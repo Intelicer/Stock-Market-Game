@@ -13,6 +13,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -211,10 +212,9 @@ public class Exchange {
     }
 
     BigDecimal remaining = quantity;
-    for (Share s : holdings) {
-      if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
-        break;
-      }
+    Iterator<Share> it = holdings.iterator();
+    while (remaining.compareTo(BigDecimal.ZERO) > 0 && it.hasNext()) {
+      Share s = it.next();
       BigDecimal toSell = remaining.min(s.getQuantity());
       if (toSell.compareTo(s.getQuantity()) == 0) {
         sell(s, player);
