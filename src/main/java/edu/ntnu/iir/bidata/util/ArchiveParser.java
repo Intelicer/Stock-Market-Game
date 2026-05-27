@@ -18,8 +18,19 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * Parses JSON save files back into game objects.
- * 
+ * Deserializes the save files written by {@link ArchiveSerializer} back into game objects.
+ *
+ * <p>Each {@code parse*} / {@code load*} method reads one file type and returns either a
+ * plain data record (inner classes below) or populates an existing domain object directly.
+ * Domain object reconstruction from those records is handled by
+ * {@link #reconstructTransaction} and by {@link ArchiveFileHandler#loadSave}.
+ * </p>
+ *
+ * <p>Parsing is intentionally line-by-line rather than via a JSON library to keep the
+ * dependency footprint small. The private helper methods ({@code strVal}, {@code numVal},
+ * {@code inlineStrVal}, {@code inlineNumVal}) encapsulate all string extraction logic.
+ * </p>
+ *
  * @author Mahmoud Said Mahmoud Madhun
  * @author Eyob Mengsteab Berhane
  * @version 1.0
@@ -28,6 +39,7 @@ class ArchiveParser {
 
   private ArchiveParser() {}
 
+  /** Flat data record holding the fields parsed from a {@code _player.json} file. */
   static class PlayerSave {
     String name;
     BigDecimal startingMoney;
@@ -36,12 +48,14 @@ class ArchiveParser {
     final List<ShareRecord> portfolio = new ArrayList<>();
   }
 
+  /** Flat data record for a single portfolio entry parsed from a {@code _player.json} file. */
   static class ShareRecord {
     String symbol;
     BigDecimal quantity;
     BigDecimal purchasePrice;
   }
 
+  /** Flat data record for a single transaction entry parsed from a {@code _transactions.json} file. */
   static class TxRecord {
     String type;
     int week;
@@ -53,11 +67,12 @@ class ArchiveParser {
   }
 
   /**
-   * Reads and returns the player name from a JSON save file.
+   * Reads only the {@code "name"} field from a {@code _player.json} file without
+   * parsing the rest of the document. Used by the load-game screen to list saved players.
    *
-   * @param file the JSON file to read
-   * @return the player name, or an empty string if not found
-   * @throws IOException if an I/O error occurs
+   * @param file the {@code _player.json} file to inspect
+   * @return the stored player display name, or an empty string if the field is absent
+   * @throws IOException if the file cannot be opened or read
    */
   static String readPlayerName(File file) throws IOException {
     try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
@@ -71,11 +86,12 @@ class ArchiveParser {
   }
 
   /**
-   * Parses a JSON save file and returns a PlayerSave object.
+   * Parses a {@code _player.json} file into a {@link PlayerSave} record containing the
+   * player's name, money balances, current week, and portfolio holdings.
    *
-   * @param file the JSON file to parse
-   * @return the parsed PlayerSave object
-   * @throws IOException if an I/O error occurs
+   * @param file the {@code _player.json} file to parse
+   * @return a populated {@link PlayerSave} ready for domain-object reconstruction
+   * @throws IOException if the file cannot be read
    */
   static PlayerSave parsePlayerJson(File file) throws IOException {
     PlayerSave ps = new PlayerSave();
@@ -104,11 +120,12 @@ class ArchiveParser {
   }
 
   /**
-   * Parses a JSON file and returns a list of transaction records.
+   * Parses a {@code _transactions.json} file into a list of flat {@link TxRecord} objects,
+   * one per transaction entry. Records with a missing {@code type} field are discarded.
    *
-   * @param file the JSON file to parse
-   * @return a list of TxRecord objects
-   * @throws IOException if an I/O error occurs
+   * @param file the {@code _transactions.json} file to parse
+   * @return list of parsed transaction records; empty list if the file does not exist
+   * @throws IOException if the file exists but cannot be read
    */
   static List<TxRecord> parseTransactionsJson(File file) throws IOException {
     if (!file.exists()) {
@@ -136,6 +153,13 @@ class ArchiveParser {
     return records;
   }
 
+  /**
+   * Populates a single field on {@code current} by matching the key at the start of {@code line}.
+   * Called once per line while iterating inside a transaction object block.
+   *
+   * @param current the in-progress {@link TxRecord} being assembled
+   * @param line    a single trimmed JSON line from the transactions file
+   */
   private static void parseTransactionField(TxRecord current, String line) {
     if (line.startsWith("\"type\"")) {
       current.type = strVal(line);
@@ -155,23 +179,39 @@ class ArchiveParser {
   }
 
   /**
-   * Loads stock price history from a JSON file into the given exchange.
+   * Applies historical price data from a stocks CSV file to the matching stocks in the exchange.
    *
-   * @param file     the JSON file to read
-   * @param exchange the Exchange to update
-   * @throws IOException if an I/O error occurs
+   * <p>Supports both the legacy format ({@code symbol,prices,...}) and the current format
+   * ({@code symbol,name,week0,week1,...}); the starting column for prices is detected from
+   * the header row automatically. Symbols not present in the exchange are skipped silently.
+   * </p>
+   *
+   * @param file     the stocks CSV file to read
+   * @param exchange the {@link Exchange} whose stocks will have their price history replaced
+   * @throws IOException if the file cannot be read
    */
-  static void loadStocksJson(File file, Exchange exchange) throws IOException {
+  static void loadStocksCsv(File file, Exchange exchange) throws IOException {
     if (!file.exists()) {
       return;
     }
-    for (String rawLine : readLines(file)) {
-      String line = rawLine.trim();
-      if (!line.startsWith("{") || !line.contains("\"symbol\"")) {
+    List<String> lines = readLines(file);
+    if (lines.isEmpty()) {
+      return;
+    }
+    // New format: symbol,name,week1,week2,... — prices start at column C (index 2)
+    // Old format: symbol,prices              — prices start at column B (index 1)
+    int priceStart = lines.get(0).trim().startsWith("symbol,name,") ? 2 : 1;
+    for (int i = 1; i < lines.size(); i++) {
+      String line = lines.get(i).trim();
+      String[] parts = line.split(",");
+      if (line.isEmpty() || parts.length < priceStart + 1) {
         continue;
       }
-      String symbol = inlineStrVal(line, "symbol");
-      List<BigDecimal> prices = inlinePriceArray(line, "prices");
+      String symbol = parts[0];
+      List<BigDecimal> prices = new ArrayList<>();
+      for (int j = priceStart; j < parts.length; j++) {
+        prices.add(new BigDecimal(parts[j].trim()));
+      }
       if (!symbol.isBlank() && !prices.isEmpty() && exchange.hasStock(symbol)) {
         exchange.getStock(symbol).setPrice(new ArrayList<>(prices));
       }
@@ -179,12 +219,18 @@ class ArchiveParser {
   }
 
   /**
-   * Reconstructs a Transaction object from a transaction record and exchange.
+   * Reconstructs a {@link Transaction} domain object from a parsed {@link TxRecord}.
    *
-   * @param tr       the transaction record
-   * @param exchange the Exchange to use for stock lookup
-   * @return the reconstructed Transaction
-   * @throws IOException if reconstruction fails
+   * <p>For a {@code BUY} record the live exchange stock is used when available; otherwise a
+   * temporary {@link Stock} is created from the saved symbol and purchase price. For a
+   * {@code SELL} record the sale price per share is derived from {@code gross / quantity}
+   * and a temporary stock is always used since the original price may have changed.
+   * </p>
+   *
+   * @param tr       the flat transaction record to reconstruct from
+   * @param exchange the live {@link Exchange} used for stock lookup on buy transactions
+   * @return a fully constructed {@link Purchase} or {@link Sale} transaction
+   * @throws IOException if any field is missing or the object cannot be instantiated
    */
   static Transaction reconstructTransaction(TxRecord tr, Exchange exchange) throws IOException {
     try {
@@ -204,11 +250,13 @@ class ArchiveParser {
   }
 
   /**
-   * Parses a file containing net worth history and returns it as a list of double arrays.
+   * Parses a {@code _history.json} file and returns the net-worth timeline as a list of
+   * two-element arrays {@code [timestamp, netWorth]}.
    *
-   * @param file the file to parse
-   * @return a list of double arrays representing net worth history
-   * @throws IOException if an I/O error occurs
+   * @param file the {@code _history.json} file to parse
+   * @return chronologically ordered list of {@code [timestamp, netWorth]} data points;
+   *         empty if no array entries are found in the file
+   * @throws IOException if the file cannot be read
    */
   static List<double[]> parseNetWorthHistory(File file) throws IOException {
     List<double[]> history = new ArrayList<>();
@@ -226,6 +274,13 @@ class ArchiveParser {
     return history;
   }
 
+  /**
+   * Reads every line of a file into a list, preserving order and including blank lines.
+   *
+   * @param file the file to read
+   * @return all lines in the file, in order
+   * @throws IOException if the file cannot be opened or read
+   */
   private static List<String> readLines(File file) throws IOException {
     List<String> lines = new ArrayList<>();
     try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
@@ -237,6 +292,12 @@ class ArchiveParser {
     return lines;
   }
 
+  /**
+   * Extracts the string value from a JSON key-value line of the form {@code "key": "value"}.
+   *
+   * @param line a single trimmed JSON line
+   * @return the extracted string value, or an empty string if no quoted value is found
+   */
   private static String strVal(String line) {
     int colon = line.indexOf(':');
     if (colon < 0) {
@@ -253,6 +314,12 @@ class ArchiveParser {
     return line.substring(open + 1, close);
   }
 
+  /**
+   * Extracts the numeric value from a JSON key-value line of the form {@code "key": 123.45}.
+   *
+   * @param line a single trimmed JSON line
+   * @return the extracted value as a {@link BigDecimal}, or {@link BigDecimal#ZERO} if absent
+   */
   private static BigDecimal numVal(String line) {
     int colon = line.indexOf(':');
     if (colon < 0) {
@@ -266,6 +333,14 @@ class ArchiveParser {
     return new BigDecimal(val);
   }
 
+  /**
+   * Extracts a string value for the given key from a single-line JSON object
+   * (e.g. a portfolio entry written as one line).
+   *
+   * @param line the full inline JSON object line
+   * @param key  the JSON key whose string value should be extracted
+   * @return the extracted string value, or an empty string if the key is not found
+   */
   private static String inlineStrVal(String line, String key) {
     int keyIdx = line.indexOf("\"" + key + "\"");
     if (keyIdx < 0) {
@@ -283,6 +358,13 @@ class ArchiveParser {
     return line.substring(open + 1, close);
   }
 
+  /**
+   * Extracts a numeric value for the given key from a single-line JSON object.
+   *
+   * @param line the full inline JSON object line
+   * @param key  the JSON key whose numeric value should be extracted
+   * @return the extracted value as a {@link BigDecimal}, or {@link BigDecimal#ZERO} if absent
+   */
   private static BigDecimal inlineNumVal(String line, String key) {
     int keyIdx = line.indexOf("\"" + key + "\"");
     if (keyIdx < 0) {
@@ -297,24 +379,4 @@ class ArchiveParser {
     return new BigDecimal(val.substring(0, end));
   }
 
-  private static List<BigDecimal> inlinePriceArray(String line, String key) {
-    int keyIdx = line.indexOf("\"" + key + "\"");
-    if (keyIdx < 0) {
-      return List.of();
-    }
-    int open  = line.indexOf('[', keyIdx);
-    int close = line.indexOf(']', open < 0 ? 0 : open);
-    if (open < 0 || close < 0) {
-      return List.of();
-    }
-    String content = line.substring(open + 1, close).trim();
-    if (content.isEmpty()) {
-      return List.of();
-    }
-    List<BigDecimal> prices = new ArrayList<>();
-    for (String part : content.split(",")) {
-      prices.add(new BigDecimal(part.trim()));
-    }
-    return prices;
-  }
 }

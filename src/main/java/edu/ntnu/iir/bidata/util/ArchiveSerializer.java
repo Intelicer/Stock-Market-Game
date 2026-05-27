@@ -14,8 +14,22 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Serializes game state to JSON files.
- * 
+ * Writes the four save files that together capture a complete player session.
+ *
+ * <p>Each {@code save*} method accepts the current {@link GameState} and a target
+ * {@link File}, builds the output string with a {@link StringBuilder}, and flushes it
+ * in one write. No JSON library is used; all formatting is done inline to keep the
+ * dependency footprint small. The counterpart deserializer is {@link ArchiveParser}.
+ * </p>
+ *
+ * <p>Files produced per player:</p>
+ * <ul>
+ *   <li>{@code _player.json} — name, starting money, current cash, week, portfolio</li>
+ *   <li>{@code _transactions.json} — buy/sell history with fee and tax breakdown</li>
+ *   <li>{@code _stocks.csv} — price series per stock, columns: symbol, name, week0…weekN</li>
+ *   <li>{@code _history.json} — net-worth snapshots as {@code [timestamp, netWorth]} pairs</li>
+ * </ul>
+ *
  * @author Mahmoud Said Mahmoud Madhun
  * @author Eyob Mengsteab Berhane
  * @version 1.0
@@ -29,11 +43,12 @@ class ArchiveSerializer {
   private ArchiveSerializer() {}
 
   /**
-   * Serializes the player state to a JSON file.
+   * Writes the player's core state — name, starting money, current cash, week,
+   * and portfolio holdings — to a {@code _player.json} file.
    *
-   * @param state the current game state
-   * @param file  the file to write to
-   * @throws IOException if an I/O error occurs
+   * @param state the current game state to read from
+   * @param file  the {@code _player.json} destination file
+   * @throws IOException if the file cannot be created or written
    */
   static void savePlayerJson(GameState state, File file) throws IOException {
     StringBuilder sb = new StringBuilder();
@@ -64,11 +79,14 @@ class ArchiveSerializer {
   }
 
   /**
-   * Serializes the transaction history to a JSON file.
+   * Writes the full buy/sell transaction history to a {@code _transactions.json} file.
+   * Each entry includes type, week, symbol, quantity, purchase price, gross, commission,
+   * tax, and total. Formatting of individual transactions is delegated to
+   * {@link #appendTxJson}.
    *
-   * @param state the current game state
-   * @param file  the file to write to
-   * @throws IOException if an I/O error occurs
+   * @param state the current game state to read transactions from
+   * @param file  the {@code _transactions.json} destination file
+   * @throws IOException if the file cannot be created or written
    */
   static void saveTransactionsJson(GameState state, File file) throws IOException {
     StringBuilder sb = new StringBuilder();
@@ -90,46 +108,46 @@ class ArchiveSerializer {
   }
 
   /**
-   * Serializes the stock price history to a JSON file.
+   * Writes the historical price series for every stock to a {@code _stocks.csv} file.
    *
-   * @param state the current game state
-   * @param file  the file to write to
-   * @throws IOException if an I/O error occurs
+   * <p>The header row is generated dynamically: {@code symbol,name,week0,week1,...,weekN},
+   * where {@code week0} is the original starting price and subsequent columns are the
+   * price recorded after each game week. Each data row follows the same column order.
+   * </p>
+   *
+   * @param state the current game state to read stocks from
+   * @param file  the {@code _stocks.csv} destination file
+   * @throws IOException if the file cannot be created or written
    */
-  static void saveStocksJson(GameState state, File file) throws IOException {
+  static void saveStocksCsv(GameState state, File file) throws IOException {
     StringBuilder sb = new StringBuilder();
-    sb.append("{\n");
-    sb.append(PLAYER_JSON_PREFIX).append(escape(state.getPlayerName())).append(QUOTE_COMMA_NEWLINE);
-    sb.append("  \"stocks\": [\n");
 
     List<Stock> stocks = state.getStocks();
-    for (int i = 0; i < stocks.size(); i++) {
-      Stock stock = stocks.get(i);
-      List<BigDecimal> prices = stock.getHistoricalPrices();
-      sb.append("    { \"symbol\": \"").append(escape(stock.getStockLabel())).append("\", \"prices\": [");
-      for (int j = 0; j < prices.size(); j++) {
-        sb.append(prices.get(j).toPlainString());
-        if (j < prices.size() - 1) {
-          sb.append(",");
-        }
-      }
-      sb.append("] }");
-      if (i < stocks.size() - 1) {
-        sb.append(",");
+    int weekCount = stocks.isEmpty() ? 0 : stocks.get(0).getHistoricalPrices().size();
+    sb.append("symbol,name");
+    for (int w = 0; w < weekCount; w++) {
+      sb.append(",week").append(w);
+    }
+    sb.append("\n");
+
+    for (Stock stock : stocks) {
+      sb.append(stock.getStockLabel()).append(",").append(stock.getName());
+      for (BigDecimal price : stock.getHistoricalPrices()) {
+        sb.append(",").append(price.toPlainString());
       }
       sb.append("\n");
     }
 
-    sb.append(ARRAY_END).append("}");
     write(file, sb.toString());
   }
 
   /**
-   * Serializes the net worth history to a JSON file.
+   * Writes the player's net-worth timeline to a {@code _history.json} file as an array
+   * of {@code [timestamp, netWorth]} pairs, used to render the portfolio graph on load.
    *
-   * @param state the current game state
-   * @param file  the file to write to
-   * @throws IOException if an I/O error occurs
+   * @param state the current game state to read history from
+   * @param file  the {@code _history.json} destination file
+   * @throws IOException if the file cannot be created or written
    */
   static void saveNetWorthHistoryJson(GameState state, File file) throws IOException {
     StringBuilder sb = new StringBuilder();
@@ -151,6 +169,15 @@ class ArchiveSerializer {
     write(file, sb.toString());
   }
 
+  /**
+   * Appends a single transaction as a formatted JSON object block to {@code sb}.
+   * The type is determined by whether {@code tx} is a {@link Purchase} ({@code "BUY"})
+   * or a sale ({@code "SELL"}). Commission, tax, and total are computed on the fly
+   * via the transaction's calculator.
+   *
+   * @param sb the buffer to append to
+   * @param tx the transaction to serialise
+   */
   private static void appendTxJson(StringBuilder sb, Transaction tx) {
     String type = tx instanceof Purchase ? "BUY" : "SELL";
     Share share = tx.getShare();
@@ -158,7 +185,7 @@ class ArchiveSerializer {
 
     sb.append("    {\n");
     sb.append("      \"type\": \"").append(type).append(QUOTE_COMMA_NEWLINE);
-    sb.append("      \"week\": ").append(tx.getWeek()).append(QUOTE_COMMA_NEWLINE);
+    sb.append("      \"week\": ").append(tx.getWeek()).append(",\n");
     sb.append("      \"symbol\": \"").append(escape(share.getStock().getStockLabel())).append(QUOTE_COMMA_NEWLINE);
     sb.append("      \"stockName\": \"").append(escape(share.getStock().getName())).append(QUOTE_COMMA_NEWLINE);
     sb.append("      \"quantity\": ").append(share.getQuantity().toPlainString()).append(",\n");
@@ -170,6 +197,13 @@ class ArchiveSerializer {
     sb.append("    }");
   }
 
+  /**
+   * Writes {@code content} to {@code file}, replacing any existing content.
+   *
+   * @param file    the destination file
+   * @param content the complete string to write
+   * @throws IOException if the file cannot be opened or written
+   */
   private static void write(File file, String content) throws IOException {
     try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
       writer.write(content);
@@ -177,10 +211,11 @@ class ArchiveSerializer {
   }
 
   /**
-   * Escapes backslashes and quotes in a string for JSON output.
+   * Escapes a string for safe embedding inside a JSON double-quoted value by replacing
+   * every backslash with {@code \\} and every double-quote with {@code \"}.
    *
-   * @param value the string to escape
-   * @return the escaped string
+   * @param value the raw string to escape
+   * @return a JSON-safe escaped copy of {@code value}
    */
   static String escape(String value) {
     return value.replace("\\", "\\\\").replace("\"", "\\\"");

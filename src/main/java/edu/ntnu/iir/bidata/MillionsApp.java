@@ -16,34 +16,30 @@ import edu.ntnu.iir.bidata.ui.MainScene;
 import edu.ntnu.iir.bidata.util.ArchiveFileHandler;
 import edu.ntnu.iir.bidata.util.StockFileHandler;
 
+import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.logging.Logger;
 
 /**
- * Main application class for the Millions stock trading game.
+ * JavaFX {@link Application} entry point for the Millions stock trading game.
  *
- * <p>This is the entry point for the JavaFX desktop application. It manages the overall
- * application lifecycle, including initialization of controllers, loading/saving game state,
- * and switching between the login scene and main game scene.
+ * <p>Owns the top-level application lifecycle: it initialises the shared controllers,
+ * builds the {@link Exchange} and {@link Player} models at session start, wraps them in
+ * a {@link GameState}, and drives the two scene transitions — login ↔ main game.
+ * Window dimensions are preserved across transitions so the player does not lose
+ * their resized layout when logging out and back in.
  * </p>
  *
- * <p>Application Flow:
- * 1. start() → shows LoginScene
- * 2. User creates or loads player → showMainScene()
- * 3. Player plays game with full UI (dashboard, market, portfolio, transactions)
- * 4. Player logs out → showLoginScene() (returns to step 2)
- * </p>
+ * <p>Session start-up sequence inside {@link #showMainScene}:</p>
+ * <ol>
+ *   <li>Load stock data from the user-supplied CSV or fall back to the built-in S&amp;P 500 list.</li>
+ *   <li>Restore a saved player from disk if one exists; otherwise create a fresh {@link Player}.</li>
+ *   <li>Wrap everything in a {@link GameState} and hand it to {@link MainScene}.</li>
+ *   <li>Auto-save an initial save file for brand-new players so a slot always exists on disk.</li>
+ * </ol>
  *
- * <p>Responsibilities:
- * - Initialize JavaFX stage and manage scene transitions
- * - Create and manage Exchange (market) and Player models
- * - Load initial stock data from S&P 500 CSV
- * - Coordinate with AuthController (authentication) and NavigationController (navigation)
- * - Persist game state via ArchiveFileHandler (save/load)
- * - Preserve window dimensions across scene transitions
- * </p>
  * @author Mahmoud Said Mahmoud Madhun
  * @author Eyob Mengsteab Berhane
  * @version 1.0
@@ -63,13 +59,10 @@ public class MillionsApp extends Application {
 
 
   /**
-   * Initializes and starts the JavaFX application.
+   * JavaFX lifecycle entry point, called by the runtime after the stage is ready.
+   * Instantiates the shared controllers, loads the application icon, and shows the login scene.
    *
-   * <p>Called by JavaFX runtime after stage initialization.
-   * Sets up controllers and displays the login scene.
-   * </p>
-   *
-   * @param primaryStage the primary stage provided by JavaFX
+   * @param primaryStage the primary {@link Stage} provided by the JavaFX runtime
    */
   @Override
   public void start(Stage primaryStage) {
@@ -91,17 +84,15 @@ public class MillionsApp extends Application {
   }
 
   /**
-   * Displays the login scene where players can create a new character or load an existing one.
-   *
-   * <p>Preserves window width/height from previous scene if available.
-   * LoginScene provides callbacks to showMainScene() when a player is authenticated.
-   * </p>
+   * Builds and displays the {@link LoginScene}, restoring the current window dimensions
+   * if the stage was already showing. Passes a callback so the login cards can trigger
+   * {@link #showMainScene} once a player is authenticated.
    */
   private void showLoginScene() {
     double savedWidth  = primaryStage.isShowing() ? primaryStage.getWidth()  : -1;
     double savedHeight = primaryStage.isShowing() ? primaryStage.getHeight() : -1;
 
-    LoginScene loginScene = new LoginScene(authController, this::showMainScene);
+    LoginScene loginScene = new LoginScene(authController, file -> showMainScene(file));
     Scene scene = loginScene.createScene();
 
     primaryStage.setTitle("Millions");
@@ -114,32 +105,37 @@ public class MillionsApp extends Application {
   }
 
   /**
-   * Displays the main game scene with full UI after successful authentication.
+   * Builds the full game session and transitions to {@link MainScene}.
    *
-   * <p>This method orchestrates the transition from login to gameplay by:
-   * 1. Retrieving player info from AuthController
-   * 2. Creating/loading Exchange with S&P 500 stocks from CSV
-   * 3. Loading or creating Player model (persists save files if available)
-   * 4. Wrapping models in GameState for UI consumption
-   * 5. Initializing controllers with current GameState
-   * 6. Creating and displaying MainScene
-   * 7. Preserving window dimensions from previous scene
+   * <p>Stock data is read from {@code stocksCsvFile} when provided; on failure or when
+   * {@code null}, the built-in S&amp;P 500 resource is used. If a save file exists for
+   * the authenticated player it is restored via {@link ArchiveFileHandler#loadSave};
+   * otherwise a fresh {@link Player} is created and an initial save file is written
+   * automatically. The current window dimensions are preserved across the transition.
    * </p>
    *
-   * <p>Game State Lifecycle:
-   * - Exchange initialized fresh each game (prices randomized on advanceWeek)
-   * - Player data loaded from ArchiveFileHandler if save exists, otherwise created new
-   * - GameState acts as facade binding Player, Exchange, and UI together
-   * </p>
+   * @param stocksCsvFile an external stocks CSV file chosen on the login screen,
+   *                      or {@code null} to use the built-in stock data
    */
-  private void showMainScene() {
+  private void showMainScene(File stocksCsvFile) {
     double savedWidth  = primaryStage.isShowing() ? primaryStage.getWidth()  : -1;
     double savedHeight = primaryStage.isShowing() ? primaryStage.getHeight() : -1;
 
     String displayName = authController.isLoggedIn() ? authController.getDisplayName() : "Guest";
     BigDecimal startingMoney = authController.getStartingMoney();
 
-    Exchange exchange = new Exchange("Millions", createInitialStocks());
+    List<Stock> initialStocks;
+    if (stocksCsvFile != null) {
+      try {
+        initialStocks = StockFileHandler.readStocks(stocksCsvFile.getAbsolutePath());
+      } catch (Exception e) {
+        LOGGER.warning("Failed to load external stocks CSV, falling back to built-in: " + e.getMessage());
+        initialStocks = createInitialStocks();
+      }
+    } else {
+      initialStocks = createInitialStocks();
+    }
+    Exchange exchange = new Exchange("Millions", initialStocks);
 
     Player player;
     List<double[]> savedHistory = List.of();
@@ -180,18 +176,11 @@ public class MillionsApp extends Application {
   }
 
   /**
-   * Loads the initial list of stocks from the S&P 500 CSV resource file.
+   * Reads the built-in S&amp;P 500 stock list from {@code data/sp500.csv} on the classpath.
+   * Terminates the application via {@link System#exit} if loading fails, because the
+   * game cannot start without market data.
    *
-   * <p>The CSV file is located at src/main/resources/data/sp500.csv and contains
-   * stock symbol, company name, and other market data.
-   * All stocks are created with the same initial price and are ready for trading.
-   * </p>
-   *
-   * <p>If loading fails, prints error to stderr and terminates the application.
-   * This is intentional because the game cannot function without market data.
-   * </p>
-   *
-   * @return list of Stock objects loaded from sp500.csv
+   * @return the list of {@link Stock} objects parsed from the bundled CSV resource
    */
   private List<Stock> createInitialStocks() {
     try {
@@ -205,12 +194,9 @@ public class MillionsApp extends Application {
   }
 
   /**
-   * Entry point for the application.
+   * Process entry point — delegates immediately to {@link Application#launch}.
    *
-   * <p>Launches the JavaFX application, which triggers the start() method.
-   * </p>
-   *
-   * @param args command-line arguments (unused)
+   * @param args command-line arguments (not used by the application)
    */
   public static void main(String[] args) {
     launch(args);

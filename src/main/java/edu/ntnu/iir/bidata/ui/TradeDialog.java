@@ -15,6 +15,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.SpinnerValueFactory;
+import javafx.scene.control.TextFormatter;
 
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -25,13 +26,17 @@ import javafx.scene.layout.Priority;
 import java.util.function.Consumer;
 
 /**
- * Handles the trade dialog for buying and selling stocks.
+ * In-app modal dialog for executing buy and sell stock trades.
  *
- * <p>Displayed as an in-app modal overlay. Delegates all trade execution and
- * validation to {@link TradeController}; uses {@link FormatUtils} for display.
- * After a successful trade the Exchange observer registered in MainScene
- * triggers the UI refresh automatically — no explicit render callback needed.
+ * <p>Renders as a backdrop overlay with a centered modal card. The dialog shows
+ * a quantity spinner (digits only), live-updated price/commission/total metrics,
+ * and a rule hint summarising the applicable fee and tax model. All trade
+ * calculations and execution are delegated to {@link TradeController};
+ * currency formatting is handled by {@link FormatUtils}. After a confirmed trade
+ * the Exchange observer in MainScene refreshes the UI automatically — this class
+ * does not need an explicit render callback.
  * </p>
+ *
  * @author Mahmoud Said Mahmoud Madhun
  * @author Eyob Mengsteab Berhane
  * @version 1.0
@@ -45,11 +50,11 @@ public class TradeDialog {
   private StackPane currentOverlay;
 
   /**
-   * Constructs a TradeDialog for handling buy and sell stock operations.
+   * Creates a TradeDialog bound to the given controller, toast callback, and overlay container.
    *
-   * @param tradeController  controller for buy/sell execution and validation
-   * @param showToast        callback to display toast notifications
-   * @param overlayContainer the StackPane where the dialog overlay is added
+   * @param tradeController  performs trade calculations and executes buy/sell operations
+   * @param showToast        callback that displays a short notification message to the player
+   * @param overlayContainer the root {@link StackPane} into which the dialog backdrop is injected
    */
   public TradeDialog(TradeController tradeController, Consumer<String> showToast,
       StackPane overlayContainer) {
@@ -58,6 +63,10 @@ public class TradeDialog {
     this.overlayContainer = overlayContainer;
   }
 
+  /**
+   * Dismisses the active dialog with a 150 ms fade-out, then removes it from the overlay container.
+   * Has no effect if no dialog is currently open.
+   */
   private void closeDialog() {
     if (currentOverlay != null) {
       FadeTransition fadeOut = new FadeTransition(Duration.millis(150), currentOverlay);
@@ -72,10 +81,17 @@ public class TradeDialog {
   }
 
   /**
-   * Opens the trade dialog for buying or selling a stock.
+   * Opens the trade dialog for the given stock, configured for either a buy or sell operation.
    *
-   * @param type  "buy" or "sell"
-   * @param stock the Stock to trade
+   * <p>If a dialog is already open it is replaced immediately. The modal presents a
+   * digits-only quantity spinner with live commission and total calculations, a contextual
+   * rule hint, and confirm/cancel actions. A successful trade fires the {@code showToast}
+   * callback and closes the dialog; a failed trade shows the error message and leaves
+   * the dialog open.
+   * </p>
+   *
+   * @param type  {@code "buy"} to purchase shares, {@code "sell"} to liquidate a holding
+   * @param stock the stock to be traded
    */
   public void open(String type, Stock stock) {
     if (currentOverlay != null) {
@@ -112,7 +128,8 @@ public class TradeDialog {
     Label descLabel = new Label(type.equals("buy")
         ? stock.getName() + " - current sales price."
         : (holding != null
-            ? "Selling from holdings bought at " + FormatUtils.formatCurrency(holding.getPurchasePrice()) + "."
+            ? "Selling from holdings bought at " 
+            + FormatUtils.formatCurrency(holding.getPurchasePrice()) + "."
             : "No holdings found for this stock."));
     descLabel.getStyleClass().add("label-dialog-muted");
     headerLeft.getChildren().addAll(titleLabel, descLabel);
@@ -131,6 +148,8 @@ public class TradeDialog {
     qtySpinner.setEditable(true);
     qtySpinner.setPrefWidth(200);
     qtySpinner.getStyleClass().add("trade-spinner");
+    qtySpinner.getEditor().setTextFormatter(new TextFormatter<>(change ->
+        change.getControlNewText().matches("\\d*") ? change : null));
     qtyField.getChildren().addAll(qtyLabel, qtySpinner);
 
     // Metrics
