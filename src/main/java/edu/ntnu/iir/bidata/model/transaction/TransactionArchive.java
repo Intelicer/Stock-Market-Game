@@ -76,8 +76,8 @@ public class TransactionArchive {
     }
     List<Purchase> result = new ArrayList<>();
     for (Transaction transaction : transactions) {
-      if (transaction instanceof Purchase && transaction.getWeek() == week) {
-        result.add((Purchase) transaction);
+      if (transaction instanceof Purchase purchase && transaction.getWeek() == week) {
+        result.add(purchase);
       }
     }
     return result;
@@ -94,8 +94,8 @@ public class TransactionArchive {
     }
     List<Sale> result = new ArrayList<>();
     for (Transaction transaction : transactions) {
-      if (transaction instanceof Sale && transaction.getWeek() == week) {
-        result.add((Sale) transaction);
+      if (transaction instanceof Sale sale && transaction.getWeek() == week) {
+        result.add(sale);
       }
     }
     return result;
