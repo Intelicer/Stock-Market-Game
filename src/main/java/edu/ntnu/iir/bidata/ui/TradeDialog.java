@@ -102,9 +102,7 @@ public class TradeDialog {
     backdrop.getStyleClass().add("trade-backdrop");
     backdrop.setAlignment(Pos.CENTER);
     backdrop.setOnMouseClicked(e -> {
-      if (e.getTarget() == backdrop) {
-        closeDialog();
-      }
+      if (e.getTarget() == backdrop) closeDialog();
     });
 
     VBox modal = new VBox(10);
@@ -114,45 +112,18 @@ public class TradeDialog {
     modal.setMaxHeight(280);
     modal.getStyleClass().add("modal");
 
-    // Header
-    HBox header = new HBox();
-    header.setAlignment(Pos.TOP_LEFT);
-
-    VBox headerLeft = new VBox(2);
-    Label titleLabel = new Label(type.equals("buy")
-        ? "Buy " + stock.getStockLabel()
-        : "Sell " + stock.getStockLabel());
-    titleLabel.getStyleClass().add("label-dialog-title");
-
-    Share holding = tradeController.findHolding(stock.getStockLabel());
-    Label descLabel = new Label(type.equals("buy")
-        ? stock.getName() + " - current sales price."
-        : (holding != null
-            ? "Selling from holdings bought at " 
-            + FormatUtils.formatCurrency(holding.getPurchasePrice()) + "."
-            : "No holdings found for this stock."));
-    descLabel.getStyleClass().add("label-dialog-muted");
-    headerLeft.getChildren().addAll(titleLabel, descLabel);
-    HBox.setHgrow(headerLeft, Priority.ALWAYS);
-
-    Button closeBtn = ButtonFactory.createTinyButton("✕", false);
-    closeBtn.setOnAction(e -> closeDialog());
-
-    header.getChildren().addAll(headerLeft, closeBtn);
-
-    // Quantity spinner
-    VBox qtyField = new VBox(6);
-    Label qtyLabel = new Label("Quantity");
-    qtyLabel.getStyleClass().add("label-dialog-key");
     Spinner<Integer> qtySpinner = new Spinner<>(1, 1_000_000, 1);
     qtySpinner.setEditable(true);
     qtySpinner.setPrefWidth(200);
     qtySpinner.getStyleClass().add("trade-spinner");
     qtySpinner.getEditor().setTextFormatter(new TextFormatter<>(change ->
         change.getControlNewText().matches("\\d*") ? change : null));
+
+    VBox qtyField = new VBox(6);
+    Label qtyLabel = new Label("Quantity");
+    qtyLabel.getStyleClass().add("label-dialog-key");
     qtyField.getChildren().addAll(qtyLabel, qtySpinner);
 
-    // Metrics
     Label priceValue = new Label(FormatUtils.formatCurrency(stock.getSalesPrice()));
     Label commissionValue = new Label("-");
     Label totalValue = new Label("-");
@@ -164,89 +135,119 @@ public class TradeDialog {
         CardFactory.createDialogMetric("Total", totalValue)
     );
 
-    // Rule hint
-    Label ruleLabel = new Label(type.equals("buy")
-        ? "Buy rule: commission = 0.5% of gross, no tax. Total = gross + commission."
-        : "Sell rule: commission = 1% of gross, tax = 30% of profit (if any). Total = gross − commission − tax.");
-    ruleLabel.getStyleClass().add("label-dialog-muted");
-    ruleLabel.setWrapText(true);
-
-    // Live calculation using TradeController calculators
-    Runnable updateCalc = () -> {
-      int qty = qtySpinner.getValue();
-      if (type.equals("buy")) {
-        TradeController.TradeCalculation calc = tradeController.calculateBuyCost(stock, qty);
-        commissionValue.setText(FormatUtils.formatCurrency(calc.getCommission()));
-        totalValue.setText(FormatUtils.formatCurrency(calc.getTotalAmount()));
-      } else {
-        TradeController.TradeCalculation calc = tradeController.calculateSellRevenue(stock, qty);
-        commissionValue.setText(FormatUtils.formatCurrency(calc.getCommission()));
-        totalValue.setText(FormatUtils.formatCurrency(calc.getTotalAmount()));
-      }
-    };
-
+    Runnable updateCalc = buildUpdateCalc(type, stock, qtySpinner, commissionValue, totalValue);
     qtySpinner.valueProperty().addListener((obs, old, newVal) -> updateCalc.run());
-    qtySpinner.getEditor().textProperty().addListener((obs, oldText, newText) -> {
-      if (newText == null || newText.isBlank()) {
-        return;
-      }
-
-      try {
-        int typedQuantity = Integer.parseInt(newText);
-        SpinnerValueFactory.IntegerSpinnerValueFactory valueFactory =
-            (SpinnerValueFactory.IntegerSpinnerValueFactory) qtySpinner.getValueFactory();
-        int clampedQuantity = Math.max(valueFactory.getMin(), Math.min(valueFactory.getMax(), typedQuantity));
-        if (qtySpinner.getValue() != clampedQuantity) {
-          qtySpinner.getValueFactory().setValue(clampedQuantity);
-        } else {
-          updateCalc.run();
-        }
-      } catch (NumberFormatException ignored) {
-        // Keep the current calculation while the user is typing an incomplete value.
-      }
-    });
+    wireSpinnerTextListener(qtySpinner, updateCalc);
     updateCalc.run();
-
-    // Footer
-    HBox footer = new HBox(10);
-    footer.setAlignment(Pos.CENTER_RIGHT);
 
     Button cancelBtn = ButtonFactory.createButton("Cancel", false, false);
     cancelBtn.setOnAction(e -> closeDialog());
 
     Button confirmBtn = ButtonFactory.createButton(
         type.equals("buy") ? "Confirm purchase" : "Confirm sale", true, false);
-    confirmBtn.setOnAction(e -> {
-      int qty = qtySpinner.getValue();
-      if (type.equals("buy")) {
-        TradeController.TradeResult result = tradeController.executeBuy(stock, qty);
-        if (result.isSuccess()) {
-          showToast.accept("Bought " + qty + "× " + stock.getStockLabel());
-        } else {
-          showToast.accept(result.getMessage());
-          return;
-        }
-      } else {
-        TradeController.TradeResult result = tradeController.executeSell(stock, qty);
-        if (result.isSuccess()) {
-          showToast.accept("Sold " + qty + "× " + stock.getStockLabel());
-        } else {
-          showToast.accept(result.getMessage());
-          return;
-        }
-      }
-      closeDialog();
-    });
+    confirmBtn.setOnAction(e -> handleConfirm(type, stock, qtySpinner.getValue()));
 
+    HBox footer = new HBox(10);
+    footer.setAlignment(Pos.CENTER_RIGHT);
     footer.getChildren().addAll(cancelBtn, confirmBtn);
 
-    modal.getChildren().addAll(header, qtyField, metrics, ruleLabel, footer);
+    modal.getChildren().addAll(buildHeader(type, stock), qtyField, metrics, buildRuleLabel(type), footer);
     backdrop.getChildren().add(modal);
 
     currentOverlay = backdrop;
     overlayContainer.getChildren().add(backdrop);
 
-    // Fade-in animation
+    playOpenAnimation(backdrop, modal);
+  }
+
+  private HBox buildHeader(String type, Stock stock) {
+    VBox headerLeft = new VBox(2);
+    Label titleLabel = new Label((type.equals("buy") ? "Buy " : "Sell ") + stock.getStockLabel());
+    titleLabel.getStyleClass().add("label-dialog-title");
+
+    Share holding = tradeController.findHolding(stock.getStockLabel());
+    Label descLabel = new Label(buildDescText(type, stock, holding));
+    descLabel.getStyleClass().add("label-dialog-muted");
+    headerLeft.getChildren().addAll(titleLabel, descLabel);
+    HBox.setHgrow(headerLeft, Priority.ALWAYS);
+
+    Button closeBtn = ButtonFactory.createTinyButton("✕", false);
+    closeBtn.setOnAction(e -> closeDialog());
+
+    HBox header = new HBox();
+    header.setAlignment(Pos.TOP_LEFT);
+    header.getChildren().addAll(headerLeft, closeBtn);
+    return header;
+  }
+
+  private String buildDescText(String type, Stock stock, Share holding) {
+    if (type.equals("buy")) {
+      return stock.getName() + " - current sales price.";
+    }
+    if (holding != null) {
+      return "Selling from holdings bought at "
+          + FormatUtils.formatCurrency(holding.getPurchasePrice()) + ".";
+    }
+    return "No holdings found for this stock.";
+  }
+
+  private Label buildRuleLabel(String type) {
+    Label label = new Label(type.equals("buy")
+        ? "Buy rule: commission = 0.5% of gross, no tax. Total = gross + commission."
+        : "Sell rule: commission = 1% of gross, tax = 30% of profit (if any). Total = gross − commission − tax.");
+    label.getStyleClass().add("label-dialog-muted");
+    label.setWrapText(true);
+    return label;
+  }
+
+  private Runnable buildUpdateCalc(String type, Stock stock, Spinner<Integer> spinner,
+      Label commissionValue, Label totalValue) {
+    return () -> {
+      int qty = spinner.getValue();
+      TradeController.TradeCalculation calc = type.equals("buy")
+          ? tradeController.calculateBuyCost(stock, qty)
+          : tradeController.calculateSellRevenue(stock, qty);
+      commissionValue.setText(FormatUtils.formatCurrency(calc.getCommission()));
+      totalValue.setText(FormatUtils.formatCurrency(calc.getTotalAmount()));
+    };
+  }
+
+  private void wireSpinnerTextListener(Spinner<Integer> spinner, Runnable updateCalc) {
+    spinner.getEditor().textProperty().addListener((obs, oldText, newText) -> {
+      if (newText == null || newText.isBlank()) {
+        return;
+      }
+      try {
+        int typed = Integer.parseInt(newText);
+        SpinnerValueFactory.IntegerSpinnerValueFactory vf =
+            (SpinnerValueFactory.IntegerSpinnerValueFactory) spinner.getValueFactory();
+        int clamped = Math.clamp(typed, vf.getMin(), vf.getMax());
+        if (spinner.getValue() != clamped) {
+          spinner.getValueFactory().setValue(clamped);
+        } else {
+          updateCalc.run();
+        }
+      } catch (NumberFormatException _) {
+        // Keep the current calculation while the user is typing an incomplete value.
+      }
+    });
+  }
+
+  private void handleConfirm(String type, Stock stock, int qty) {
+    boolean buying = type.equals("buy");
+    TradeController.TradeResult result = buying
+        ? tradeController.executeBuy(stock, qty)
+        : tradeController.executeSell(stock, qty);
+    String action = buying ? "Bought" : "Sold";
+    if (result.isSuccess()) {
+      showToast.accept(action + " " + qty + "× " + stock.getStockLabel());
+      closeDialog();
+    } else {
+      showToast.accept(result.getMessage());
+    }
+  }
+
+  private void playOpenAnimation(StackPane backdrop, VBox modal) {
     backdrop.setOpacity(0);
     modal.setScaleX(0.95);
     modal.setScaleY(0.95);

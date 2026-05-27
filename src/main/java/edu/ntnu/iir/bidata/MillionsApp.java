@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -92,7 +93,7 @@ public class MillionsApp extends Application {
     double savedWidth  = primaryStage.isShowing() ? primaryStage.getWidth()  : -1;
     double savedHeight = primaryStage.isShowing() ? primaryStage.getHeight() : -1;
 
-    LoginScene loginScene = new LoginScene(authController, file -> showMainScene(file));
+    LoginScene loginScene = new LoginScene(authController, this::showMainScene);
     Scene scene = loginScene.createScene();
 
     primaryStage.setTitle("Millions");
@@ -124,18 +125,7 @@ public class MillionsApp extends Application {
     String displayName = authController.isLoggedIn() ? authController.getDisplayName() : "Guest";
     BigDecimal startingMoney = authController.getStartingMoney();
 
-    List<Stock> initialStocks;
-    if (stocksCsvFile != null) {
-      try {
-        initialStocks = StockFileHandler.readStocks(stocksCsvFile.getAbsolutePath());
-      } catch (Exception e) {
-        LOGGER.warning("Failed to load external stocks CSV, falling back to built-in: " + e.getMessage());
-        initialStocks = createInitialStocks();
-      }
-    } else {
-      initialStocks = createInitialStocks();
-    }
-    Exchange exchange = new Exchange("Millions", initialStocks);
+    Exchange exchange = new Exchange("Millions", loadStocks(stocksCsvFile));
 
     Player player;
     List<double[]> savedHistory = List.of();
@@ -156,9 +146,11 @@ public class MillionsApp extends Application {
     if (!ArchiveFileHandler.hasSave(displayName)) {
       try {
         ArchiveFileHandler.saveToDefaultFolder(state);
-        LOGGER.info("Auto-generated initial save file for new player: " + displayName);
+        if (LOGGER.isLoggable(Level.INFO)) {
+          LOGGER.log(Level.INFO, "Auto-generated initial save file for new player: {0}", displayName);
+        }
       } catch (IOException e) {
-        LOGGER.warning("Failed to auto-generate initial save file for " + displayName + ": " + e.getMessage());
+        LOGGER.warning(String.format("Failed to auto-generate initial save file for %s: %s", displayName, e.getMessage()));
       }
     }
 
@@ -173,6 +165,17 @@ public class MillionsApp extends Application {
       primaryStage.setHeight(savedHeight);
     }
     primaryStage.show();
+  }
+
+  private List<Stock> loadStocks(File stocksCsvFile) {
+    if (stocksCsvFile != null) {
+      try {
+        return StockFileHandler.readStocks(stocksCsvFile.getAbsolutePath());
+      } catch (Exception e) {
+        LOGGER.warning("Failed to load external stocks CSV, falling back to built-in: " + e.getMessage());
+      }
+    }
+    return createInitialStocks();
   }
 
   /**

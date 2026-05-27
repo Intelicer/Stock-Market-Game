@@ -9,9 +9,13 @@ import edu.ntnu.iir.bidata.model.transaction.Transaction;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Public facade for all file-based save and load operations in the game.
@@ -39,11 +43,15 @@ import java.util.List;
  */
 public class ArchiveFileHandler {
 
+  private static final Logger LOGGER = Logger.getLogger(ArchiveFileHandler.class.getName());
+
   private ArchiveFileHandler() {}
 
-  static final String SAVE_FOLDER = "savedplayers";
-  static final String PLAYER_SUFFIX = "_player.json";
+  private static final String SAVE_FOLDER = "savedplayers";
+  private static final String PLAYER_SUFFIX = "_player.json";
   private static final String STOCKS_SUFFIX = "_stocks.csv";
+  private static final String TRANSACTIONS_SUFFIX = "_transactions.json";
+  private static final String HISTORY_SUFFIX = "_history.json";
 
   /**
    * Persists the full game state to the {@code savedplayers/} folder, writing all four
@@ -58,9 +66,9 @@ public class ArchiveFileHandler {
     String base = safeName(state.getPlayerName());
     File playerFile = new File(folder, base + PLAYER_SUFFIX);
     ArchiveSerializer.savePlayerJson(state, playerFile);
-    ArchiveSerializer.saveTransactionsJson(state, new File(folder, base + "_transactions.json"));
+    ArchiveSerializer.saveTransactionsJson(state, new File(folder, base + TRANSACTIONS_SUFFIX));
     ArchiveSerializer.saveStocksCsv(state, new File(folder, base + STOCKS_SUFFIX));
-    ArchiveSerializer.saveNetWorthHistoryJson(state, new File(folder, base + "_history.json"));
+    ArchiveSerializer.saveNetWorthHistoryJson(state, new File(folder, base + HISTORY_SUFFIX));
     return playerFile;
   }
 
@@ -137,7 +145,7 @@ public class ArchiveFileHandler {
       }
     }
 
-    File txFile = new File(folder, base + "_transactions.json");
+    File txFile = new File(folder, base + TRANSACTIONS_SUFFIX);
     if (txFile.exists()) {
       List<ArchiveParser.TxRecord> txRecords = ArchiveParser.parseTransactionsJson(txFile);
       if (txRecords != null) {
@@ -168,7 +176,7 @@ public class ArchiveFileHandler {
    * @throws IOException if the history file exists but cannot be read or parsed
    */
   public static List<double[]> loadNetWorthHistory(String playerName) throws IOException {
-    File file = new File(SAVE_FOLDER, safeName(playerName) + "_history.json");
+    File file = new File(SAVE_FOLDER, safeName(playerName) + HISTORY_SUFFIX);
     if (!file.exists()) {
       return new ArrayList<>();
     }
@@ -215,13 +223,35 @@ public class ArchiveFileHandler {
   }
 
   /**
-   * Permanently removes all four save files belonging to the given player.
-   * The companion files (transactions, stocks, history) are deleted regardless of
-   * whether the main player file existed.
+   * Permanently removes all files belonging to the given player from the
+   * {@code savedplayers/} folder: the main {@code <name>_player.json} file and the
+   * companion {@code <name>_transactions.json}, {@code <name>_stocks.csv} and
+   * {@code <name>_history.json} files.
+   *
+   * <p>Behavior:</p>
+   * <ul>
+   *   <li>The method attempts to delete the main player file first. The boolean
+   *       return value reflects whether that main file was present and successfully
+   *       deleted.</li>
+   *   <li>Companion files are attempted unconditionally. Failures deleting them are
+   *       logged at {@link java.util.logging.Level#WARNING} but do not change the
+   *       returned value.</li>
+   *   <li>If the save folder does not exist the method returns {@code false}.
+   *   </li>
+   * </ul>
+   *
+   * <p>Notes:</p>
+   * <ul>
+   *   <li>IOExceptions raised when deleting individual companion files are caught and
+   *       logged; callers should not expect exceptions for missing or locked companion
+   *       files.</li>
+   *   <li>This method is not thread-safe. Concurrent access to the same player's files
+   *       may cause races or inconsistent results.</li>
+   * </ul>
    *
    * @param playerName the display name of the player whose save should be erased
-   * @return {@code true} if the main {@code _player.json} file was successfully deleted;
-   *         {@code false} if it did not exist or could not be removed
+   * @return {@code true} if the main {@code _player.json} file was present and deleted;
+   *         {@code false} if the main file did not exist or could not be removed
    */
   public static boolean deletePlayerSave(String playerName) {
     File folder = new File(SAVE_FOLDER);
@@ -234,12 +264,43 @@ public class ArchiveFileHandler {
 
     File playerFile = new File(folder, base + PLAYER_SUFFIX);
     if (playerFile.exists()) {
-      success = playerFile.delete();
+      try {
+        success = Files.deleteIfExists(playerFile.toPath());
+      } catch (IOException _) {
+        success = false;
+      }
     }
 
-    new File(folder, base + "_transactions.json").delete();
-    new File(folder, base + STOCKS_SUFFIX).delete();
-    new File(folder, base + "_history.json").delete();
+    // Attempt to remove companion files. Log failures to stderr.
+    Path tx = new File(folder, base + TRANSACTIONS_SUFFIX).toPath();
+    try {
+      boolean deleted = Files.deleteIfExists(tx);
+      if (!deleted) {
+        // not present; nothing to do
+      }
+    } catch (IOException e) {
+      LOGGER.log(Level.WARNING, e, () -> "Failed to delete transactions file: " + tx);
+    }
+
+    Path stocks = new File(folder, base + STOCKS_SUFFIX).toPath();
+    try {
+      boolean deleted = Files.deleteIfExists(stocks);
+      if (!deleted) {
+        // not present; nothing to do
+      }
+    } catch (IOException e) {
+      LOGGER.log(Level.WARNING, e, () -> "Failed to delete stocks file: " + stocks);
+    }
+
+    Path hist = new File(folder, base + HISTORY_SUFFIX).toPath();
+    try {
+      boolean deleted = Files.deleteIfExists(hist);
+      if (!deleted) {
+        // not present; nothing to do
+      }
+    } catch (IOException e) {
+      LOGGER.log(Level.WARNING, e, () -> "Failed to delete history file: " + hist);
+    }
 
     return success;
   }
