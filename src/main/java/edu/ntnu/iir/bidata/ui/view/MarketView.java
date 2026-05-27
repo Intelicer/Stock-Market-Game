@@ -69,6 +69,13 @@ public class MarketView {
     renderRight();
   }
 
+  /**
+   * Populates the left card with the full scrollable stock table.
+   *
+   * <p>Filters stocks via {@link NavigationController#getSearchQuery()} (matches symbol or company
+   * name) and renders one row per result with symbol, company name, current price, one-week delta
+   * badge, and Buy / Sell action buttons.</p>
+   */
   private void renderLeft() {
     List<Stock> filtered = state.getFilteredStocks(navigationController.getSearchQuery());
 
@@ -140,6 +147,13 @@ public class MarketView {
     leftCard.getChildren().addAll(header, scrollPane);
   }
 
+  /**
+   * Populates the right card with the market signals panel.
+   *
+   * <p>Renders up to three top winners and three top losers using
+   * {@link #createMoversSection(String, String, List, boolean)}, sourced from
+   * {@link GameState#getMovers()}.</p>
+   */
   private void renderRight() {
     VBox header = CardFactory.createCardHeader("Market signals",
         "A compact view for \"winners and losers\".",
@@ -161,6 +175,18 @@ public class MarketView {
     rightCard.getChildren().addAll(header, winnersSection, losersSection, hint);
   }
 
+  /**
+   * Builds a labelled section listing stocks with their weekly delta badge.
+   *
+   * <p>If {@code stocks} is empty, a placeholder message is shown instead of rows.
+   * The {@code isWinner} flag controls badge colour: green for winners, red for losers.</p>
+   *
+   * @param title    section heading displayed above the rows
+   * @param subtitle muted line shown below the heading
+   * @param stocks   stocks to render; typically a subList of up to three entries
+   * @param isWinner {@code true} for the winners section, {@code false} for losers
+   * @return a {@link VBox} containing the header and one item row per stock
+   */
   private VBox createMoversSection(String title, String subtitle,
       List<Stock> stocks, boolean isWinner) {
     VBox section = new VBox(10);

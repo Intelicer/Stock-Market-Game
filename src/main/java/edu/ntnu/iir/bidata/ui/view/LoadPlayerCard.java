@@ -4,10 +4,12 @@ import edu.ntnu.iir.bidata.controller.AuthController;
 import edu.ntnu.iir.bidata.ui.AppTheme;
 import edu.ntnu.iir.bidata.ui.ButtonFactory;
 import edu.ntnu.iir.bidata.util.ArchiveFileHandler;
+import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -16,9 +18,15 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.*;
 
 /**
- * Card component for loading an existing saved player.
- * Handles listing saves, selection state, and auth.
- * 
+ * Login-screen card that lets a player resume a previously saved game.
+ *
+ * <p>Reads the {@code savedplayers/} directory via {@link ArchiveFileHandler} and renders
+ * each save as a selectable row with an adjacent delete button. Selecting a row highlights
+ * it and enables the load action; confirming registers the player with {@link AuthController}
+ * and fires the {@code onStart} callback. Deletion triggers an inline confirmation modal
+ * before the save files are removed and the list is refreshed.
+ * </p>
+ *
  * @author Mahmoud Said Mahmoud Madhun
  * @author Eyob Mengsteab Berhane
  * @version 1.0
@@ -28,7 +36,7 @@ public class LoadPlayerCard {
   private static final String ACTIVE_STYLE_CLASS = "active";
 
   private final AuthController authController;
-  private final Runnable onStart;
+  private final Consumer<File> onStart;
 
   private VBox mainCard;
   private VBox listBox;
@@ -37,20 +45,22 @@ public class LoadPlayerCard {
   private final List<Button> playerButtons = new ArrayList<>();
 
   /**
-   * Creates a LoadPlayerCard for selecting and loading a saved player.
+   * Creates a LoadPlayerCard wired to the given controller and start callback.
    *
-   * @param authController controller for authentication and player management
-   * @param onStart        callback to start the game after loading a player
+   * @param authController handles player registration before the game session begins
+   * @param onStart        invoked when a save is loaded; always receives {@code null} since
+   *                       loaded games reuse the stock data stored in their save files
    */
-  public LoadPlayerCard(AuthController authController, Runnable onStart) {
+  public LoadPlayerCard(AuthController authController, Consumer<File> onStart) {
     this.authController = authController;
     this.onStart = onStart;
   }
 
   /**
-   * Builds and returns the UI card for loading a saved player.
+   * Assembles and returns the full load-player card ready to be placed in the login scene.
+   * The card contains a scrollable save list, a validation error label, and the load button.
    *
-   * @return a VBox containing the load player UI components
+   * @return a {@link VBox} containing all load-player UI components
    */
   public VBox build() {
     mainCard = new VBox(14);
@@ -87,6 +97,11 @@ public class LoadPlayerCard {
     return mainCard;
   }
 
+  /**
+   * Clears and repopulates the save list by reading saved player names from disk.
+   * Shows an empty-state message if no saves exist, or an error message if the
+   * directory cannot be read. Resets the load button state after each refresh.
+   */
   private void refreshList() {
     listBox.getChildren().clear();
     playerButtons.clear();
@@ -141,6 +156,10 @@ public class LoadPlayerCard {
     updateSelectionVisuals();
   }
 
+  /**
+   * Applies the {@code active} CSS class to the button matching the currently selected player
+   * and removes it from all others. Also enables or disables the load button accordingly.
+   */
   private void updateSelectionVisuals() {
     for (Button btn : playerButtons) {
       if (btn.getText().equals("👤  " + selectedPlayer)) {
@@ -154,6 +173,13 @@ public class LoadPlayerCard {
     }
   }
 
+  /**
+   * Validates that a player is selected, registers them with {@link AuthController},
+   * and fires the {@code onStart} callback to begin the game session.
+   * Shows the error label if no player has been selected.
+   *
+   * @param error the error {@link Label} to reveal when validation fails
+   */
   private void handleLoad(Label error) {
     if (selectedPlayer == null) {
       error.setText("Please select a player.");
@@ -161,9 +187,17 @@ public class LoadPlayerCard {
       return;
     }
     authController.setCurrentPlayer(selectedPlayer, BigDecimal.valueOf(100_000));
-    onStart.run();
+    onStart.accept(null);
   }
 
+  /**
+   * Overlays an inline confirmation modal asking the player to confirm permanent deletion
+   * of the given save. Cancelling removes the modal; confirming deletes all four save files
+   * via {@link ArchiveFileHandler#deletePlayerSave}, clears the selection if the deleted
+   * player was selected, and refreshes the save list.
+   *
+   * @param playerName the display name of the player whose save should be deleted
+   */
   private void showDeleteWarning(String playerName) {
     StackPane root = (StackPane) mainCard.getScene().getRoot();
 

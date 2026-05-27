@@ -27,6 +27,7 @@ release.properties
 .project
 .settings/
 .vscode/
+.claude/
 
 # IntelliJ workspace files (keep configs but ignore personal/workspace data)
 .idea/workspace.xml

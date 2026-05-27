@@ -63,6 +63,15 @@ public class TransactionsView {
     renderRight();
   }
 
+  /**
+   * Populates the left card with the scrollable transaction archive.
+   *
+   * <p>Filters all transactions via {@link NavigationController#getSearchQuery()} (matches symbol,
+   * company name, or type {@code "buy"}/{@code "sell"}). Rows are displayed in reverse-chronological
+   * order and show type badge, stock symbol, quantity, calculator total, and the week of the trade.
+   * Renders an empty-state label when no transactions exist, and a no-results label when the search
+   * query matches nothing.</p>
+   */
   private void renderLeft() {
     String searchQuery = navigationController.getSearchQuery().toLowerCase().trim();
 
@@ -155,6 +164,13 @@ public class TransactionsView {
     leftCard.getChildren().addAll(header, scrollPane);
   }
 
+  /**
+   * Populates the right card with the fees and activity summary panel.
+   *
+   * <p>Iterates over all transactions (unfiltered) to aggregate purchase count, sale count,
+   * total commission, total tax, and the set of distinct weeks with trades. Displays these
+   * as two metric rows plus a hint label sourcing the data from {@code TransactionArchive}.</p>
+   */
   private void renderRight() {
     long buys = 0;
     long sells = 0;

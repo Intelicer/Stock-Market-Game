@@ -20,11 +20,14 @@ autonumber
     Auth-->>UI: Session active
     deactivate Auth
 
-    UI->>App: onStart.run() (Triggers showMainScene)
+    UI->>UI: showStockSourceDialog()
+    Note right of UI: User picks "Built-in S&P 500"<br/>or loads a custom CSV file
+
+    UI->>App: onStart.accept(null) (Triggers showMainScene)
     activate App
     deactivate UI
 
-    Note right of App: Initializes new Exchange<br/>and new Player objects
+    Note right of App: Creates Exchange from stock data,<br/>then creates new Player (no save found)
 
     App->>State: new GameState(player, exchange, null)
     activate State
@@ -37,7 +40,7 @@ autonumber
     File-->>App: false (Player is new)
 
     App->>File: saveToDefaultFolder(state)
-    Note right of File: Auto-generates initial JSON files<br/>so the player is not lost on logout
+    Note right of File: Auto-generates initial save files<br/>(JSON + CSV) so the player<br/>is not lost on logout
     File-->>App: Save successful
     deactivate File
 
