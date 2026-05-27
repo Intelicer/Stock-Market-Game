@@ -160,6 +160,13 @@ public class TradeDialog {
     playOpenAnimation(backdrop, modal);
   }
 
+  /**
+   * Builds the modal header containing the trade title, a contextual subtitle, and a close button.
+   *
+   * @param type  {@code "buy"} or {@code "sell"}, used to set the title prefix
+   * @param stock the stock being traded, supplies the ticker label for the title
+   * @return an {@link HBox} with the left-aligned title/subtitle block and a right-aligned close button
+   */
   private HBox buildHeader(String type, Stock stock) {
     VBox headerLeft = new VBox(2);
     Label titleLabel = new Label((type.equals("buy") ? "Buy " : "Sell ") + stock.getStockLabel());
@@ -180,6 +187,19 @@ public class TradeDialog {
     return header;
   }
 
+  /**
+   * Returns a one-line subtitle describing the trade context.
+   *
+   * <p>For buys, returns the stock name with a "current sales price" note.
+   * For sells, returns the purchase price from the player's holding, or a
+   * "no holdings found" message when the holding is {@code null}.
+   * </p>
+   *
+   * @param type    {@code "buy"} or {@code "sell"}
+   * @param stock   the stock being traded
+   * @param holding the player's existing holding for this stock, or {@code null} if none
+   * @return a non-null description string suitable for the muted subtitle label
+   */
   private String buildDescText(String type, Stock stock, Share holding) {
     if (type.equals("buy")) {
       return stock.getName() + " - current sales price.";
@@ -191,6 +211,16 @@ public class TradeDialog {
     return "No holdings found for this stock.";
   }
 
+  /**
+   * Builds a word-wrapped label that summarises the fee and tax rule for the given trade type.
+   *
+   * <p>Buy rule: 0.5% commission, no tax, total = gross + commission.
+   * Sell rule: 1% commission, 30% profit tax, total = gross − commission − tax.
+   * </p>
+   *
+   * @param type {@code "buy"} or {@code "sell"}
+   * @return a styled, word-wrapped {@link Label} with the applicable rule text
+   */
   private Label buildRuleLabel(String type) {
     Label label = new Label(type.equals("buy")
         ? "Buy rule: commission = 0.5% of gross, no tax. Total = gross + commission."
@@ -200,6 +230,18 @@ public class TradeDialog {
     return label;
   }
 
+  /**
+   * Returns a {@link Runnable} that reads the spinner's current value, delegates to
+   * {@link TradeController} for cost/revenue calculation, and updates the commission
+   * and total labels with formatted currency strings.
+   *
+   * @param type            {@code "buy"} or {@code "sell"}, selects the calculation path
+   * @param stock           the stock being traded
+   * @param spinner         quantity spinner whose current value is read on each invocation
+   * @param commissionValue label to update with the formatted commission amount
+   * @param totalValue      label to update with the formatted net total amount
+   * @return a runnable that can be called whenever the quantity changes
+   */
   private Runnable buildUpdateCalc(String type, Stock stock, Spinner<Integer> spinner,
       Label commissionValue, Label totalValue) {
     return () -> {
@@ -212,6 +254,19 @@ public class TradeDialog {
     };
   }
 
+  /**
+   * Attaches a text-property listener to the spinner's editor so that manually typed values
+   * trigger a recalculation immediately, without waiting for the spinner to commit.
+   *
+   * <p>Blank input is ignored. Values outside the spinner's min/max range are clamped before
+   * being committed; if the clamped value equals the current value the update runnable is invoked
+   * directly to refresh the labels. Incomplete numeric strings (e.g. a lone minus sign)
+   * are silently swallowed via {@link NumberFormatException}.
+   * </p>
+   *
+   * @param spinner    the editable quantity spinner to observe
+   * @param updateCalc the runnable that refreshes commission and total labels
+   */
   private void wireSpinnerTextListener(Spinner<Integer> spinner, Runnable updateCalc) {
     spinner.getEditor().textProperty().addListener((obs, oldText, newText) -> {
       if (newText == null || newText.isBlank()) {
@@ -233,6 +288,19 @@ public class TradeDialog {
     });
   }
 
+  /**
+   * Executes the trade and handles the result.
+   *
+   * <p>Delegates to {@link TradeController#executeBuy} or {@link TradeController#executeSell}
+   * based on {@code type}. On success, fires {@code showToast} with a summary message and
+   * closes the dialog. On failure, fires {@code showToast} with the error message and leaves
+   * the dialog open so the player can adjust the quantity.
+   * </p>
+   *
+   * @param type  {@code "buy"} or {@code "sell"}
+   * @param stock the stock to trade
+   * @param qty   the number of shares to buy or sell
+   */
   private void handleConfirm(String type, Stock stock, int qty) {
     boolean buying = type.equals("buy");
     TradeController.TradeResult result = buying
@@ -247,6 +315,13 @@ public class TradeDialog {
     }
   }
 
+  /**
+   * Plays a 180 ms parallel open animation: the backdrop fades in from transparent,
+   * and the modal card scales up from 95% to 100%.
+   *
+   * @param backdrop the full-screen overlay pane to fade in
+   * @param modal    the centered modal card to scale up
+   */
   private void playOpenAnimation(StackPane backdrop, VBox modal) {
     backdrop.setOpacity(0);
     modal.setScaleX(0.95);

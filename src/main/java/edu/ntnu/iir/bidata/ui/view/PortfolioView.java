@@ -68,6 +68,15 @@ public class PortfolioView {
     renderRight();
   }
 
+  /**
+   * Populates the left card with the holdings table.
+   *
+   * <p>Filters the portfolio via {@link NavigationController#getSearchQuery()} (matches symbol or
+   * company name). Each row shows the share's symbol, quantity, average purchase price, current
+   * price, unrealized P/L (amount and percentage in green/red), and a Sell button.
+   * Renders an empty-state label when the portfolio is empty, and a no-results label when the
+   * search query matches nothing.</p>
+   */
   private void renderLeft() {
     VBox header = CardFactory.createCardHeader("Your holdings",
         "Each holding is a Share (symbol + quantity + purchase price).",
@@ -173,6 +182,13 @@ public class PortfolioView {
     leftCard.getChildren().addAll(header, tableBox);
   }
 
+  /**
+   * Populates the right card with the portfolio summary panel.
+   *
+   * <p>Aggregates invested cost, current holdings value, and unrealized P/L across whichever
+   * shares pass the active search filter. Also renders a Quick actions row with buttons that
+   * navigate to the Market and Transactions views via {@code onSetView}.</p>
+   */
   private void renderRight() {
     VBox header = CardFactory.createCardHeader("Portfolio summary",
         "A status card you can review after each week.",

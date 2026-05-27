@@ -75,6 +75,12 @@ public class DashboardView {
     renderRight();
   }
 
+  /**
+   * Populates the left card with the market movers table.
+   *
+   * <p>Shows up to four top weekly winners from {@link GameState#getMovers()}, each row
+   * displaying the stock symbol, current price, one-week delta badge, and a Buy button.</p>
+   */
   private void renderLeft() {
     VBox header = CardFactory.createCardHeader("Market movers",
         "Top weekly performers. Prices update when you advance the week.",
@@ -137,6 +143,16 @@ public class DashboardView {
     leftCard.getChildren().addAll(header, tableBox);
   }
 
+  /**
+   * Populates the right card with the player snapshot panel.
+   *
+   * <p>Renders one of two tabs driven by {@link NavigationController#getDashboardTab()}:
+   * <ul>
+   *   <li><b>Overview</b> — cash, holdings value, net worth, P/L, top winner, and top loser.</li>
+   *   <li><b>Graph</b> — net-worth history line chart via {@link #buildStatsChart()}.</li>
+   * </ul>
+   * Tab buttons re-invoke {@code onRender} so the card is rebuilt on each switch.</p>
+   */
   private void renderRight() {
     HBox tabs = new HBox(8);
     tabs.setPadding(new Insets(6));
@@ -217,6 +233,17 @@ public class DashboardView {
     rightCard.getChildren().addAll(header, metrics1, metrics2, hint);
   }
 
+  /**
+   * Builds the net-worth history chart for the Graph tab.
+   *
+   * <p>Plots two series: the player's weekly net worth and a flat reference line at starting
+   * capital. If fewer than two history snapshots exist, returns a placeholder message instead.
+   * Data points come from {@link GameState#getNetWorthHistory()} where each {@code double[]}
+   * entry is {@code {week, netWorth}}.</p>
+   *
+   * @return a {@link VBox} containing the {@link LineChart} (or placeholder), a P/L summary,
+   *         and a footnote label
+   */
   private VBox buildStatsChart() {
     List<double[]> history = state.getNetWorthHistory();
     double startMoney = state.getStartingMoney().doubleValue();
