@@ -8,6 +8,7 @@ actor User
     participant TradeCtrl as TradeController
     participant State as GameState
     participant Exch as Exchange
+    participant Purchase as Purchase
     participant Player as Player
     participant Main as MainScene
 
@@ -27,9 +28,17 @@ actor User
     State->>Exch: buy(symbol, qty, player)
     activate Exch
 
-    Exch->>Player: withdrawMoney(totalCost)
-    Exch->>Player: getPortfolio().addShare(...)
-    Exch->>Player: getTransactionArchive().addTransaction(...)
+    create Purchase
+    Exch->>Purchase: TransactionFactory.createPurchase(share, week)
+    activate Purchase
+
+    Exch->>Purchase: commit(player)
+
+    Purchase->>Player: withdrawMoney(totalCost)
+    Purchase->>Player: getPortfolio().addShare(share)
+    Purchase->>Player: getTransactionArchive().addTransaction(this)
+
+    deactivate Purchase
 
     Note right of Exch: Notifies all observers<br/>that a change happened
     Exch-->>Main: notifyObservers()
@@ -37,7 +46,7 @@ actor User
     Main->>Main: render() (Updates UI cash & tables)
     deactivate Main
 
-    Exch-->>State: success = true
+    Exch-->>State: Transaction
     deactivate Exch
 
     State-->>TradeCtrl: true

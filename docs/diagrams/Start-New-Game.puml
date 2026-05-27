@@ -1,29 +1,54 @@
-@startuml Start-New-Game
+@startuml
+'https://plantuml.com/sequence-diagram
+
 autonumber
+    actor User
+    participant UI as NewPlayerCard
+    participant Auth as AuthController
+    participant App as MillionsApp
+    participant State as GameState
+    participant File as ArchiveFileHandler
+    participant Main as MainScene
 
-actor User
-participant UI   as NewPlayerCard
-participant Auth  as AuthController
-participant App   as MillionsApp
-participant File  as ArchiveFileHandler
-participant Main  as MainScene
+    User->>UI: Enters "Ada", selects "100k", clicks "Start Game"
+    activate UI
 
-User  ->>  UI   : Enter name, select budget, click Start
-UI    ->>  Auth : setCurrentPlayer("Ada", 100_000)
-Auth -->>  UI   : Session active
+    Note right of UI: Validates name is not blank
 
-UI    ->>  App  : onStart.run() → showMainScene(stocksCsvFile)
+    UI->>Auth: setCurrentPlayer("Ada", 100000)
+    activate Auth
+    Auth-->>UI: Session active
+    deactivate Auth
 
-note right of App
-  Loads Exchange from CSV
-  (built-in if no file chosen)
-end note
+    UI->>UI: showStockSourceDialog()
+    Note right of UI: User picks "Built-in S&P 500"<br/>or loads a custom CSV file
 
-App   ->>  File : hasSave("Ada") → false
-App   ->>  File : saveToDefaultFolder(state)
-File -->>  App  : Initial save written
+    UI->>App: onStart.accept(null) (Triggers showMainScene)
+    activate App
+    deactivate UI
 
-App   ->>  Main : new MainScene(GameState, ...)
-Main -->>  User : Dashboard shown
+    Note right of App: Creates Exchange from stock data,<br/>then creates new Player (no save found)
 
-@enduml
+    App->>State: new GameState(player, exchange, null)
+    activate State
+    State-->>App: GameState initialized
+    deactivate State
+
+    Note right of App: The Defensive Programming step!
+    App->>File: hasSave("Ada")
+    activate File
+    File-->>App: false (Player is new)
+
+    App->>File: saveToDefaultFolder(state)
+    Note right of File: Auto-generates initial save files<br/>(JSON + CSV) so the player<br/>is not lost on logout
+    File-->>App: Save successful
+    deactivate File
+
+    App->>Main: new MainScene(GameState, ...)
+    activate Main
+    Main-->>App: Scene created
+    deactivate Main
+
+    App-->>User: Displays Dashboard View
+    deactivate App
+    @enduml
