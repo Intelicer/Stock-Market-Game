@@ -1,4 +1,3 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/nq2gC4bt)
 # Millions
 
 Millions is a JavaFX stock trading game where you create a player, start with a chosen budget, and try to grow your portfolio over time. The game loads stock data from an S&P 500 CSV file, lets you buy and sell shares, tracks your transaction history, and saves progress locally so you can continue later.
